@@ -1,0 +1,45 @@
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+
+from .llm import AssistantLLMError, AssistantUnavailable, get_client, run_assistant
+from .serializers import ChatRequestSerializer
+
+
+class AssistantChatView(APIView):
+    """Chat con el asistente ParkIA (Gemini + herramientas sobre la base de Parkia)."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'assistant'
+
+    def post(self, request):
+        serializer = ChatRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        try:
+            client = get_client()
+        except AssistantUnavailable:
+            return Response(
+                {'code': 'assistant_unavailable', 'error': 'El asistente con IA no está configurado (falta GEMINI_API_KEY).'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        location = data.get('location')
+        try:
+            result = run_assistant(
+                request.user,
+                data['messages'],
+                location=(location['lat'], location['lng']) if location else None,
+                page=data.get('page'),
+                client=client,
+            )
+        except AssistantLLMError:
+            return Response(
+                {'code': 'assistant_error', 'error': 'El asistente no pudo responder en este momento.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        return Response(result)
