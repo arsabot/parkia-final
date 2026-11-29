@@ -72,7 +72,7 @@ export const SearchPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [animatedSearch, setAnimatedSearch] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION_QUERY).matches
-      ? whereToRef.current
+      ? t('search.whereTo')
       : ''
   );
   const typingPaused = useRef(Boolean(initialSearch));
