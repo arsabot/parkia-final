@@ -6,46 +6,47 @@ import logoIcon from '../../assets/landing/parkia-icono.png';
 import { PAY_LOGOS } from '../../pages/landing/payLogos';
 import { PARTNERS } from '../../data/partners';
 import { openParkIAChat } from '../help/FaqAccordion';
+import { useI18n, type TKey } from '../../i18n/LanguageContext';
 import './layout.css';
 
-type FooterLink = { label: string; to?: string; action?: 'claim' };
+type FooterLink = { label: TKey; to?: string; action?: 'claim' };
 
-const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
+const COLUMNS: Array<{ title: TKey; links: FooterLink[] }> = [
   {
-    title: 'Conductores',
+    title: 'footer.drivers',
     links: [
-      { to: '/search', label: 'Buscar estacionamiento' },
-      { to: '/my-reservations', label: 'Mis reservas' },
-      { to: '/favorites', label: 'Mis favoritos' },
-      { to: '/#como-funciona', label: 'Cómo funciona' },
-      { to: '/#green-points', label: 'Green Points y Park for Good' },
+      { to: '/search', label: 'footer.findParking' },
+      { to: '/my-reservations', label: 'footer.myBookings' },
+      { to: '/favorites', label: 'footer.myFavorites' },
+      { to: '/#como-funciona', label: 'footer.howItWorks' },
+      { to: '/#green-points', label: 'footer.greenPoints' },
     ],
   },
   {
-    title: 'Dueños y garajes',
+    title: 'footer.owners',
     links: [
-      { to: '/admin', label: 'Panel de control' },
-      { to: '/admin/parkings', label: 'Administrar garajes' },
-      { to: '/admin/spaces', label: 'Monitoreo de plazas' },
-      { to: '/#duenos', label: 'Sumar mi estacionamiento' },
+      { to: '/admin', label: 'footer.controlPanel' },
+      { to: '/admin/parkings', label: 'footer.manageGarages' },
+      { to: '/admin/spaces', label: 'footer.monitorSpaces' },
+      { to: '/#duenos', label: 'footer.addParking' },
     ],
   },
   {
-    title: 'Ayuda',
+    title: 'footer.help',
     links: [
-      { to: '/ayuda', label: 'Centro de ayuda' },
-      { to: '/ayuda/preguntas-frecuentes', label: 'Preguntas frecuentes' },
-      { to: '/#resenas', label: 'Reseñas' },
-      { to: '/nosotros', label: 'Nosotros' },
-      { to: '/contacto', label: 'Contacto' },
+      { to: '/ayuda', label: 'footer.helpCenter' },
+      { to: '/ayuda/preguntas-frecuentes', label: 'footer.faq' },
+      { to: '/#resenas', label: 'footer.reviews' },
+      { to: '/nosotros', label: 'footer.aboutUs' },
+      { to: '/contacto', label: 'footer.contact' },
     ],
   },
   {
-    title: 'Políticas',
+    title: 'footer.policies',
     links: [
-      { to: '/terminos', label: 'Términos y Condiciones' },
-      { to: '/privacidad', label: 'Política de Privacidad' },
-      { action: 'claim', label: 'Reclamos' },
+      { to: '/terminos', label: 'footer.terms' },
+      { to: '/privacidad', label: 'footer.privacy' },
+      { action: 'claim', label: 'footer.claims' },
     ],
   },
 ];
@@ -96,6 +97,7 @@ export const Footer: React.FC = () => {
   const [open, setOpen] = useState<string | null>(null);
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   // Reclamos: se hacen desde ParkIA ("Presentar un reclamo" / "Ver mi reclamo").
   // En el panel admin el chat no se muestra, así que primero vamos a Ayuda.
@@ -113,23 +115,23 @@ export const Footer: React.FC = () => {
       <div className="pkx-ftr-in">
         <div className="pkx-ftr-grid">
           <div className="pkx-ftr-brand">
-            <Link to="/" className="pkx-ftr-logo" aria-label="PARKIA, inicio">
+            <Link to="/" className="pkx-ftr-logo" aria-label={t('nav.homeAria')}>
               <img src={logoIcon} alt="" />
               <span className="pkx-ftr-name">
                 <b>PARKIA</b>
-                <small>Estacioná en 3 pasos</small>
+                <small>{t('footer.tagline')}</small>
               </span>
             </Link>
-            <p>La plataforma líder para encontrar, comparar y reservar lugares de estacionamiento en tiempo real antes de salir.</p>
-            <span className="pkx-ftr-live"><i />Reserva confirmada al instante</span>
-            <p className="pkx-ftr-project">PARKIA es un proyecto educativo desarrollado en el marco de Fundación Pescar.</p>
+            <p>{t('footer.about')}</p>
+            <span className="pkx-ftr-live"><i />{t('footer.live')}</span>
+            <p className="pkx-ftr-project">{t('footer.project')}</p>
             <span className="pkx-ftr-city">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
-              Plataforma para la Ciudad de Buenos Aires (CABA)
+              {t('footer.city')}
             </span>
             <div className="pkx-ftr-social">
               {SOCIALS.filter((s) => !s.hidden).map((s) => (
-                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`PARKIA en ${s.label}`} title={s.label}>
+                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={t('footer.socialAria', { name: s.label })} title={s.label}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{s.icon}</svg>
                 </a>
               ))}
@@ -139,23 +141,23 @@ export const Footer: React.FC = () => {
             const id = `pkx-ftr-${col.title.toLowerCase().replace(/\W+/g, '-')}`;
             const isOpen = !mobile || open === col.title;
             return (
-              <nav key={col.title} className={`pkx-ftr-col${isOpen ? ' open' : ''}`} aria-label={col.title}>
+              <nav key={col.title} className={`pkx-ftr-col${isOpen ? ' open' : ''}`} aria-label={t(col.title)}>
                 {mobile ? (
                   <h4>
                     <button type="button" aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(isOpen ? null : col.title)}>
-                      {col.title}
+                      {t(col.title)}
                       <Chevron />
                     </button>
                   </h4>
                 ) : (
-                  <h4>{col.title}</h4>
+                  <h4>{t(col.title)}</h4>
                 )}
                 <div id={id} className="pkx-ftr-links" hidden={!isOpen}>
                   {col.links.map((l) =>
                     l.action === 'claim' ? (
-                      <button key={l.label} type="button" onClick={openClaims}>{l.label}</button>
+                      <button key={l.label} type="button" onClick={openClaims}>{t(l.label)}</button>
                     ) : (
-                      <Link key={l.label} to={l.to ?? '/'}>{l.label}</Link>
+                      <Link key={l.label} to={l.to ?? '/'}>{t(l.label)}</Link>
                     )
                   )}
                 </div>
@@ -165,37 +167,37 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="pkx-ftr-extra">
-          <section className="pkx-ftr-guar" aria-label="Garantía PARKIA">
-            <h4>Garantía PARKIA</h4>
+          <section className="pkx-ftr-guar" aria-label={t('footer.guarantee')}>
+            <h4>{t('footer.guarantee')}</h4>
             <ul>
               <li>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z" /></svg>
-                Garajes verificados y monitoreo 24/7
+                {t('footer.g1')}
               </li>
               <li>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg>
-                Confirmación instantánea con código único
+                {t('footer.g2')}
               </li>
               <li>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>
-                Acceso rápido desde el celular, sin ticket físico
+                {t('footer.g3')}
               </li>
             </ul>
           </section>
-          <section className="pkx-ftr-pay" aria-label="Medios de pago">
-            <h4>Medios de pago</h4>
+          <section className="pkx-ftr-pay" aria-label={t('footer.payments')}>
+            <h4>{t('footer.payments')}</h4>
             <ul>
               {PAYMENTS.map((p) => (
-                <li key={p.alt} title={p.alt} className={p.dark ? 'dark' : undefined}>
-                  {p.src ? <img src={p.src} alt={p.alt} style={{ height: p.h }} loading="lazy" /> : <span>{p.alt}</span>}
+                <li key={p.alt} title={p.src ? p.alt : t('footer.transfer')} className={p.dark ? 'dark' : undefined}>
+                  {p.src ? <img src={p.src} alt={p.alt} style={{ height: p.h }} loading="lazy" /> : <span>{t('footer.transfer')}</span>}
                 </li>
               ))}
             </ul>
           </section>
         </div>
 
-        <section className="pkx-ftr-partners" aria-label="Nos acompañan">
-          <h4>Nos acompañan</h4>
+        <section className="pkx-ftr-partners" aria-label={t('footer.partners')}>
+          <h4>{t('footer.partners')}</h4>
           <ul>
             {PARTNERS.map((p) => (
               <li key={p.name} title={p.name}>
@@ -206,12 +208,12 @@ export const Footer: React.FC = () => {
         </section>
 
         <div className="pkx-ftr-bottom">
-          <span>© 2026 PARKIA. Todos los derechos reservados.</span>
-          <nav aria-label="Legales">
-            <Link to="/terminos">Términos y Condiciones</Link>
-            <Link to="/privacidad">Política de Privacidad</Link>
-            <Link to="/ayuda">Ayuda</Link>
-            <Link to="/contacto">Contacto</Link>
+          <span>{t('footer.rights')}</span>
+          <nav aria-label={t('footer.legal')}>
+            <Link to="/terminos">{t('footer.terms')}</Link>
+            <Link to="/privacidad">{t('footer.privacy')}</Link>
+            <Link to="/ayuda">{t('footer.help')}</Link>
+            <Link to="/contacto">{t('footer.contact')}</Link>
           </nav>
         </div>
       </div>

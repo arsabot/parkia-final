@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './i18n/LanguageContext';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 
@@ -144,6 +145,7 @@ export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <ThemeProvider>
+        <LanguageProvider>
         <AuthProvider>
           <ToastProvider>
             <FavoritesProvider>
@@ -241,6 +243,7 @@ export const App: React.FC = () => {
           </FavoritesProvider>
         </ToastProvider>
       </AuthProvider>
+        </LanguageProvider>
     </ThemeProvider>
   </BrowserRouter>
   );

@@ -27,15 +27,17 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { ThemeSwitch } from '../common/ThemeSwitch';
+import { LanguageSwitch } from '../common/LanguageSwitch';
+import { useI18n, type TKey } from '../../i18n/LanguageContext';
 import { clearGreenPoints, useGreenPoints } from '../../hooks/useGreenPoints';
 import type { UserRole } from '../../types';
 import logoIcon from '../../assets/landing/parkia-icono.png';
 import './layout.css';
 
-const MORE_LINKS = [
-  { to: '/nosotros', label: 'Nosotros', desc: 'El equipo y la misión de PARKIA', icon: Users },
-  { to: '/ayuda', label: 'Ayuda', desc: 'Centro de ayuda y preguntas frecuentes', icon: LifeBuoy },
-  { to: '/contacto', label: 'Contacto', desc: 'Escribinos o hablá con ParkIA', icon: Mail },
+const MORE_LINKS: Array<{ to: string; label: TKey; desc: TKey; icon: typeof Users }> = [
+  { to: '/nosotros', label: 'nav.aboutUs', desc: 'nav.aboutUsDesc', icon: Users },
+  { to: '/ayuda', label: 'nav.help', desc: 'nav.helpDesc', icon: LifeBuoy },
+  { to: '/contacto', label: 'nav.contact', desc: 'nav.contactDesc', icon: Mail },
 ];
 
 const ArrowRight = () => (
@@ -69,6 +71,7 @@ export const Navbar: React.FC = () => {
   const { user, isAuthenticated, isAdmin, isSuperAdmin, isOwner, logout, demoLogin } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const { success } = useToast();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -111,10 +114,10 @@ export const Navbar: React.FC = () => {
     if (!summary) return;
     const prev = lastBalance.current;
     if (prev !== null && summary.balance > prev) {
-      success(`¡Sumaste +${summary.balance - prev} Green Points! 🌱`);
+      success(t('nav.gpToast', { n: summary.balance - prev }));
     }
     lastBalance.current = summary.balance;
-  }, [summary, isDriver, success]);
+  }, [summary, isDriver, success, t]);
 
   const isAdminRoute = location.pathname.startsWith('/admin');
   const path = location.pathname;
@@ -127,7 +130,7 @@ export const Navbar: React.FC = () => {
   const moreActive = MORE_LINKS.some((l) => isActive(l.to));
 
   const destination = isSuperAdmin ? '/admin' : isOwner ? '/admin/gate' : '/my-reservations';
-  const destLabel = isSuperAdmin ? 'Panel admin' : isOwner ? 'Control garita' : 'Mis reservas';
+  const destLabel = isSuperAdmin ? t('nav.adminPanel') : isOwner ? t('nav.gateControl') : t('nav.myBookings');
 
   const handleLogout = () => {
     logout();
@@ -153,27 +156,27 @@ export const Navbar: React.FC = () => {
 
   const adminLinks = isSuperAdmin
     ? [
-        { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-        { to: '/admin/parkings', label: 'Garajes', icon: Crown },
-        { to: '/admin/gate', label: 'Control QR', icon: ScanLine },
-        { to: '/admin/spaces', label: 'Plazas', icon: Grid },
-        { to: '/admin/reservations', label: 'Reservas', icon: CalendarCheck },
+        { to: '/admin', label: t('nav.dashboard'), icon: LayoutDashboard },
+        { to: '/admin/parkings', label: t('nav.garages'), icon: Crown },
+        { to: '/admin/gate', label: t('nav.qrControl'), icon: ScanLine },
+        { to: '/admin/spaces', label: t('nav.spaces'), icon: Grid },
+        { to: '/admin/reservations', label: t('nav.bookings'), icon: CalendarCheck },
       ]
     : [
-        { to: '/admin/gate', label: 'Garita', icon: ScanLine },
-        { to: '/admin/spaces', label: 'Plazas', icon: Grid },
-        { to: '/admin/reservations', label: 'Caja y turnos', icon: CalendarCheck },
+        { to: '/admin/gate', label: t('nav.gate'), icon: ScanLine },
+        { to: '/admin/spaces', label: t('nav.spaces'), icon: Grid },
+        { to: '/admin/reservations', label: t('nav.cash'), icon: CalendarCheck },
       ];
   const showAdminNav = isAdminRoute && isAdmin;
 
-  const roleLabel = isSuperAdmin ? 'Super Admin' : isOwner ? 'Dueño de garaje' : 'Conductor';
+  const roleLabel = isSuperAdmin ? t('nav.roleSuper') : isOwner ? t('nav.roleOwner') : t('nav.roleDriver');
   const initial = user?.first_name ? user.first_name[0] : user?.email ? user.email[0].toUpperCase() : 'U';
 
   const gpChip = isDriver && (
-    <Link to="/perfil" className="pkx-gp" title="Tus Green Points y tu nivel">
+    <Link to="/perfil" className="pkx-gp" title={t('nav.gpTitle')}>
       <Leaf aria-hidden="true" />
       <span className="pkx-gp-n">{summary ? summary.balance : '—'}</span>
-      <span className="pkx-gp-l">pts</span>
+      <span className="pkx-gp-l">{t('nav.pts')}</span>
     </Link>
   );
 
@@ -181,50 +184,50 @@ export const Navbar: React.FC = () => {
     <>
       <button type="button" className="pkx-drop-item" onClick={() => handleQuickDemo('driver')}>
         <span className="pk-icon-tile sm"><Car size={18} /></span>
-        <span><b>Conductor</b><small>Reservar estacionamiento</small></span>
+        <span><b>{t('nav.roleDriver')}</b><small>{t('nav.demoDriverDesc')}</small></span>
       </button>
       <button type="button" className="pkx-drop-item" onClick={() => handleQuickDemo('owner')}>
         <span className="pk-icon-tile sm"><Building2 size={18} /></span>
-        <span><b>Dueño de garaje</b><small>Control QR y plazas</small></span>
+        <span><b>{t('nav.roleOwner')}</b><small>{t('nav.demoOwnerDesc')}</small></span>
       </button>
       <button type="button" className="pkx-drop-item" onClick={() => handleQuickDemo('admin')}>
         <span className="pk-icon-tile sm"><Crown size={18} /></span>
-        <span><b>Super Admin</b><small>Gestión de garajes</small></span>
+        <span><b>{t('nav.roleSuper')}</b><small>{t('nav.demoSuperDesc')}</small></span>
       </button>
     </>
   );
 
   const userLinks = isSuperAdmin
     ? [
-        { to: '/perfil', label: 'Mi perfil', icon: UserRound },
-        { to: '/admin', label: 'Panel general', icon: LayoutDashboard },
-        { to: '/admin/parkings', label: 'Alta y baja de garajes', icon: Crown },
-        { to: '/admin/gate', label: 'Cámara QR y garita', icon: ScanLine },
+        { to: '/perfil', label: t('nav.myProfile'), icon: UserRound },
+        { to: '/admin', label: t('nav.overview'), icon: LayoutDashboard },
+        { to: '/admin/parkings', label: t('nav.manageGarages'), icon: Crown },
+        { to: '/admin/gate', label: t('nav.qrGate'), icon: ScanLine },
       ]
     : isOwner
       ? [
-          { to: '/perfil', label: 'Mi perfil', icon: UserRound },
-          { to: '/admin/gate', label: 'Cámara QR y garita', icon: ScanLine },
-          { to: '/admin/spaces', label: 'Plazas en vivo', icon: Grid },
-          { to: '/admin/reservations', label: 'Caja e historial', icon: CalendarCheck },
+          { to: '/perfil', label: t('nav.myProfile'), icon: UserRound },
+          { to: '/admin/gate', label: t('nav.qrGate'), icon: ScanLine },
+          { to: '/admin/spaces', label: t('nav.liveSpaces'), icon: Grid },
+          { to: '/admin/reservations', label: t('nav.cashHistory'), icon: CalendarCheck },
         ]
       : [
-          { to: '/perfil', label: 'Mi perfil', icon: UserRound },
-          { to: '/my-reservations', label: 'Mis reservas', icon: CalendarCheck },
-          { to: '/favorites', label: 'Mis favoritos', icon: Bookmark },
+          { to: '/perfil', label: t('nav.myProfile'), icon: UserRound },
+          { to: '/my-reservations', label: t('nav.myBookings'), icon: CalendarCheck },
+          { to: '/favorites', label: t('nav.myFavorites'), icon: Bookmark },
         ];
 
   return (
     <header className="pkx-hdr">
       <div className="pkx-hdr-in">
-        <Link to="/" className="pkx-brand" aria-label="PARKIA, inicio">
+        <Link to="/" className="pkx-brand" aria-label={t('nav.homeAria')}>
           <img src={logoIcon} alt="" width={42} height={42} />
           <span>PARKIA</span>
         </Link>
 
         {/* Navegación de escritorio */}
         {showAdminNav ? (
-          <nav className="pkx-nav" aria-label="Administración">
+          <nav className="pkx-nav" aria-label={t('nav.adminNav')}>
             <div className="pkx-group">
               {adminLinks.map(({ to, label, icon: Icon }) => {
                 const act = to === '/admin' ? path === '/admin' : isActive(to);
@@ -237,14 +240,14 @@ export const Navbar: React.FC = () => {
               })}
             </div>
             <span className="pkx-sep" aria-hidden="true" />
-            <Link to="/" className="pkx-link"><Compass size={17} aria-hidden="true" />Ver sitio</Link>
+            <Link to="/" className="pkx-link"><Compass size={17} aria-hidden="true" />{t('nav.viewSite')}</Link>
           </nav>
         ) : (
-          <nav className="pkx-nav" aria-label="Principal">
+          <nav className="pkx-nav" aria-label={t('nav.mainNav')}>
             <div className="pkx-group">
-              <Link to="/" className={`pkx-link ${isActive('/') ? 'active' : ''}`} aria-current={isActive('/') ? 'page' : undefined}>Inicio</Link>
-              <Link to="/#como-funciona" className={`pkx-link ${isActive('/#como-funciona') ? 'active' : ''}`}>Cómo funciona</Link>
-              <Link to="/#duenos" className={`pkx-link ${isActive('/#duenos') ? 'active' : ''}`}>Tengo un estacionamiento</Link>
+              <Link to="/" className={`pkx-link ${isActive('/') ? 'active' : ''}`} aria-current={isActive('/') ? 'page' : undefined}>{t('nav.home')}</Link>
+              <Link to="/#como-funciona" className={`pkx-link ${isActive('/#como-funciona') ? 'active' : ''}`}>{t('nav.howItWorks')}</Link>
+              <Link to="/#duenos" className={`pkx-link ${isActive('/#duenos') ? 'active' : ''}`}>{t('nav.owners')}</Link>
             </div>
             <span className="pkx-sep" aria-hidden="true" />
             <div className="pkx-more" ref={moreRef}>
@@ -255,7 +258,7 @@ export const Navbar: React.FC = () => {
                 aria-expanded={moreOpen}
                 onClick={() => setMoreOpen((o) => !o)}
               >
-                Más
+                {t('nav.more')}
                 <ChevronDown size={17} className={`pkx-chev ${moreOpen ? 'up' : ''}`} aria-hidden="true" />
               </button>
               {moreOpen && (
@@ -263,7 +266,7 @@ export const Navbar: React.FC = () => {
                   {MORE_LINKS.map(({ to, label, desc, icon: Icon }) => (
                     <Link key={to} to={to} role="menuitem" className={`pkx-drop-item ${isActive(to) ? 'active' : ''}`} onClick={() => setMoreOpen(false)}>
                       <span className="pk-icon-tile sm"><Icon size={18} /></span>
-                      <span><b>{label}</b><small>{desc}</small></span>
+                      <span><b>{t(label)}</b><small>{t(desc)}</small></span>
                     </Link>
                   ))}
                 </div>
@@ -274,25 +277,26 @@ export const Navbar: React.FC = () => {
 
         {/* Acciones de escritorio */}
         <div className="pkx-actions">
+          <LanguageSwitch />
           <ThemeSwitch isDark={isDark} onToggle={toggleTheme} />
           {!isAuthenticated ? (
             <>
               <div className="pkx-rel" ref={demoRef}>
-                <button type="button" className="pkx-demo" aria-haspopup="menu" aria-expanded={demoOpen} onClick={() => setDemoOpen((o) => !o)} title="Ingresar rápido con un perfil de prueba">
+                <button type="button" className="pkx-demo" aria-haspopup="menu" aria-expanded={demoOpen} onClick={() => setDemoOpen((o) => !o)} title={t('nav.demoTitle')}>
                   <Sparkles size={15} aria-hidden="true" />
-                  Demo
+                  {t('nav.demo')}
                   <ChevronDown size={15} className={`pkx-chev ${demoOpen ? 'up' : ''}`} aria-hidden="true" />
                 </button>
                 {demoOpen && (
                   <div className="pkx-drop pkx-drop-right" role="menu">
-                    <p className="pkx-drop-title">Cuentas de prueba</p>
+                    <p className="pkx-drop-title">{t('nav.testAccounts')}</p>
                     {demoButtons}
                   </div>
                 )}
               </div>
-              {path !== '/login' && <Link to="/login" className="pkx-ing">Ingresar</Link>}
+              {path !== '/login' && <Link to="/login" className="pkx-ing">{t('nav.login')}</Link>}
               {path !== '/register' && (
-                <Link to="/register" className="pkx-reg">Registrate <ArrowRight /></Link>
+                <Link to="/register" className="pkx-reg">{t('nav.signup')} <ArrowRight /></Link>
               )}
             </>
           ) : (
@@ -300,16 +304,16 @@ export const Navbar: React.FC = () => {
               {gpChip}
               <Link to={destination} className="pkx-ing pkx-dest">{destLabel}</Link>
               {!isAdmin && (
-                <Link to="/search" className="pkx-reg">Buscar lugar <ArrowRight /></Link>
+                <Link to="/search" className="pkx-reg">{t('nav.findSpot')} <ArrowRight /></Link>
               )}
               <div className="pkx-rel" ref={userRef}>
-                <button type="button" className="pkx-avatar" aria-haspopup="menu" aria-expanded={userOpen} aria-label="Menú de usuario" onClick={() => setUserOpen((o) => !o)}>
+                <button type="button" className="pkx-avatar" aria-haspopup="menu" aria-expanded={userOpen} aria-label={t('nav.userMenu')} onClick={() => setUserOpen((o) => !o)}>
                   {initial}
                 </button>
                 {userOpen && (
                   <div className="pkx-drop pkx-drop-right pkx-drop-user" role="menu">
                     <div className="pkx-user-head">
-                      <small>Sesión iniciada como</small>
+                      <small>{t('nav.signedInAs')}</small>
                       <b>{user?.first_name} {user?.last_name}</b>
                       <span>{user?.email}</span>
                       <em>{roleLabel}</em>
@@ -321,15 +325,15 @@ export const Navbar: React.FC = () => {
                       </Link>
                     ))}
                     <div className="pkx-drop-sep" />
-                    <p className="pkx-drop-title">Cambiar de rol demo</p>
+                    <p className="pkx-drop-title">{t('nav.switchRole')}</p>
                     <div className="pkx-roles">
-                      <button type="button" onClick={() => handleQuickDemo('driver')}>Conductor</button>
-                      <button type="button" onClick={() => handleQuickDemo('owner')}>Dueño</button>
-                      <button type="button" onClick={() => handleQuickDemo('admin')}>Super</button>
+                      <button type="button" onClick={() => handleQuickDemo('driver')}>{t('nav.roleDriver')}</button>
+                      <button type="button" onClick={() => handleQuickDemo('owner')}>{t('nav.roleOwnerShort')}</button>
+                      <button type="button" onClick={() => handleQuickDemo('admin')}>{t('nav.roleSuperShort')}</button>
                     </div>
                     <button type="button" className="pkx-drop-item compact pkx-logout" onClick={handleLogout}>
                       <LogOut size={17} aria-hidden="true" />
-                      <span><b>Cerrar sesión</b></span>
+                      <span><b>{t('nav.logout')}</b></span>
                     </button>
                   </div>
                 )}
@@ -341,7 +345,7 @@ export const Navbar: React.FC = () => {
         {/* Controles de celular y tablet */}
         <div className="pkx-mobile-ctrl">
           {gpChip}
-          <button type="button" className="pkx-burger" aria-expanded={mobileOpen} aria-controls="pkx-mobile-menu" aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMobileOpen((o) => !o)}>
+          <button type="button" className="pkx-burger" aria-expanded={mobileOpen} aria-controls="pkx-mobile-menu" aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')} onClick={() => setMobileOpen((o) => !o)}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
               {mobileOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
             </svg>
@@ -351,18 +355,18 @@ export const Navbar: React.FC = () => {
 
       {mobileOpen && (
         <div id="pkx-mobile-menu" className="pkx-mobile pk-in">
-          <nav aria-label="Menú" className="pkx-mobile-links">
+          <nav aria-label={t('nav.menu')} className="pkx-mobile-links">
             {showAdminNav &&
               adminLinks.map(({ to, label, icon: Icon }) => (
                 <Link key={to} to={to} className={(to === '/admin' ? path === '/admin' : isActive(to)) ? 'active' : ''}><Icon size={18} aria-hidden="true" />{label}</Link>
               ))}
             {showAdminNav && <span className="pkx-mobile-sep" />}
-            <Link to="/" className={isActive('/') ? 'active' : ''}>Inicio</Link>
-            <Link to="/#como-funciona">Cómo funciona</Link>
-            <Link to="/#duenos">Tengo un estacionamiento</Link>
+            <Link to="/" className={isActive('/') ? 'active' : ''}>{t('nav.home')}</Link>
+            <Link to="/#como-funciona">{t('nav.howItWorks')}</Link>
+            <Link to="/#duenos">{t('nav.owners')}</Link>
             <span className="pkx-mobile-sep" />
             {MORE_LINKS.map(({ to, label }) => (
-              <Link key={to} to={to} className={isActive(to) ? 'active' : ''}>{label}</Link>
+              <Link key={to} to={to} className={isActive(to) ? 'active' : ''}>{t(label)}</Link>
             ))}
             {isAuthenticated && (
               <>
@@ -374,27 +378,30 @@ export const Navbar: React.FC = () => {
             )}
           </nav>
           <div className="pkx-mobile-actions">
-            <ThemeSwitch isDark={isDark} onToggle={toggleTheme} />
+            <div className="pkx-mobile-prefs">
+              <LanguageSwitch />
+              <ThemeSwitch isDark={isDark} onToggle={toggleTheme} />
+            </div>
             {isAuthenticated ? (
               <>
-                {!isAdmin && <Link to="/search" className="pkx-reg">Buscar lugar <ArrowRight /></Link>}
+                {!isAdmin && <Link to="/search" className="pkx-reg">{t('nav.findSpot')} <ArrowRight /></Link>}
                 <div className="pkx-roles">
-                  <button type="button" onClick={() => handleQuickDemo('driver')}>Conductor</button>
-                  <button type="button" onClick={() => handleQuickDemo('owner')}>Dueño</button>
-                  <button type="button" onClick={() => handleQuickDemo('admin')}>Super</button>
+                  <button type="button" onClick={() => handleQuickDemo('driver')}>{t('nav.roleDriver')}</button>
+                  <button type="button" onClick={() => handleQuickDemo('owner')}>{t('nav.roleOwnerShort')}</button>
+                  <button type="button" onClick={() => handleQuickDemo('admin')}>{t('nav.roleSuperShort')}</button>
                 </div>
-                <button type="button" className="pkx-ing pkx-logout-m" onClick={handleLogout}>Cerrar sesión</button>
+                <button type="button" className="pkx-ing pkx-logout-m" onClick={handleLogout}>{t('nav.logout')}</button>
               </>
             ) : (
               <>
-                <p className="pkx-drop-title">Cuentas de prueba</p>
+                <p className="pkx-drop-title">{t('nav.testAccounts')}</p>
                 <div className="pkx-roles">
-                  <button type="button" onClick={() => handleQuickDemo('driver')}>Conductor</button>
-                  <button type="button" onClick={() => handleQuickDemo('owner')}>Dueño</button>
-                  <button type="button" onClick={() => handleQuickDemo('admin')}>Super</button>
+                  <button type="button" onClick={() => handleQuickDemo('driver')}>{t('nav.roleDriver')}</button>
+                  <button type="button" onClick={() => handleQuickDemo('owner')}>{t('nav.roleOwnerShort')}</button>
+                  <button type="button" onClick={() => handleQuickDemo('admin')}>{t('nav.roleSuperShort')}</button>
                 </div>
-                <Link to="/login" className="pkx-ing">Ingresar</Link>
-                <Link to="/register" className="pkx-reg">Registrate <ArrowRight /></Link>
+                <Link to="/login" className="pkx-ing">{t('nav.login')}</Link>
+                <Link to="/register" className="pkx-reg">{t('nav.signup')} <ArrowRight /></Link>
               </>
             )}
           </div>

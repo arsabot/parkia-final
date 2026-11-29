@@ -1,5 +1,6 @@
 import React from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { useI18n } from '../../i18n/LanguageContext';
 
 interface ThemeSwitchProps {
   isDark: boolean;
@@ -12,7 +13,8 @@ export const ThemeSwitch: React.FC<ThemeSwitchProps> = ({
   onToggle,
   className = '',
 }) => {
-  const label = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  const { t } = useI18n();
+  const label = isDark ? t('nav.toLight') : t('nav.toDark');
 
   return (
     <button
