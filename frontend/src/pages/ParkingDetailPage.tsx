@@ -813,25 +813,25 @@ export const ParkingDetailPage: React.FC = () => {
                 )}
 
                 {/* Pricing Summary */}
-                <div className="p-4 bg-slate-900 dark:bg-parkia-page-dark border border-slate-800 dark:border-parkia-line-dark rounded-2xl text-white space-y-2 mt-4 shadow-lg">
-                  <div className="flex justify-between text-xs text-slate-400">
+                <div className="p-4 bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-2xl text-slate-900 dark:text-white space-y-2 mt-4 shadow-lg">
+                  <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>Duración ({durationHours.toFixed(1)} hs):</span>
-                    <strong className="text-white font-medium">{selectedMethod}</strong>
+                    <strong className="text-slate-900 dark:text-white font-medium">{selectedMethod}</strong>
                   </div>
 
                   {/* Park for Good: Descuento 10% Green Points (F3) */}
                   {greenPointsInfo?.eligible && (
-                    <div className="p-2.5 bg-emerald-950/70 border border-emerald-500/40 rounded-xl space-y-1">
-                      <div className="flex items-center justify-between text-xs font-bold text-emerald-300">
+                    <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-500/40 rounded-xl space-y-1">
+                      <div className="flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-300">
                         <span className="flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                          <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
                           Descuento Green Points ({greenPointsInfo.discount_percent}%)
                         </span>
-                        <span className="text-emerald-400 font-black">
+                        <span className="text-emerald-600 dark:text-emerald-400 font-black">
                           -${Number(greenPointsInfo.discount_amount).toLocaleString('es-AR')}
                         </span>
                       </div>
-                      <p className="text-[10px] text-emerald-200/80">
+                      <p className="text-[10px] text-emerald-800/80 dark:text-emerald-200/80">
                         Canje de 100 puntos • Absorbido por PARKIA (el dueño cobra su 85% sobre el precio completo)
                       </p>
                     </div>
@@ -843,12 +843,12 @@ export const ParkingDetailPage: React.FC = () => {
                         {selectedMethod === 'Efectivo' ? 'Abonás en garita:' : 'Total a pagar:'}
                       </span>
                       {greenPointsInfo?.eligible && (
-                        <span className="text-xs text-slate-400 line-through">
+                        <span className="text-xs text-slate-500 dark:text-slate-400 line-through">
                           ${estimatedPrice.toLocaleString('es-AR')}
                         </span>
                       )}
                     </div>
-                    <span className="text-xl font-black text-emerald-400">
+                    <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">
                       ${(greenPointsInfo?.eligible ? greenPointsInfo.final_price : estimatedPrice).toLocaleString('es-AR')}
                     </span>
                   </div>

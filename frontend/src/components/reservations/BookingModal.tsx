@@ -571,17 +571,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           )}
 
           {/* Price & Summary breakdown */}
-          <div className="p-4 bg-slate-900 dark:bg-parkia-page-dark border border-slate-800 dark:border-parkia-line-dark rounded-2xl text-white flex items-center justify-between shadow-lg">
+          <div className="p-4 bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-2xl text-slate-900 dark:text-white flex items-center justify-between shadow-lg">
             <div>
-              <span className="text-xs text-slate-400 block font-medium">
-                Duración: <strong className="text-white">{durationHours.toFixed(1)} hs</strong> • {selectedMethod}
+              <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">
+                Duración: <strong className="text-slate-900 dark:text-white">{durationHours.toFixed(1)} hs</strong> • {selectedMethod}
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {selectedMethod === 'Efectivo' ? 'Abonás en garita al ingresar:' : 'Total a pagar ahora:'}
               </span>
             </div>
             <div className="text-right">
-              <span className="text-2xl font-black text-emerald-400">
+              <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
                 ${estimatedPrice.toLocaleString('es-AR')}
               </span>
             </div>

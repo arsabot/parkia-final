@@ -87,26 +87,26 @@
 #pk-root #pk-msgs::-webkit-scrollbar-track,#pk-root #pk-chips::-webkit-scrollbar-track{background:transparent}
 #pk-root #pk-chips{scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.35) transparent}
 
-/* ---- Modo claro de la landing (la landing agrega pk-landing-light en <html>): azul y blanco ---- */
-html.pk-landing-light #pk-root{--lime:#2563EB;--lime2:#A9C4F5;--lime-rgb:37,99,235;--navy:#FFFFFF;--navy2:#EEF3FF;--card:#FFFFFF;--card2:#F4F7FC;--ink:#0B1220;--mut:#475569;--line:rgba(15,23,41,.12);--bot:#EAF0FB}
-html.pk-landing-light #pk-root #pk-fab{box-shadow:inset 0 0 0 1.5px rgba(37,99,235,.8),0 0 20px rgba(37,99,235,.3),0 12px 26px rgba(15,23,41,.18)}
-html.pk-landing-light #pk-root .pk-tip{box-shadow:inset 0 0 0 1px rgba(37,99,235,.45),0 12px 26px rgba(15,23,41,.16)}
-html.pk-landing-light #pk-root .chat{box-shadow:inset 0 0 0 1.5px rgba(37,99,235,.5),0 24px 60px rgba(15,23,41,.22)}
-html.pk-landing-light #pk-root #pk-fab .ic-b path{stroke:#2563EB}
-html.pk-landing-light #pk-root #pk-fab .ic-b circle{fill:#2563EB}
-html.pk-landing-light #pk-root #pk-fab .ic-x{stroke:#2563EB}
-html.pk-landing-light #pk-root #pk-fab em::after{animation-name:pkChatPingB}
+/* ---- Modo claro (sin la clase "dark" en <html>): azul y blanco, en todas las páginas ---- */
+html:not(.dark) #pk-root{--lime:#2563EB;--lime2:#A9C4F5;--lime-rgb:37,99,235;--navy:#FFFFFF;--navy2:#EEF3FF;--card:#FFFFFF;--card2:#F4F7FC;--ink:#0B1220;--mut:#475569;--line:rgba(15,23,41,.12);--bot:#EAF0FB}
+html:not(.dark) #pk-root #pk-fab{box-shadow:inset 0 0 0 1.5px rgba(37,99,235,.8),0 0 20px rgba(37,99,235,.3),0 12px 26px rgba(15,23,41,.18)}
+html:not(.dark) #pk-root .pk-tip{box-shadow:inset 0 0 0 1px rgba(37,99,235,.45),0 12px 26px rgba(15,23,41,.16)}
+html:not(.dark) #pk-root .chat{box-shadow:inset 0 0 0 1.5px rgba(37,99,235,.5),0 24px 60px rgba(15,23,41,.22)}
+html:not(.dark) #pk-root #pk-fab .ic-b path{stroke:#2563EB}
+html:not(.dark) #pk-root #pk-fab .ic-b circle{fill:#2563EB}
+html:not(.dark) #pk-root #pk-fab .ic-x{stroke:#2563EB}
+html:not(.dark) #pk-root #pk-fab em::after{animation-name:pkChatPingB}
 @keyframes pkChatPingB{0%{box-shadow:0 0 0 0 rgba(37,99,235,.6)}100%{box-shadow:0 0 0 12px rgba(37,99,235,0)}}
-html.pk-landing-light #pk-root .pk-tip-open,html.pk-landing-light #pk-root .x,html.pk-landing-light #pk-root #pk-chips button,html.pk-landing-light #pk-root .faq,html.pk-landing-light #pk-root input{color:#0B1220}
-html.pk-landing-light #pk-root .x{background:rgba(15,23,41,.06)}
-html.pk-landing-light #pk-root .x:hover{background:rgba(15,23,41,.12)}
-html.pk-landing-light #pk-root .u,html.pk-landing-light #pk-root .send,html.pk-landing-light #pk-root .steps li:before,html.pk-landing-light #pk-root .tl li i{color:#FFFFFF}
-html.pk-landing-light #pk-root .faq{background:#F4F7FC}
-html.pk-landing-light #pk-root .card{background:#F4F7FC}
-html.pk-landing-light #pk-root input{background:#FFFFFF;border-color:#CBD5E1}
-html.pk-landing-light #pk-root input::placeholder,html.pk-landing-light #pk-root .note{color:#64748B}
-html.pk-landing-light #pk-root .ok{color:#15803D}
-html.pk-landing-light #pk-root #pk-msgs::-webkit-scrollbar-thumb,html.pk-landing-light #pk-root #pk-chips::-webkit-scrollbar-thumb{background:rgba(37,99,235,.4)}
+html:not(.dark) #pk-root .pk-tip-open,html:not(.dark) #pk-root .x,html:not(.dark) #pk-root #pk-chips button,html:not(.dark) #pk-root .faq,html:not(.dark) #pk-root input{color:#0B1220}
+html:not(.dark) #pk-root .x{background:rgba(15,23,41,.06)}
+html:not(.dark) #pk-root .x:hover{background:rgba(15,23,41,.12)}
+html:not(.dark) #pk-root .u,html:not(.dark) #pk-root .send,html:not(.dark) #pk-root .steps li:before,html:not(.dark) #pk-root .tl li i{color:#FFFFFF}
+html:not(.dark) #pk-root .faq{background:#F4F7FC}
+html:not(.dark) #pk-root .card{background:#F4F7FC}
+html:not(.dark) #pk-root input{background:#FFFFFF;border-color:#CBD5E1}
+html:not(.dark) #pk-root input::placeholder,html:not(.dark) #pk-root .note{color:#64748B}
+html:not(.dark) #pk-root .ok{color:#15803D}
+html:not(.dark) #pk-root #pk-msgs::-webkit-scrollbar-thumb,html:not(.dark) #pk-root #pk-chips::-webkit-scrollbar-thumb{background:rgba(37,99,235,.4)}
 
 /* ---- Recomendaciones de IA ParkIA ---- */
 #pk-root .ai-header-pill {
@@ -248,39 +248,39 @@ html.pk-landing-light #pk-root #pk-msgs::-webkit-scrollbar-thumb,html.pk-landing
 }
 
 /* Light mode overrides */
-html.pk-landing-light #pk-root .ai-recom-card {
+html:not(.dark) #pk-root .ai-recom-card {
   background: #FFFFFF;
   border-color: rgba(37,99,235,0.3);
   box-shadow: 0 4px 12px rgba(15,23,41,0.06);
 }
-html.pk-landing-light #pk-root .ai-text {
+html:not(.dark) #pk-root .ai-text {
   color: #1E293B;
 }
-html.pk-landing-light #pk-root .ai-badge {
+html:not(.dark) #pk-root .ai-badge {
   background: #2563EB;
   color: #FFFFFF;
 }
-html.pk-landing-light #pk-root .ai-price {
+html:not(.dark) #pk-root .ai-price {
   color: #2563EB;
 }
-html.pk-landing-light #pk-root .ai-tag {
+html:not(.dark) #pk-root .ai-tag {
   background: #EFF6FF;
   border-color: #DBEAFE;
   color: #1E40AF;
 }
-html.pk-landing-light #pk-root .ai-reasons {
+html:not(.dark) #pk-root .ai-reasons {
   color: #334155;
 }
-html.pk-landing-light #pk-root .pk-card-btn.primary {
+html:not(.dark) #pk-root .pk-card-btn.primary {
   background: #2563EB;
   color: #FFFFFF;
 }
-html.pk-landing-light #pk-root .pk-card-btn.secondary {
+html:not(.dark) #pk-root .pk-card-btn.secondary {
   background: #F1F5F9;
   color: #0F172A;
   border-color: #E2E8F0;
 }
-html.pk-landing-light #pk-root .ai-alt-card {
+html:not(.dark) #pk-root .ai-alt-card {
   background: #F8FAFC;
   border-left-color: #2563EB;
 }
@@ -302,4 +302,4 @@ html.pk-landing-light #pk-root .ai-alt-card {
   border: 1px solid rgba(245, 165, 36, 0.35);
 }
 #pk-root a.pk-card-btn { display: block; text-decoration: none; }
-html.pk-landing-light #pk-root .ai-warn { color: #92400E; background: #FEF3C7; border-color: #FCD34D; }
+html:not(.dark) #pk-root .ai-warn { color: #92400E; background: #FEF3C7; border-color: #FCD34D; }

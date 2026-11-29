@@ -122,19 +122,19 @@ export const BookingConfirmationPage: React.FC = () => {
         <div className="pk-card rounded-3xl shadow-xl overflow-hidden relative transition-colors">
           
           {/* Top Header of Ticket */}
-          <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-brand-950 text-white p-6 sm:p-7">
+          <div className="bg-gradient-to-r from-brand-50 via-white to-white dark:from-slate-950 dark:via-slate-900 dark:to-brand-950 border-b border-slate-200 dark:border-0 text-slate-900 dark:text-white p-6 sm:p-7">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <span className="text-[10px] uppercase tracking-widest text-brand-300 font-bold block">
+                <span className="text-[10px] uppercase tracking-widest text-brand-700 dark:text-brand-300 font-bold block">
                   Código de Reserva
                 </span>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="font-mono text-2xl sm:text-3xl font-black tracking-wider text-amber-300">
+                  <span className="font-mono text-2xl sm:text-3xl font-black tracking-wider text-amber-700 dark:text-amber-300">
                     {reservation.booking_code}
                   </span>
                   <button
                     onClick={copyCode}
-                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                     title="Copiar código"
                   >
                     <Copy className="w-4 h-4" />
@@ -145,13 +145,13 @@ export const BookingConfirmationPage: React.FC = () => {
               <div className="flex flex-col items-end gap-1.5">
                 <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
                   reservation.status === 'cancelled'
-                    ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-                    : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                    ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/30'
+                    : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                 }`}>
                   {reservation.status === 'cancelled' ? 'Cancelada' : 'Confirmada'}
                 </span>
                 {reservation.payment_status === 'refunded' ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 uppercase">
                     ↩ Reembolsado (100%)
                   </span>
                 ) : isPaid ? (
@@ -159,16 +159,16 @@ export const BookingConfirmationPage: React.FC = () => {
                     ✓ Pagado
                   </span>
                 ) : (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 uppercase">
                     {isCash ? 'Pago en garita' : 'Pendiente de pago'}
                   </span>
                 )}
               </div>
             </div>
 
-            <h3 className="text-lg font-bold text-white line-clamp-1">{reservation.parking_name}</h3>
-            <p className="text-xs text-slate-300 flex items-center gap-1 mt-1">
-              <MapPin className="w-3.5 h-3.5 text-brand-400 shrink-0" />
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white line-clamp-1">{reservation.parking_name}</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1 mt-1">
+              <MapPin className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
               {reservation.parking_address}, {reservation.parking_city}
             </p>
           </div>

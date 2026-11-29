@@ -129,64 +129,64 @@ export const MyReservationsPage: React.FC = () => {
 
         {/* Featured Card: Next Reservation */}
         {nextReservation && (
-          <div className="bg-gradient-to-tr from-slate-950 via-slate-900 to-brand-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div className="bg-gradient-to-tr from-brand-50 via-white to-white dark:from-slate-950 dark:via-slate-900 dark:to-brand-950 border border-slate-200 dark:border-0 text-slate-900 dark:text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-500/30">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-500/30">
                     Próxima Reserva
                   </span>
                   {nextReservation.payment_status === 'paid' ? (
-                    <span className="text-[11px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[11px] font-extrabold uppercase bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
                       ✓ Pago Acreditado ({nextReservation.payment_method || 'Mercado Pago'})
                     </span>
                   ) : nextReservation.payment_method === 'Efectivo' ? (
-                    <span className="text-[11px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[11px] font-extrabold uppercase bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
                       Pago en Garita
                     </span>
                   ) : (
-                    <span className="text-[11px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[11px] font-extrabold uppercase bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
                       Pago Pendiente
                     </span>
                   )}
                 </div>
-                <h3 className="text-2xl font-bold text-white mt-2">
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
                   {nextReservation.parking_name}
                 </h3>
-                <p className="text-xs text-slate-300 flex items-center gap-1.5 mt-1">
-                  <MapPin className="w-4 h-4 text-brand-400 shrink-0" />
+                <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mt-1">
+                  <MapPin className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
                   {nextReservation.parking_address}, {nextReservation.parking_city}
                 </p>
               </div>
 
               <div className="text-left sm:text-right">
-                <span className="text-xs text-slate-400 font-medium block">Código</span>
-                <span className="font-mono text-xl font-black text-amber-300">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">Código</span>
+                <span className="font-mono text-xl font-black text-amber-700 dark:text-amber-300">
                   {nextReservation.booking_code}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 mb-6 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-slate-100 dark:bg-white/10 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-white/15 mb-6 text-xs">
               <div>
-                <span className="text-slate-400 block">Fecha:</span>
-                <strong className="text-white text-sm">{nextReservation.date}</strong>
+                <span className="text-slate-500 dark:text-slate-400 block">Fecha:</span>
+                <strong className="text-slate-900 dark:text-white text-sm">{nextReservation.date}</strong>
               </div>
               <div>
-                <span className="text-slate-400 block">Horario:</span>
-                <strong className="text-white text-sm">
+                <span className="text-slate-500 dark:text-slate-400 block">Horario:</span>
+                <strong className="text-slate-900 dark:text-white text-sm">
                   {nextReservation.start_time.slice(0, 5)} - {nextReservation.end_time.slice(0, 5)} hs
                 </strong>
               </div>
               <div>
-                <span className="text-slate-400 block">Plaza:</span>
-                <strong className="text-emerald-400 text-sm">
+                <span className="text-slate-500 dark:text-slate-400 block">Plaza:</span>
+                <strong className="text-emerald-600 dark:text-emerald-400 text-sm">
                   {nextReservation.space_code} ({nextReservation.space_floor})
                 </strong>
               </div>
               <div>
-                <span className="text-slate-400 block">Total estimado:</span>
-                <strong className="text-white text-sm">
+                <span className="text-slate-500 dark:text-slate-400 block">Total estimado:</span>
+                <strong className="text-slate-900 dark:text-white text-sm">
                   ${Number(nextReservation.total_price).toLocaleString('es-AR')}
                 </strong>
               </div>
@@ -230,7 +230,7 @@ export const MyReservationsPage: React.FC = () => {
 
               <button
                 onClick={() => setSelectedForCancel(nextReservation)}
-                className="text-xs font-semibold text-rose-300 hover:text-rose-100 transition-colors"
+                className="text-xs font-semibold text-rose-700 dark:text-rose-300 hover:text-rose-800 dark:hover:text-rose-100 transition-colors"
               >
                 Cancelar reserva
               </button>
