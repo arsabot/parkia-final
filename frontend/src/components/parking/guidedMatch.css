@@ -59,7 +59,12 @@
   transition: transform .2s, box-shadow .2s;
 }
 .pkg-launch:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(var(--pk-acc-rgb), .22); }
-.pkg-launch .pk-icon-tile { background: var(--pk-acc); color: var(--pk-on-acc); }
+.pkg-launch .pk-icon-tile { background: var(--pk-acc); color: var(--pk-on-acc); animation: pkgSpark 2.4s ease-in-out infinite; }
+/* Brillo que cruza el botón: se ve como función de IA */
+.pkg-launch::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none; background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .35), transparent); animation: pkgSheen 3.6s ease-in-out infinite; }
+.pkg-ia { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-style: normal; font-weight: 900; letter-spacing: .06em; vertical-align: 2px; color: var(--pk-on-acc); background: var(--pk-acc); }
+@keyframes pkgSheen { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@keyframes pkgSpark { 0%, 100% { box-shadow: 0 0 8px rgba(var(--pk-acc-rgb), .3); } 50% { box-shadow: 0 0 22px rgba(var(--pk-acc-rgb), .7); } }
 .pkg-launch b { display: block; font-size: 16px; }
 .pkg-launch small { display: block; font-size: 13px; color: var(--pk-tx2); margin-top: 2px; }
 
@@ -73,8 +78,17 @@
 .pkg-banner-btns { display: flex; gap: 8px; }
 .pkg-banner-btns button { padding: 8px 12px; font-size: 13.5px; }
 .pkg-match { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; color: var(--pk-on-acc); background: var(--pk-acc); box-shadow: 0 0 14px rgba(var(--pk-acc-rgb), .35); }
+/* Sello "Recomendado por ParkIA" en el mejor resultado */
+.pkg-ai-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
+.pkg-ai-pick-t { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; color: var(--pk-on-acc); background: linear-gradient(110deg, var(--pk-acc) 0%, var(--pk-acc2) 50%, var(--pk-acc) 100%); background-size: 200% 100%; box-shadow: 0 0 16px rgba(var(--pk-acc-rgb), .45); animation: pkgAiShine 3.2s linear infinite; }
+.pkg-ai-pick small { font-size: 12.5px; font-weight: 600; color: var(--pk-tx2); }
+@keyframes pkgAiShine { to { background-position: -200% 0; } }
 .pkg-reasons { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .pkg-reasons li { font-size: 12px; color: var(--pk-tx2); padding: 3px 8px; border-radius: 8px; background: rgba(var(--pk-fg-rgb), .05); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pkg-launch::after, .pkg-launch .pk-icon-tile, .pkg-ai-pick-t { animation: none; }
+}
 
 @media (max-width: 520px) {
   .pkg { padding: 18px 18px 14px; }

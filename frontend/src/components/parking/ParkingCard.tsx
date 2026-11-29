@@ -23,6 +23,8 @@ interface ParkingCardProps {
   /** Puntaje del matching guiado (0-100) y motivos, si está activo. */
   matchScore?: number;
   matchReasons?: string[];
+  /** Si es el mejor recomendado: motivo que muestra el sello "Recomendado por ParkIA". */
+  aiPick?: string;
 }
 
 export const ParkingCard: React.FC<ParkingCardProps> = ({
@@ -33,6 +35,7 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
   onQuickBook,
   matchScore,
   matchReasons,
+  aiPick,
 }) => {
   const { isFavorite, toggleFavorite } = useFavorites();
   const favorited = isFavorite(parking.id);
@@ -106,6 +109,13 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
       {/* Content Area */}
       <div className="flex-1 flex flex-col justify-between">
         <div>
+          {aiPick && (
+            <div className="pkg-ai-pick">
+              <span className="pkg-ai-pick-t"><Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Recomendado por ParkIA</span>
+              <small>{aiPick}</small>
+            </div>
+          )}
+
           {/* Top meta: Location & Distance */}
           <div className="flex items-start justify-between gap-2 mb-1">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400">

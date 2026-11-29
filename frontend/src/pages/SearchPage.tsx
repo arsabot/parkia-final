@@ -121,6 +121,15 @@ export const SearchPage: React.FC = () => {
     [parkings, filters, matchPrefs]
   );
 
+  // Sello de ParkIA: el mejor recomendado con lugar libre (orden "Recomendados", primera página).
+  const aiPick = useMemo(() => {
+    if (filters.sort_by !== 'recommended' || currentPage !== 1) return null;
+    const top = displayed.find((p) => (p.available_spaces ?? 0) > 0);
+    if (!top) return null;
+    const reasons = 'match_reasons' in top ? top.match_reasons.filter((r) => !r.startsWith('Completo')) : [];
+    return { id: top.id, reason: reasons[0] ?? 'Mejor combinación de precio, distancia y lugares libres' };
+  }, [displayed, filters.sort_by, currentPage]);
+
   const paginatedParkings = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     return displayed.slice(startIndex, startIndex + pageSize);
@@ -374,7 +383,7 @@ export const SearchPage: React.FC = () => {
         <div className="lg:hidden mb-4">
           <button type="button" className="pkg-launch" onClick={() => setMatchOpen(true)}>
             <span className="pk-icon-tile sm"><Sparkles size={18} /></span>
-            <span><b>Encontrá tu lugar ideal</b><small>ParkIA te hace unas preguntas y te recomienda</small></span>
+            <span><b>Encontrá tu lugar ideal <em className="pkg-ia">IA</em></b><small>ParkIA te hace unas preguntas y te recomienda</small></span>
           </button>
         </div>
 
@@ -385,7 +394,7 @@ export const SearchPage: React.FC = () => {
             <div className="sticky top-28 space-y-4">
               <button type="button" className="pkg-launch" onClick={() => setMatchOpen(true)}>
                 <span className="pk-icon-tile sm"><Sparkles size={18} /></span>
-                <span><b>Encontrá tu lugar ideal</b><small>Matching con IA: respondé unas preguntas y te recomendamos</small></span>
+                <span><b>Encontrá tu lugar ideal <em className="pkg-ia">IA</em></b><small>Matching con IA: respondé unas preguntas y te recomendamos</small></span>
               </button>
               <FilterSidebar
                 filters={filters}
@@ -446,6 +455,7 @@ export const SearchPage: React.FC = () => {
                     parking={p}
                     matchScore={matchPrefs && 'match_score' in p ? p.match_score : undefined}
                     matchReasons={matchPrefs && 'match_reasons' in p ? p.match_reasons : undefined}
+                    aiPick={aiPick?.id === p.id ? aiPick.reason : undefined}
                     isSelected={p.id === selectedParkingId}
                     onHover={(id) => setSelectedParkingId(id)}
                     onQuickBook={(parking) => setActiveBookingParking(parking)}
