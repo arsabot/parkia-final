@@ -80,7 +80,6 @@ export const ProfilePage: React.FC = () => {
 
   if (!user) return null;
 
-  const initial = (user.first_name?.[0] || user.email?.[0] || 'U').toUpperCase();
   const fullName = user.full_name || `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || user.email;
   const since = formatMonthYear(user.created_at);
   const expiry = formatExpiry(user.cud_expiration);
@@ -93,16 +92,6 @@ export const ProfilePage: React.FC = () => {
         {/* Tus datos */}
         <section className="pk-card p-5 sm:p-6" aria-labelledby="perfil-nombre">
           <div className="flex items-center gap-4">
-            {user.avatar_url ? (
-              <img src={user.avatar_url} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--pk-acc)] text-xl font-extrabold text-[var(--pk-on-acc)]"
-              >
-                {initial}
-              </span>
-            )}
             <div className="min-w-0">
               <h2 id="perfil-nombre" className="truncate text-xl font-extrabold tracking-[-0.02em]">
                 {fullName}
