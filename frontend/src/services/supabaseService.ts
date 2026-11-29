@@ -14,6 +14,9 @@ import {
   AdminDashboardData,
   LockAcquireResult,
   GreenPointsAvailabilityInfo,
+  GreenPointsDiscountInfo,
+  GreenPointsSummary,
+  CausesSummary,
 } from '../types';
 
 // Helper display mappings
@@ -851,11 +854,80 @@ async function getValidSupabaseUserId(candidateId?: number | null, email?: strin
   return null;
 }
 
+// Helper para normalizar reservas devueltas por consultas directas o funciones RPC
+function formatSupabaseReservation(
+  r: any,
+  discountOverride?: GreenPointsDiscountInfo | null
+): Reservation {
+  const discount =
+    discountOverride !== undefined
+      ? discountOverride
+      : r.green_points_discount
+      ? {
+          points_redeemed: Number(r.green_points_discount.points_redeemed),
+          original_price: Number(r.green_points_discount.original_price),
+          discount_amount: Number(r.green_points_discount.discount_amount),
+          discount_percent: Number(r.green_points_discount.discount_percent),
+          final_price: Number(r.green_points_discount.final_price),
+        }
+      : null;
+
+  return {
+    id: Number(r.id),
+    booking_code: r.booking_code,
+    user: Number(r.user ?? r.user_id),
+    user_name: r.user_name ?? (r.user && typeof r.user === 'object' ? `${r.user.first_name} ${r.user.last_name}` : 'Conductor'),
+    user_email: r.user_email ?? (r.user && typeof r.user === 'object' ? r.user.email || '' : ''),
+    parking: Number(r.parking ?? r.parking_id),
+    parking_name: r.parking_name ?? r.parking?.name ?? 'Estacionamiento Central',
+    parking_address: r.parking_address ?? r.parking?.address ?? 'Av. Corrientes 1000',
+    parking_city: r.parking_city ?? r.parking?.city ?? 'Buenos Aires',
+    parking_phone: r.parking_phone ?? r.parking?.phone ?? '+54 11 4321-8899',
+    parking_image_url: r.parking_image_url ?? r.parking?.image_url ?? '',
+    parking_latitude: Number(r.parking_latitude ?? r.parking?.latitude ?? -34.6037),
+    parking_longitude: Number(r.parking_longitude ?? r.parking?.longitude ?? -58.3816),
+    space: r.space !== undefined && r.space !== null && typeof r.space !== 'object' ? Number(r.space) : r.space_id ?? undefined,
+    space_code: r.space_code ?? (r.space && typeof r.space === 'object' ? r.space.code : 'P-01'),
+    space_floor: r.space_floor ?? (r.space && typeof r.space === 'object' ? r.space.floor : 'PB'),
+    vehicle_plate: r.vehicle_plate,
+    vehicle_model: r.vehicle_model || 'Auto Particular',
+    date: r.date,
+    start_time: r.start_time,
+    end_time: r.end_time,
+    total_hours: Number(r.total_hours),
+    total_price: Number(r.total_price),
+    status: r.status as ReservationStatus,
+    status_display: getReservationStatusDisplay(r.status),
+    cancellation_reason: r.cancellation_reason,
+    check_in_time: r.check_in_time,
+    check_out_time: r.check_out_time,
+    has_check_in: Boolean(r.has_check_in ?? r.check_in_time),
+    payment_method: r.payment_method,
+    payment_status: r.payment_status,
+    staff_notes: r.staff_notes,
+    created_at: r.created_at,
+    updated_at: r.updated_at || r.created_at,
+    green_points_discount: discount,
+  };
+}
+
+// Helper para resolver user_id actual desde localStorage contra Supabase
+async function getCurrentSupabaseUserId(explicitUserId?: number | null): Promise<number | null> {
+  let storedUser: any = null;
+  try {
+    const userStr = localStorage.getItem('parkia_user');
+    storedUser = userStr ? JSON.parse(userStr) : null;
+  } catch {
+    storedUser = null;
+  }
+  return getValidSupabaseUserId(explicitUserId ?? storedUser?.id, storedUser?.email);
+}
+
 // ============================================================================
 // SUPABASE RESERVATION SERVICE
 // ============================================================================
 export const supabaseReservations = {
-  async getReservations(params?: { status?: string; parking_id?: number }): Promise<Reservation[]> {
+  async getReservations(params?: { status?: string; parking_id?: number; search?: string }): Promise<Reservation[]> {
     if (!supabase) throw new Error('Supabase no está configurado.');
 
     let query = supabase
@@ -865,45 +937,36 @@ export const supabaseReservations = {
 
     if (params?.status) query = query.eq('status', params.status);
     if (params?.parking_id) query = query.eq('parking_id', params.parking_id);
+    if (params?.search) query = query.ilike('booking_code', `%${params.search.trim()}%`);
 
     const { data, error } = await query;
     if (error) throw new Error(error.message);
 
-    return (data || []).map((r: any) => ({
-      id: r.id,
-      booking_code: r.booking_code,
-      user: r.user_id,
-      user_name: r.user ? `${r.user.first_name} ${r.user.last_name}` : 'Conductor',
-      user_email: r.user?.email || '',
-      parking: r.parking_id,
-      parking_name: r.parking?.name || 'Estacionamiento Central',
-      parking_address: r.parking?.address || 'Av. Corrientes 1000',
-      parking_city: r.parking?.city || 'Buenos Aires',
-      parking_phone: r.parking?.phone || '+54 11 4321-8899',
-      parking_image_url: r.parking?.image_url || '',
-      parking_latitude: r.parking?.latitude || -34.6037,
-      parking_longitude: r.parking?.longitude || -58.3816,
-      space: r.space_id,
-      space_code: r.space?.code || 'P-01',
-      space_floor: r.space?.floor || 'PB',
-      vehicle_plate: r.vehicle_plate,
-      vehicle_model: r.vehicle_model || 'Auto Particular',
-      date: r.date,
-      start_time: r.start_time,
-      end_time: r.end_time,
-      total_hours: Number(r.total_hours),
-      total_price: Number(r.total_price),
-      status: r.status as ReservationStatus,
-      status_display: getReservationStatusDisplay(r.status),
-      cancellation_reason: r.cancellation_reason,
-      check_in_time: r.check_in_time,
-      check_out_time: r.check_out_time,
-      payment_method: r.payment_method,
-      payment_status: r.payment_status,
-      staff_notes: r.staff_notes,
-      created_at: r.created_at,
-      updated_at: r.updated_at,
-    }));
+    const rows = data || [];
+    const discountMap = new Map<number, GreenPointsDiscountInfo>();
+
+    if (rows.length > 0) {
+      try {
+        const ids = rows.map((r: any) => Number(r.id)).filter((id: number) => !isNaN(id));
+        const { data: discounts } = await supabase.rpc('get_green_points_discounts_map', {
+          p_reservation_ids: ids,
+          p_user_id: null,
+        });
+        for (const d of discounts || []) {
+          discountMap.set(Number(d.reservation_id), {
+            points_redeemed: Number(d.points_redeemed),
+            original_price: Number(d.original_price),
+            discount_amount: Number(d.discount_amount),
+            discount_percent: Number(d.discount_percent),
+            final_price: Number(d.final_price),
+          });
+        }
+      } catch {
+        // Ignorar si la migración aún no fue aplicada
+      }
+    }
+
+    return rows.map((r: any) => formatSupabaseReservation(r, discountMap.get(Number(r.id)) || null));
   },
 
   async getReservationById(id: number | string): Promise<Reservation> {
@@ -927,48 +990,7 @@ export const supabaseReservations = {
   }): Promise<{ message: string; reservation: Reservation }> {
     if (!supabase) throw new Error('Supabase no está configurado.');
 
-    // 1. Get parking price
-    const { data: parking } = await supabase.from('parkings').select('*').eq('id', data.parking).single();
-    const pricePerHour = parking ? Number(parking.price_per_hour) : 4200;
-
-    // Calculate hours
-    const [startH] = data.start_time.split(':').map(Number);
-    const [endH] = data.end_time.split(':').map(Number);
-    const hours = Math.max(1, (endH || 12) - (startH || 10));
-    const totalPrice = hours * pricePerHour;
-
-    // 2. Select a space if not provided
-    let spaceId = data.space;
-    if (!spaceId) {
-      const { data: availableSpace } = await supabase
-        .from('parking_spaces')
-        .select('id')
-        .eq('parking_id', data.parking)
-        .eq('status', 'available')
-        .limit(1)
-        .single();
-      spaceId = availableSpace?.id || 1;
-    }
-
-    // 2.5 Verificar que la plaza no esté ya reservada para esa franja horaria
-    const { data: overlapping } = await supabase
-      .from('reservations')
-      .select('id')
-      .eq('space_id', spaceId)
-      .eq('date', data.date)
-      .in('status', ['pending', 'confirmed'])
-      .lt('start_time', data.end_time)
-      .gt('end_time', data.start_time)
-      .limit(1);
-
-    if (overlapping && overlapping.length > 0) {
-      throw new Error('Esta plaza ya cuenta con una reserva confirmada para este horario.');
-    }
-
-    // 3. Current user (validar contra tabla users de Supabase para evitar violación de FK)
-    const userStr = localStorage.getItem('parkia_user');
-    const storedUser = userStr ? JSON.parse(userStr) : null;
-    let validUserId = await getValidSupabaseUserId(storedUser?.id, storedUser?.email);
+    let validUserId = await getCurrentSupabaseUserId();
     if (!validUserId) {
       const { data: defaultUser } = await supabase
         .from('users')
@@ -979,114 +1001,70 @@ export const supabaseReservations = {
       validUserId = defaultUser?.id || 1;
     }
 
-    // 4. Generate unique booking code
-    const code = 'PK-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-
     const finalMethod = data.payment_method || 'Mercado Pago';
     const finalPaymentStatus = data.payment_status || (finalMethod === 'Efectivo' ? 'pending' : 'paid');
     const finalResStatus = data.status || 'confirmed';
 
-    const { data: newRes, error } = await supabase
-      .from('reservations')
-      .insert({
-        booking_code: code,
-        user_id: validUserId,
-        parking_id: data.parking,
-        space_id: spaceId,
-        vehicle_plate: data.vehicle_plate.toUpperCase(),
-        vehicle_model: data.vehicle_model || 'Auto Particular',
-        date: data.date,
-        start_time: data.start_time,
-        end_time: data.end_time,
-        total_hours: hours,
-        total_price: totalPrice,
-        status: finalResStatus,
-        payment_method: finalMethod,
-        payment_status: finalPaymentStatus,
-      })
-      .select('*, parking:parkings(*), space:parking_spaces(*), user:users(*)')
-      .single();
+    const { data: rpcRes, error } = await supabase.rpc('create_reservation_with_green_points', {
+      p_user_id: validUserId,
+      p_parking_id: data.parking,
+      p_space_id: data.space ?? null,
+      p_vehicle_plate: data.vehicle_plate,
+      p_vehicle_model: data.vehicle_model || 'Auto Particular',
+      p_date: data.date,
+      p_start_time: data.start_time,
+      p_end_time: data.end_time,
+      p_payment_method: finalMethod,
+      p_payment_status: finalPaymentStatus,
+      p_reservation_status: finalResStatus,
+    });
 
     if (error) throw new Error(error.message);
-
-    // Mark space as reserved
-    if (spaceId) {
-      await supabase.from('parking_spaces').update({ status: 'reserved' }).eq('id', spaceId);
+    if (!rpcRes?.success || !rpcRes?.reservation) {
+      throw new Error(rpcRes?.message || 'No se pudo crear la reserva en Supabase.');
     }
 
-    const formatted: Reservation = {
-      id: newRes.id,
-      booking_code: newRes.booking_code,
-      user: newRes.user_id,
-      user_name: newRes.user ? `${newRes.user.first_name} ${newRes.user.last_name}` : 'Conductor',
-      user_email: newRes.user?.email || '',
-      parking: newRes.parking_id,
-      parking_name: newRes.parking?.name || 'Estacionamiento',
-      parking_address: newRes.parking?.address || '',
-      parking_city: newRes.parking?.city || '',
-      parking_phone: newRes.parking?.phone || '',
-      parking_image_url: newRes.parking?.image_url || '',
-      parking_latitude: newRes.parking?.latitude || -34.6037,
-      parking_longitude: newRes.parking?.longitude || -58.3816,
-      space: newRes.space_id,
-      space_code: newRes.space?.code || 'P-01',
-      space_floor: newRes.space?.floor || 'PB',
-      vehicle_plate: newRes.vehicle_plate,
-      vehicle_model: newRes.vehicle_model,
-      date: newRes.date,
-      start_time: newRes.start_time,
-      end_time: newRes.end_time,
-      total_hours: Number(newRes.total_hours),
-      total_price: Number(newRes.total_price),
-      status: newRes.status as ReservationStatus,
-      status_display: getReservationStatusDisplay(newRes.status),
-      payment_method: newRes.payment_method,
-      payment_status: newRes.payment_status,
-      created_at: newRes.created_at,
-      updated_at: newRes.updated_at,
+    return {
+      message: rpcRes.message || 'Reserva creada exitosamente en Supabase.',
+      reservation: formatSupabaseReservation(rpcRes.reservation),
     };
-
-    return { message: 'Reserva creada exitosamente en Supabase.', reservation: formatted };
   },
 
   async cancelReservation(id: number, reason?: string): Promise<{ message: string; reservation: Reservation }> {
     if (!supabase) throw new Error('Supabase no está configurado.');
 
-    // 1. Obtener la reserva para conocer el estado de pago
-    const { data: currentRes } = await supabase
-      .from('reservations')
-      .select('payment_status, total_price')
-      .eq('id', id)
-      .single();
-
-    const isPaid = currentRes?.payment_status === 'paid';
-    const newPaymentStatus = isPaid ? 'refunded' : currentRes?.payment_status || 'pending';
-
-    const { data, error } = await supabase
-      .from('reservations')
-      .update({
-        status: 'cancelled',
-        payment_status: newPaymentStatus,
-        cancellation_reason: reason || 'Cancelado por usuario'
-      })
-      .eq('id', id)
-      .select('*, parking:parkings(*), space:parking_spaces(*), user:users(*)')
-      .single();
+    const { data: rpcRes, error } = await supabase.rpc('cancel_reservation_with_green_points', {
+      p_reservation_id: id,
+      p_reason: reason || 'Cancelado por usuario',
+    });
 
     if (error) throw new Error(error.message);
-
-    // Free space
-    if (data.space_id) {
-      await supabase.from('parking_spaces').update({ status: 'available' }).eq('id', data.space_id);
+    if (!rpcRes?.success || !rpcRes?.reservation) {
+      throw new Error(rpcRes?.message || 'No se pudo cancelar la reserva.');
     }
 
-    const message = isPaid
-      ? `Reserva cancelada con éxito. Reembolso del 100% ($${Number(currentRes?.total_price || 0).toLocaleString('es-AR')}) procesado a tu cuenta.`
-      : 'Reserva cancelada correctamente.';
+    return {
+      message: rpcRes.message,
+      reservation: formatSupabaseReservation(rpcRes.reservation),
+    };
+  },
+
+  async changeStatus(id: number, status: ReservationStatus): Promise<{ message: string; reservation: Reservation }> {
+    if (!supabase) throw new Error('Supabase no está configurado.');
+
+    const { data: rpcRes, error } = await supabase.rpc('change_reservation_status', {
+      p_reservation_id: id,
+      p_status: status,
+    });
+
+    if (error) throw new Error(error.message);
+    if (!rpcRes?.success || !rpcRes?.reservation) {
+      throw new Error(rpcRes?.message || 'No se pudo actualizar el estado de la reserva.');
+    }
 
     return {
-      message,
-      reservation: (await this.getReservations()).find((r) => r.id === id)!,
+      message: rpcRes.message,
+      reservation: formatSupabaseReservation(rpcRes.reservation),
     };
   },
 
@@ -1109,7 +1087,10 @@ export const supabaseReservations = {
   async verifyQr(code: string): Promise<{ valid: boolean; message: string; reservation: Reservation }> {
     if (!supabase) throw new Error('Supabase no está configurado.');
 
-    const cleanCode = code.trim().toUpperCase();
+    const raw = code.trim().toUpperCase();
+    const match = raw.match(/PK-[A-Z0-9]+/);
+    const cleanCode = match ? match[0] : raw;
+
     const { data: res, error } = await supabase
       .from('reservations')
       .select('*, parking:parkings(*), space:parking_spaces(*), user:users(*)')
@@ -1120,115 +1101,81 @@ export const supabaseReservations = {
       throw new Error(`Código QR ${cleanCode} no válido o no encontrado en el sistema.`);
     }
 
-    const formatted: Reservation = {
-      id: res.id,
-      booking_code: res.booking_code,
-      user: res.user_id,
-      user_name: res.user ? `${res.user.first_name} ${res.user.last_name}` : 'Conductor',
-      user_email: res.user?.email || '',
-      parking: res.parking_id,
-      parking_name: res.parking?.name || '',
-      parking_address: res.parking?.address || '',
-      parking_city: res.parking?.city || '',
-      parking_phone: res.parking?.phone || '',
-      parking_image_url: res.parking?.image_url || '',
-      parking_latitude: res.parking?.latitude || -34.6037,
-      parking_longitude: res.parking?.longitude || -58.3816,
-      space: res.space_id,
-      space_code: res.space?.code || 'P-01',
-      space_floor: res.space?.floor || 'PB',
-      vehicle_plate: res.vehicle_plate,
-      vehicle_model: res.vehicle_model,
-      date: res.date,
-      start_time: res.start_time,
-      end_time: res.end_time,
-      total_hours: Number(res.total_hours),
-      total_price: Number(res.total_price),
-      status: res.status,
-      status_display: getReservationStatusDisplay(res.status),
-      cancellation_reason: res.cancellation_reason,
-      check_in_time: res.check_in_time,
-      check_out_time: res.check_out_time,
-      payment_method: res.payment_method || 'Mercado Pago',
-      payment_status: res.payment_status || 'paid',
-      staff_notes: res.staff_notes || '',
-      created_at: res.created_at,
-      updated_at: res.updated_at,
-    };
+    if (res.status === 'cancelled') {
+      throw new Error(
+        `Esta reserva fue cancelada previamente (Motivo: ${res.cancellation_reason || 'Cancelada por usuario'}). No habilitada para ingreso/egreso.`
+      );
+    }
+
+    if (res.status === 'pending' || (res.payment_status === 'pending' && res.payment_method !== 'Efectivo')) {
+      throw new Error('El pago de esta reserva se encuentra pendiente. No habilitada para ingreso.');
+    }
+
+    let discount: GreenPointsDiscountInfo | null = null;
+    try {
+      const { data: discounts } = await supabase.rpc('get_green_points_discounts_map', {
+        p_reservation_ids: [Number(res.id)],
+        p_user_id: null,
+      });
+      if (discounts && discounts.length > 0) {
+        const d = discounts[0];
+        discount = {
+          points_redeemed: Number(d.points_redeemed),
+          original_price: Number(d.original_price),
+          discount_amount: Number(d.discount_amount),
+          discount_percent: Number(d.discount_percent),
+          final_price: Number(d.final_price),
+        };
+      }
+    } catch {
+      // Ignorar si no existe descuento
+    }
 
     return {
       valid: true,
       message: 'Código QR verificado con éxito.',
-      reservation: formatted,
+      reservation: formatSupabaseReservation(res, discount),
     };
   },
 
   async checkIn(id: number, data?: { notes?: string; payment_method?: string }): Promise<{ message: string; reservation: Reservation }> {
     if (!supabase) throw new Error('Supabase no está configurado.');
 
-    const now = new Date().toISOString();
-    const updatePayload: any = {
-      check_in_time: now,
-      status: 'confirmed',
-      staff_notes: data?.notes || '',
-    };
-    if (data?.payment_method) {
-      updatePayload.payment_method = data.payment_method;
-      updatePayload.payment_status = 'paid';
-    }
-
-    const { data: updated, error } = await supabase
-      .from('reservations')
-      .update(updatePayload)
-      .eq('id', id)
-      .select('*, parking:parkings(*), space:parking_spaces(*), user:users(*)')
-      .single();
+    const { data: rpcRes, error } = await supabase.rpc('check_in_reservation', {
+      p_reservation_id: id,
+      p_notes: data?.notes || '',
+      p_payment_method: data?.payment_method || null,
+    });
 
     if (error) throw new Error(error.message);
-
-    if (updated?.space_id) {
-      await supabase.from('parking_spaces').update({ status: 'occupied' }).eq('id', updated.space_id);
+    if (!rpcRes?.success || !rpcRes?.reservation) {
+      throw new Error(rpcRes?.message || 'No se pudo registrar el ingreso.');
     }
 
-    const res = (await this.getReservations()).find((r) => r.id === id)!;
-    return { message: 'Ingreso registrado exitosamente.', reservation: res };
+    return {
+      message: rpcRes.message || 'Ingreso registrado exitosamente.',
+      reservation: formatSupabaseReservation(rpcRes.reservation),
+    };
   },
 
   async checkOut(id: number, data?: { notes?: string; payment_method?: string }): Promise<{ message: string; reservation: Reservation }> {
     if (!supabase) throw new Error('Supabase no está configurado.');
 
-    // Fetch existing reservation to preserve its payment method unless explicitly overridden
-    const { data: currentRes } = await supabase
-      .from('reservations')
-      .select('payment_method, space_id')
-      .eq('id', id)
-      .single();
-
-    const now = new Date().toISOString();
-    const finalMethod = data?.payment_method || currentRes?.payment_method || 'Mercado Pago';
-
-    const { data: updated, error } = await supabase
-      .from('reservations')
-      .update({
-        check_out_time: now,
-        status: 'completed',
-        payment_method: finalMethod,
-        payment_status: 'paid',
-        staff_notes: data?.notes || '',
-      })
-      .eq('id', id)
-      .select('*, parking:parkings(*), space:parking_spaces(*), user:users(*)')
-      .single();
+    const { data: rpcRes, error } = await supabase.rpc('check_out_reservation', {
+      p_reservation_id: id,
+      p_notes: data?.notes || '',
+      p_payment_method: data?.payment_method || null,
+    });
 
     if (error) throw new Error(error.message);
-
-    const spaceId = updated?.space_id || currentRes?.space_id;
-    if (spaceId) {
-      await supabase.from('parking_spaces').update({ status: 'available' }).eq('id', spaceId);
+    if (!rpcRes?.success || !rpcRes?.reservation) {
+      throw new Error(rpcRes?.message || 'No se pudo registrar el egreso.');
     }
 
-    const res = (await this.getReservations()).find((r) => r.id === id)!;
-    return { message: 'Egreso y cobro registrado exitosamente.', reservation: res };
+    return {
+      message: rpcRes.message || 'Egreso y cobro registrado exitosamente.',
+      reservation: formatSupabaseReservation(rpcRes.reservation),
+    };
   },
 
   async registerWalkIn(data: {
@@ -1327,9 +1274,11 @@ export const supabaseReservations = {
     const spaces = await supabaseParking.getSpaces(params.parking_id);
     const parking = await supabaseParking.getParkingById(params.parking_id);
 
-    const [startH] = params.start_time.split(':').map(Number);
-    const [endH] = params.end_time.split(':').map(Number);
-    const duration = Math.max(1, (endH || 12) - (startH || 10));
+    const [startH, startM] = params.start_time.split(':').map(Number);
+    const [endH, endM] = params.end_time.split(':').map(Number);
+    const diffHours = ((endH || 0) * 60 + (endM || 0) - ((startH || 0) * 60 + (startM || 0))) / 60;
+    const duration = Math.max(0.5, Math.round(diffHours * 100) / 100);
+    const estimatedPrice = Math.round(duration * parking.price_per_hour * 100) / 100;
 
     // Limpieza de bloqueos vencidos si Supabase está activo
     const nowIso = new Date().toISOString();
@@ -1441,13 +1390,38 @@ export const supabaseReservations = {
 
     const availableCount = spacesComputed.filter((s) => s.is_available).length;
 
+    let greenPoints: GreenPointsAvailabilityInfo | undefined;
+    if (supabase) {
+      try {
+        const validUserId = await getCurrentSupabaseUserId(params.user_id);
+        const { data: gpData } = await supabase.rpc('preview_green_points_discount', {
+          p_user_id: validUserId,
+          p_original_price: estimatedPrice,
+        });
+        if (gpData) {
+          greenPoints = {
+            eligible: Boolean(gpData.eligible),
+            user_balance: Number(gpData.user_balance ?? 0),
+            threshold: Number(gpData.threshold ?? 0),
+            discount_percent: Number(gpData.discount_percent ?? 0),
+            original_price: Number(gpData.original_price ?? estimatedPrice),
+            discount_amount: Number(gpData.discount_amount ?? 0),
+            final_price: Number(gpData.final_price ?? estimatedPrice),
+          };
+        }
+      } catch {
+        // Ignorar si la migración aún no está aplicada
+      }
+    }
+
     return {
       parking_id: Number(params.parking_id),
       total_spaces: spaces.length,
       available_spaces_count: availableCount,
       has_availability: availableCount > 0,
       duration_hours: duration,
-      estimated_price: duration * parking.price_per_hour,
+      estimated_price: estimatedPrice,
+      green_points: greenPoints,
       spaces: spacesComputed,
     };
   },
@@ -1699,7 +1673,10 @@ export const supabaseReservations = {
         if (!rpcRes.success) {
           throw new Error(rpcRes.message || 'No se pudo confirmar la reserva.');
         }
-        return { message: rpcRes.message, reservation: rpcRes.reservation };
+        return {
+          message: rpcRes.message,
+          reservation: formatSupabaseReservation(rpcRes.reservation),
+        };
       }
 
       if (error && error.code !== 'PGRST202') {
@@ -1724,6 +1701,31 @@ export const supabaseReservations = {
 };
 
 // ============================================================================
+// SUPABASE GREEN POINTS SERVICE (PARK FOR GOOD)
+// ============================================================================
+export const supabaseGreenPoints = {
+  async getGreenPointsSummary(): Promise<GreenPointsSummary> {
+    if (!supabase) throw new Error('Supabase no está configurado.');
+
+    const validUserId = await getCurrentSupabaseUserId();
+    const { data, error } = await supabase.rpc('get_user_green_points_summary', {
+      p_user_id: validUserId,
+    });
+
+    if (error) throw new Error(error.message || 'Error al obtener Green Points desde Supabase.');
+    return data as GreenPointsSummary;
+  },
+
+  async getCausesSummary(): Promise<CausesSummary> {
+    if (!supabase) throw new Error('Supabase no está configurado.');
+
+    const { data, error } = await supabase.rpc('get_green_points_causes_summary');
+    if (error) throw new Error(error.message || 'Error al obtener el resumen de causas desde Supabase.');
+    return data as CausesSummary;
+  },
+};
+
+// ============================================================================
 // SUPABASE ADMIN SERVICE
 // ============================================================================
 export const supabaseAdmin = {
@@ -1732,24 +1734,64 @@ export const supabaseAdmin = {
     const reservations = await supabaseReservations.getReservations();
     const spaces = await supabaseParking.getAllSpaces();
 
-    const totalRevenue = reservations
-      .filter((r) => r.status === 'completed' || r.status === 'confirmed')
-      .reduce((sum, r) => sum + Number(r.total_price), 0);
+    let commissionPercent = 15;
+    if (supabase) {
+      try {
+        const { data: cfg } = await supabase
+          .from('green_points_config')
+          .select('parkia_commission_percent')
+          .eq('id', 1)
+          .maybeSingle();
+        if (cfg?.parkia_commission_percent !== undefined && cfg?.parkia_commission_percent !== null) {
+          commissionPercent = Number(cfg.parkia_commission_percent);
+        }
+      } catch {
+        // Usar tasa por defecto si la tabla de configuración aún no existe
+      }
+    }
+
+    const COMMISSION_RATE = commissionPercent / 100;
+    const OWNER_RATE = 1 - COMMISSION_RATE;
+
+    const paidReservations = reservations.filter(
+      (r) => (r.status === 'completed' || r.status === 'confirmed') && r.payment_status !== 'refunded'
+    );
+    const totalRevenue = paidReservations.reduce((sum, r) => sum + Number(r.total_price), 0);
 
     const todayStr = new Date().toISOString().slice(0, 10);
     const todayReservations = reservations.filter((r) => r.date === todayStr);
-    const todayRevenue = todayReservations.reduce((sum, r) => sum + Number(r.total_price), 0);
+    const todayPaidReservations = todayReservations.filter(
+      (r) => (r.status === 'completed' || r.status === 'confirmed') && r.payment_status !== 'refunded'
+    );
+    const todayRevenue = todayPaidReservations.reduce((sum, r) => sum + Number(r.total_price), 0);
 
     const occupiedSpaces = spaces.filter((s) => s.status === 'occupied').length;
     const totalSpaces = spaces.length || 1;
     const occupancyRate = Math.round((occupiedSpaces / totalSpaces) * 100);
 
-    const COMMISSION_RATE = 0.15;
-    const OWNER_RATE = 0.85;
-    const platformCommission = Math.round(totalRevenue * COMMISSION_RATE);
-    const ownerNetRevenue = Math.round(totalRevenue * OWNER_RATE);
-    const todayPlatformCommission = Math.round(todayRevenue * COMMISSION_RATE);
-    const todayOwnerNetRevenue = Math.round(todayRevenue * OWNER_RATE);
+    // El dueño cobra su 85% sobre el precio completo; Parkia absorbe el 10% de descuento Green Points
+    const computeSplits = (list: Reservation[]) => {
+      let ownerTotal = 0;
+      let parkiaTotal = 0;
+      for (const r of list) {
+        const fullPrice = Number(r.green_points_discount?.original_price ?? r.total_price);
+        const ownerCut = Math.round(fullPrice * OWNER_RATE * 100) / 100;
+        const parkiaCut = Math.round((Number(r.total_price) - ownerCut) * 100) / 100;
+        ownerTotal += ownerCut;
+        parkiaTotal += parkiaCut;
+      }
+      return {
+        ownerTotal: Math.round(ownerTotal),
+        parkiaTotal: Math.round(parkiaTotal),
+      };
+    };
+
+    const allSplits = computeSplits(paidReservations);
+    const todaySplits = computeSplits(todayPaidReservations);
+    const platformCommission = allSplits.parkiaTotal;
+    const ownerNetRevenue = allSplits.ownerTotal;
+    const todayPlatformCommission = todaySplits.parkiaTotal;
+    const todayOwnerNetRevenue = todaySplits.ownerTotal;
 
     return {
       kpis: {
@@ -1762,7 +1804,7 @@ export const supabaseAdmin = {
         occupancy_rate: occupancyRate,
         total_revenue: totalRevenue,
         today_revenue: todayRevenue,
-        commission_rate_percentage: 15,
+        commission_rate_percentage: commissionPercent,
         platform_commission: platformCommission,
         owner_net_revenue: ownerNetRevenue,
         today_platform_commission: todayPlatformCommission,

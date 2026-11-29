@@ -1,4 +1,9 @@
+import { isSupabaseConfigured } from './supabaseClient';
+
 const getApiBaseUrl = (): string => {
+  if (isSupabaseConfigured()) {
+    return '';
+  }
   // En desarrollo local (localhost / 127.0.0.1), usar el backend local si no se fuerza la API remota
   if (
     typeof window !== 'undefined' &&
@@ -16,6 +21,12 @@ class ApiClient {
   }
 
   async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    if (isSupabaseConfigured()) {
+      throw new Error(
+        `Modo Supabase activo: la ruta "${endpoint}" debe ejecutarse contra Supabase y no contra el backend local.`
+      );
+    }
+
     const token = this.getToken();
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',

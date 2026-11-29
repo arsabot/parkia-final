@@ -46,9 +46,11 @@ export const GreenPointsCard: React.FC<GreenPointsCardProps> = ({
   const balance = summary?.balance ?? 0;
   const kmSaved = summary?.km_saved ?? 0;
   const co2Saved = summary?.co2_saved_kg ?? 0;
-  const pointsToNext = summary?.points_to_next_discount ?? 100;
+  const threshold = summary?.redemption_threshold ?? 100;
+  const discountPercent = summary?.discount_percent ?? 10;
+  const pointsToNext = summary?.points_to_next_discount ?? threshold;
   const hasDiscount = summary?.has_discount_available ?? false;
-  const progressPercent = Math.min(100, Math.round((balance % 100) || (hasDiscount ? 100 : 0)));
+  const progressPercent = Math.min(100, hasDiscount ? 100 : Math.round(((balance % threshold) / threshold) * 100));
 
   const causes = summary?.causes;
   const totalEnv = causes?.total_donated_environment ?? 0;
@@ -123,11 +125,11 @@ export const GreenPointsCard: React.FC<GreenPointsCardProps> = ({
                 {hasDiscount ? (
                   <span className="text-amber-300 font-bold flex items-center gap-1">
                     <Sparkles className="w-3 h-3" />
-                    ¡Tenés 10% de descuento disponible en tu próxima reserva!
+                    ¡Tenés {discountPercent}% de descuento disponible en tu próxima reserva!
                   </span>
                 ) : (
                   <span>
-                    Te faltan <strong className="text-white font-bold">{pointsToNext}</strong> puntos para tu próximo 10% de descuento.
+                    Te faltan <strong className="text-white font-bold">{pointsToNext}</strong> puntos para tu próximo {discountPercent}% de descuento.
                   </span>
                 )}
               </p>

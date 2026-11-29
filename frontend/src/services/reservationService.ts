@@ -56,6 +56,9 @@ export const reservationService = {
   },
 
   async changeStatus(id: number, status: ReservationStatus): Promise<{ message: string; reservation: Reservation }> {
+    if (isSupabaseConfigured()) {
+      return supabaseReservations.changeStatus(id, status);
+    }
     return api.patch<{ message: string; reservation: Reservation }>(`/reservations/${id}/change_status/`, { status });
   },
 

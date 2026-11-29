@@ -17,7 +17,8 @@ import {
   Banknote,
   Smartphone,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  Sparkles
 } from 'lucide-react';
 import { Reservation } from '../types';
 import { reservationService } from '../services/reservationService';
@@ -284,22 +285,35 @@ export const BookingConfirmationPage: React.FC = () => {
             </div>
 
             {/* Total Price Bar */}
-            <div className="p-4 bg-slate-50 dark:bg-parkia-page-dark rounded-2xl border border-slate-200/80 dark:border-parkia-line-dark flex items-center justify-between">
+            <div className="p-4 bg-slate-50 dark:bg-parkia-page-dark rounded-2xl border border-slate-200/80 dark:border-parkia-line-dark flex items-center justify-between gap-4">
               <div>
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
                   Total {isPaid ? 'Abonado' : 'Estimado'} ({reservation.total_hours} hs)
                 </span>
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block">
                   {isPaid 
                     ? `✓ Abonado con ${paymentMethodLabel}`
                     : isCash
                     ? 'Pago directo en garita/salida'
                     : 'Abonar online o en garita'}
                 </span>
+                {reservation.green_points_discount && (
+                  <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                    <Sparkles className="w-3 h-3 text-teal-500" />
+                    Descuento {reservation.green_points_discount.discount_percent}% Green Points (-${Number(reservation.green_points_discount.discount_amount).toLocaleString('es-AR')})
+                  </span>
+                )}
               </div>
-              <span className="text-2xl font-black text-slate-900 dark:text-white">
-                ${Number(reservation.total_price).toLocaleString('es-AR')}
-              </span>
+              <div className="text-right shrink-0">
+                {reservation.green_points_discount && (
+                  <span className="text-xs text-slate-400 line-through block">
+                    ${Number(reservation.green_points_discount.original_price).toLocaleString('es-AR')}
+                  </span>
+                )}
+                <span className="text-2xl font-black text-slate-900 dark:text-white">
+                  ${Number(reservation.total_price).toLocaleString('es-AR')}
+                </span>
+              </div>
             </div>
 
             {/* Actions Inside Ticket */}

@@ -21,6 +21,9 @@ Este directorio contiene todo lo necesario para migrar la base de datos de **Par
        - **Conductor con Discapacidad (CUD verificado)**: `valeria.discapacidad@parkia.com` / `Parkia123!`
      - Reseñas con calificaciones y comentarios.
 
+- **`supabase/migrations/20261113_space_locking_system.sql`**: Sistema de bloqueo temporal de plazas (`space_locks`), funciones RPC atómicas y Supabase Realtime.
+- **`supabase/migrations/20261129_park_for_good_green_points.sql`**: Programa **Park for Good (Green Points)** 100% serverless (`green_points_config`, `green_point_ledger`, `green_points_discounts`, RLS por usuario, vista `v_user_green_points_summary` y funciones RPC para descuento automático del 10%, check-in/out, cancelaciones y causas).
+
 ---
 
 ## Pasos para Activar Supabase en 2 Minutos
@@ -33,9 +36,12 @@ Este directorio contiene todo lo necesario para migrar la base de datos de **Par
 ### 2. Ejecutar la Migración y Cargar los Datos
 1. En el menú lateral izquierdo de tu proyecto Supabase, entra a **SQL Editor**.
 2. Haz clic en **"New query"**.
-3. Abre el archivo [`supabase/schema_and_seed.sql`](./schema_and_seed.sql), copia todo su contenido y pégalo en el editor SQL.
-4. Haz clic en el botón verde **"Run"** (o presiona `Ctrl + Enter` / `Cmd + Enter`).
-5. ¡Listo! En el **Table Editor** verás todas las tablas pobladas con los datos de prueba.
+3. Ejecutá en orden:
+   - [`supabase/schema_and_seed.sql`](./schema_and_seed.sql)
+   - [`supabase/migrations/20261113_space_locking_system.sql`](./migrations/20261113_space_locking_system.sql)
+   - [`supabase/migrations/20261129_park_for_good_green_points.sql`](./migrations/20261129_park_for_good_green_points.sql)
+4. Haz clic en el botón verde **"Run"** (o presiona `Ctrl + Enter` / `Cmd + Enter`) para cada script.
+5. ¡Listo! En el **Table Editor** verás todas las tablas pobladas (incluidas `green_points_config`, `green_point_ledger` y `green_points_discounts`).
 
 ### 3. Conectar el Frontend
 1. En Supabase, ve a **Project Settings** (ícono de engranaje) > **API**.

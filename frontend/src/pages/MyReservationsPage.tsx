@@ -89,6 +89,7 @@ export const MyReservationsPage: React.FC = () => {
       const updated = await reservationService.updatePayment(selectedForPayment.id, details.method, details.status);
       setReservations((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
       setSelectedForPayment(null);
+      fetchGreenPoints();
       confetti({ particleCount: 110, spread: 75 });
       success('¡Pago procesado con éxito!');
     } catch (err: any) {
@@ -165,6 +166,18 @@ export const MyReservationsPage: React.FC = () => {
                   ) : (
                     <span className="text-[11px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
                       Pago Pendiente
+                    </span>
+                  )}
+                  {(nextReservation.has_check_in || nextReservation.check_in_time) && (
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                      <Leaf className="w-3 h-3" />
+                      Check-in validado • +10 Green Points
+                    </span>
+                  )}
+                  {nextReservation.green_points_discount && (
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-200 border border-teal-400/30 flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" />
+                      Descuento {nextReservation.green_points_discount.discount_percent}% Green Points (-${Number(nextReservation.green_points_discount.discount_amount).toLocaleString('es-AR')})
                     </span>
                   )}
                 </div>
@@ -333,7 +346,7 @@ export const MyReservationsPage: React.FC = () => {
                     )}
 
                     {/* Park for Good: Check-in Badge (F3) */}
-                    {(res.has_check_in || res.check_in_time) && (
+                    {(res.has_check_in || res.check_in_time) && res.status !== 'cancelled' && res.payment_status !== 'refunded' && (
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1">
                         <Leaf className="w-3 h-3 text-emerald-500" />
                         Check-in validado • +10 Green Points
@@ -344,7 +357,7 @@ export const MyReservationsPage: React.FC = () => {
                     {res.green_points_discount && (
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-300 dark:border-teal-800 flex items-center gap-1">
                         <Sparkles className="w-3 h-3 text-teal-500" />
-                        Descuento 10% Green Points (-${res.green_points_discount.discount_amount})
+                        Descuento {res.green_points_discount.discount_percent}% Green Points (-${Number(res.green_points_discount.discount_amount).toLocaleString('es-AR')})
                       </span>
                     )}
                   </div>
