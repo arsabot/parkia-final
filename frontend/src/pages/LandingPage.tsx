@@ -531,7 +531,7 @@ export const LandingPage: React.FC = () => {
             <a href="#green-points" className="pk-hero-gp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10zM2 21c0-3 1.85-5.36 5.08-6" /></svg>Sumá Green Points en cada reserva</a>
           </div>
           <h1 className="pk-anim pk-h1" style={{ margin: "0", fontSize: "56px", fontWeight: 800, lineHeight: "1.02", letterSpacing: "-0.035em", animation: "pkRise 0.9s 0.08s cubic-bezier(.2,.7,.2,1) both" }}>Tu lugar ya te está <span style={{ color: "var(--acc,#A3E635)" }}>esperando</span></h1>
-          <p className="pk-anim" style={{ margin: "0", maxWidth: "620px", fontSize: "19px", lineHeight: "1.55", color: "var(--tx2,#9AA6BA)", animation: "pkRise 0.9s 0.16s cubic-bezier(.2,.7,.2,1) both" }}>Buscá, compará y reservá estacionamiento antes de llegar, con confirmación al instante.</p>
+          <p className="pk-anim" style={{ margin: "0", maxWidth: "620px", fontSize: "19px", lineHeight: "1.55", color: "var(--tx2,#9AA6BA)", animation: "pkRise 0.9s 0.16s cubic-bezier(.2,.7,.2,1) both" }}>Buscá, compará y reservá estacionamiento en CABA antes de llegar, con confirmación al instante.</p>
           <form className="pk-anim pk-search" onSubmit={v.onSearch} style={{ width: "100%", maxWidth: "720px", marginTop: "8px", padding: "10px", display: "flex", flexWrap: "wrap", gap: "12px", boxSizing: "border-box", animation: "pkRise 0.9s 0.24s cubic-bezier(.2,.7,.2,1) both, pkSearchGlow 2.8s ease-in-out 1.2s infinite" }}>
             <label className="pk-slabel" htmlFor="destinoV5" style={{ flex: "1 1 280px", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", padding: "4px 14px", cursor: "text", textAlign: "left" }}>
               <svg className="pk-anim" width="26" height="26" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ stroke: "var(--acc,#A3E635)", flexShrink: 0, animation: "pkPin 1.8s ease-in-out infinite" }}><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
@@ -570,8 +570,6 @@ export const LandingPage: React.FC = () => {
           <div className="pk-anim pk-curb" style={{ height: "72px", backgroundImage: "linear-gradient(to bottom, rgba(0,0,0,0.02), rgba(0,0,0,0.5)), linear-gradient(45deg, var(--acc,#A3E635) 25%, #0F1729 25%, #0F1729 50%, var(--acc,#A3E635) 50%, var(--acc,#A3E635) 75%, #0F1729 75%)", backgroundSize: "100% 100%, 96px 96px", animation: "pkCurb 1.8s linear infinite", boxShadow: "0 34px 70px rgba(var(--sh-rgb,0,0,0),calc(0.65 * var(--sh-k,1)))" }}></div>
         </div>
       </div>
-
-      <GreenPointsSection />
 
       <section id="por-que" className="pk-sec pk-page pk-lazy-section" style={{ background: "var(--bg1,#070B15)", padding: "90px 24px 60px 24px" }}>
         <div style={{ width: "100%", maxWidth: "1160px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "48px" }}>
@@ -665,7 +663,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-
+      <GreenPointsSection />
 
       {garages.length > 0 && (
         <section className="pk-sec" style={{ position: "relative", background: "var(--bg0,#05080F)", padding: "100px 24px 40px 24px" }}>
