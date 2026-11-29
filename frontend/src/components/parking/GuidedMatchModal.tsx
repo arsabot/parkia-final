@@ -6,6 +6,8 @@ import { ArrowLeft, Check, LocateFixed, MapPin, Sparkles, X } from 'lucide-react
 import { AMENITIES, resolvePlace, type Amenity, type MatchPrefs } from '../../utils/matching';
 import { POPULAR_PLACES, PLACES } from '../../data/places';
 import './guidedMatch.css';
+import { useI18n, type TKey, type TVars } from '../../i18n/core';
+import { amenityLabelKey, amenityQuestionKey } from '../../i18n/matching';
 
 interface Props {
   isOpen: boolean;
@@ -16,24 +18,25 @@ interface Props {
 
 type StepId = 'dest' | 'price' | 'dist' | Amenity | 'done';
 
-const PRICE_OPTS = [
-  { v: 3500, l: 'Hasta $3.500' },
-  { v: 4000, l: 'Hasta $4.000' },
-  { v: 4500, l: 'Hasta $4.500' },
-  { v: 5000, l: 'Hasta $5.000' },
-  { v: 0, l: 'No importa el precio' },
+const PRICE_OPTS: Array<{ v: number; l: TKey; vars?: TVars }> = [
+  { v: 3500, l: 'match.upTo', vars: { p: '$3.500' } },
+  { v: 4000, l: 'match.upTo', vars: { p: '$4.000' } },
+  { v: 4500, l: 'match.upTo', vars: { p: '$4.500' } },
+  { v: 5000, l: 'match.upTo', vars: { p: '$5.000' } },
+  { v: 0, l: 'match.anyPrice' },
 ];
-const DIST_OPTS = [
-  { v: 0.5, l: 'A menos de 500 m' },
-  { v: 1, l: 'Hasta 1 km' },
-  { v: 2, l: 'Hasta 2 km' },
-  { v: 5, l: 'Hasta 5 km' },
-  { v: 0, l: 'No importa la distancia' },
+const DIST_OPTS: Array<{ v: number; l: TKey; vars?: TVars }> = [
+  { v: 0.5, l: 'match.under500' },
+  { v: 1, l: 'match.upToKm', vars: { n: 1 } },
+  { v: 2, l: 'match.upToKm', vars: { n: 2 } },
+  { v: 5, l: 'match.upToKm', vars: { n: 5 } },
+  { v: 0, l: 'match.anyDist' },
 ];
 
 const empty = (): MatchPrefs => ({ needs: [] });
 
 export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, onApply }) => {
+  const { t } = useI18n();
   const [prefs, setPrefs] = useState<MatchPrefs>(initial ?? empty());
   const [idx, setIdx] = useState(0);
   const [destText, setDestText] = useState(initial?.destination ?? '');
@@ -84,7 +87,7 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
   const chooseDest = (name: string) => {
     const place = resolvePlace(name) ?? PLACES.find((p) => p.name === name) ?? null;
     if (!place) {
-      setLocError('No reconozco ese lugar. Probá con un barrio de CABA (por ejemplo Palermo o Congreso) o usá tu ubicación.');
+      setLocError(t('match.errPlace'));
       return;
     }
     setLocError('');
@@ -95,20 +98,20 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
 
   const useMyLocation = () => {
     if (!navigator.geolocation) {
-      setLocError('Tu navegador no permite compartir la ubicación.');
+      setLocError(t('match.errNoGeo'));
       return;
     }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false);
-        setDestText('Mi ubicación');
+        setDestText(t('search.myLocation'));
         set({ destination: 'Mi ubicación', lat: pos.coords.latitude, lng: pos.coords.longitude });
         next();
       },
       () => {
         setLocating(false);
-        setLocError('No pudimos obtener tu ubicación. Elegí un barrio de la lista.');
+        setLocError(t('match.errGeo'));
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
@@ -121,17 +124,17 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
     <div className="pkg-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="pkg pk-in" role="dialog" aria-modal="true" aria-labelledby="pkg-title" ref={dialogRef}>
         <header className="pkg-head">
-          <span className="pkg-badge"><Sparkles size={16} /> Matching con IA</span>
-          <button type="button" className="pkg-x" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
+          <span className="pkg-badge"><Sparkles size={16} /> {t('match.badge')}</span>
+          <button type="button" className="pkg-x" onClick={onClose} aria-label={t('match.close')}><X size={20} /></button>
         </header>
         <div className="pkg-progress" aria-hidden="true"><i style={{ width: `${progress}%` }} /></div>
-        <p className="pkg-count">{step === 'done' ? 'Listo' : `Pregunta ${idx + 1} de ${steps.length - 1}`}</p>
+        <p className="pkg-count">{step === 'done' ? t('match.done') : t('match.question', { n: idx + 1, total: steps.length - 1 })}</p>
 
         <div className="pkg-body" key={step}>
           {step === 'dest' && (
             <>
-              <h2 id="pkg-title">¿A dónde vas?</h2>
-              <p className="pkg-sub">Así te mostramos los lugares más cerca de tu destino.</p>
+              <h2 id="pkg-title">{t('match.whereTo')}</h2>
+              <p className="pkg-sub">{t('match.whereSub')}</p>
               <form
                 className="pkg-dest"
                 onSubmit={(e) => {
@@ -140,8 +143,8 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
                 }}
               >
                 <MapPin size={20} aria-hidden="true" />
-                <input data-autofocus value={destText} onChange={(e) => setDestText(e.target.value)} placeholder="Barrio o lugar: Palermo, Obelisco…" aria-label="Destino" />
-                <button type="submit" className="pk-btn">OK</button>
+                <input data-autofocus value={destText} onChange={(e) => setDestText(e.target.value)} placeholder={t('match.destPlaceholder')} aria-label={t('match.destAria')} />
+                <button type="submit" className="pk-btn">{t('match.ok')}</button>
               </form>
               {suggestions.length > 0 && (
                 <div className="pkg-opts row">
@@ -156,7 +159,7 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
                 ))}
               </div>
               <button type="button" className="pkg-opt pkg-loc" onClick={useMyLocation} disabled={locating}>
-                <LocateFixed size={18} /> {locating ? 'Buscando tu ubicación…' : 'Usar mi ubicación actual'}
+                <LocateFixed size={18} /> {locating ? t('match.locating') : t('match.useLocation')}
               </button>
               {locError && <p className="pkg-err" role="alert">{locError}</p>}
             </>
@@ -164,7 +167,7 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
 
           {step === 'price' && (
             <>
-              <h2 id="pkg-title">¿Cuánto querés pagar como máximo por hora?</h2>
+              <h2 id="pkg-title">{t('match.priceQ')}</h2>
               <div className="pkg-opts">
                 {PRICE_OPTS.map((o, i) => (
                   <button
@@ -177,7 +180,7 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
                       next();
                     }}
                   >
-                    {o.l}
+                    {t(o.l, o.vars)}
                   </button>
                 ))}
               </div>
@@ -186,7 +189,7 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
 
           {step === 'dist' && (
             <>
-              <h2 id="pkg-title">¿A qué distancia de {prefs.destination === 'Mi ubicación' ? 'tu ubicación' : prefs.destination} buscás?</h2>
+              <h2 id="pkg-title">{t('match.distQ', { d: prefs.destination === 'Mi ubicación' ? t('match.yourLocation') : prefs.destination ?? '' })}</h2>
               <div className="pkg-opts">
                 {DIST_OPTS.map((o, i) => (
                   <button
@@ -199,7 +202,7 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
                       next();
                     }}
                   >
-                    {o.l}
+                    {t(o.l, o.vars)}
                   </button>
                 ))}
               </div>
@@ -208,13 +211,13 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
 
           {amenity && (
             <>
-              <h2 id="pkg-title">{amenity.question}</h2>
+              <h2 id="pkg-title">{t(amenityQuestionKey(amenity.key))}</h2>
               <div className="pkg-opts two">
                 <button type="button" data-autofocus className={`pkg-opt ${prefs.needs.includes(amenity.key) ? 'on' : ''}`} onClick={() => { setNeed(amenity.key, true); next(); }}>
-                  <Check size={18} /> Sí, lo necesito
+                  <Check size={18} /> {t('match.yes')}
                 </button>
                 <button type="button" className="pkg-opt" onClick={() => { setNeed(amenity.key, false); next(); }}>
-                  No me importa
+                  {t('match.dontCare')}
                 </button>
               </div>
             </>
@@ -222,25 +225,25 @@ export const GuidedMatchModal: React.FC<Props> = ({ isOpen, initial, onClose, on
 
           {step === 'done' && (
             <>
-              <h2 id="pkg-title">¡Listo! Esto es lo que buscás</h2>
+              <h2 id="pkg-title">{t('match.doneTitle')}</h2>
               <ul className="pkg-summary">
-                <li><span>Destino</span><b>{prefs.destination ?? 'Sin destino'}</b></li>
-                <li><span>Precio máximo</span><b>{prefs.max_price ? `$${prefs.max_price.toLocaleString('es-AR')}/h` : 'Sin límite'}</b></li>
-                {hasOrigin && <li><span>Distancia</span><b>{prefs.max_distance ? (prefs.max_distance < 1 ? `${prefs.max_distance * 1000} m` : `${prefs.max_distance} km`) : 'Sin límite'}</b></li>}
-                <li><span>Necesitás</span><b>{prefs.needs.length ? prefs.needs.map((k) => AMENITIES.find((a) => a.key === k)?.label).join(' · ') : 'Nada en especial'}</b></li>
+                <li><span>{t('match.destination')}</span><b>{prefs.destination === 'Mi ubicación' ? t('search.myLocation') : prefs.destination ?? t('match.noDest')}</b></li>
+                <li><span>{t('match.maxPrice')}</span><b>{prefs.max_price ? `$${prefs.max_price.toLocaleString('es-AR')}/h` : t('match.noLimit')}</b></li>
+                {hasOrigin && <li><span>{t('match.distance')}</span><b>{prefs.max_distance ? (prefs.max_distance < 1 ? `${prefs.max_distance * 1000} m` : `${prefs.max_distance} km`) : t('match.noLimit')}</b></li>}
+                <li><span>{t('match.needs')}</span><b>{prefs.needs.length ? prefs.needs.map((k) => t(amenityLabelKey(k))).join(' · ') : t('match.nothing')}</b></li>
               </ul>
-              <p className="pkg-sub">Te vamos a mostrar solo los estacionamientos que cumplen, ordenados como <b>Recomendados</b>.</p>
+              <p className="pkg-sub">{t('match.doneSub')} <b>{t('match.recommended')}</b>.</p>
               <button type="button" data-autofocus className="pk-btn pkg-apply" onClick={() => onApply(prefs)}>
-                <Sparkles size={18} /> Ver mis recomendados
+                <Sparkles size={18} /> {t('match.seeMine')}
               </button>
             </>
           )}
         </div>
 
         <footer className="pkg-foot">
-          <button type="button" className="pkg-link" onClick={back} disabled={idx === 0}><ArrowLeft size={16} /> Atrás</button>
+          <button type="button" className="pkg-link" onClick={back} disabled={idx === 0}><ArrowLeft size={16} /> {t('match.back')}</button>
           {step !== 'done' && (
-            <button type="button" className="pkg-link" onClick={next}>Omitir</button>
+            <button type="button" className="pkg-link" onClick={next}>{t('match.skip')}</button>
           )}
         </footer>
       </div>

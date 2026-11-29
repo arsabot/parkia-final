@@ -19,10 +19,12 @@ import { EmptyState } from '../components/common/EmptyState';
 import { BookingModal } from '../components/reservations/BookingModal';
 import { Pagination } from '../components/common/Pagination';
 import { GuidedMatchModal } from '../components/parking/GuidedMatchModal';
-import { AMENITIES, amenityLabel, applyMatching, prefsFromFilters, prefsFromSearch, prefsToSearch, type MatchPrefs, type MatchedParking } from '../utils/matching';
+import { AMENITIES, applyMatching, prefsFromFilters, prefsFromSearch, prefsToSearch, type MatchPrefs, type MatchedParking } from '../utils/matching';
 import '../components/parking/guidedMatch.css';
 import { useTheme } from '../context/ThemeContext';
 import '../styles/search-page.css';
+import { useI18n } from '../i18n/core';
+import { amenityLabelKey } from '../i18n/matching';
 
 const SEARCH_TYPEWRITER_PHRASES = [
   '¿A dónde vas?',
@@ -48,6 +50,13 @@ const filtersFromPrefs = (prefs: MatchPrefs): SearchFilters => ({
 export const SearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { isDark } = useTheme();
+  const { t, locale } = useI18n();
+  // El buscador que se escribe solo arranca con "¿A dónde vas?" en el idioma elegido.
+  const whereToRef = useRef(t('search.whereTo'));
+  useEffect(() => {
+    whereToRef.current = t('search.whereTo');
+  }, [t]);
+  const placeLabel = (d: string) => (d === 'Mi ubicación' ? t('search.myLocation') : d);
 
   // URL state
   const initialSearch = searchParams.get('q') || '';
@@ -63,7 +72,7 @@ export const SearchPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [animatedSearch, setAnimatedSearch] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION_QUERY).matches
-      ? SEARCH_TYPEWRITER_PHRASES[0]
+      ? whereToRef.current
       : ''
   );
   const typingPaused = useRef(Boolean(initialSearch));
@@ -127,7 +136,7 @@ export const SearchPage: React.FC = () => {
     const top = displayed.find((p) => (p.available_spaces ?? 0) > 0);
     if (!top) return null;
     const reasons = 'match_reasons' in top ? top.match_reasons.filter((r) => !r.startsWith('Completo')) : [];
-    return { id: top.id, reason: reasons[0] ?? 'Mejor combinación de precio, distancia y lugares libres' };
+    return { id: top.id, reason: reasons[0] ?? '' };
   }, [displayed, filters.sort_by, currentPage]);
 
   const paginatedParkings = useMemo(() => {
@@ -181,7 +190,7 @@ export const SearchPage: React.FC = () => {
         return;
       }
 
-      const phrase = SEARCH_TYPEWRITER_PHRASES[phraseIndex];
+      const phrase = phraseIndex === 0 ? whereToRef.current : SEARCH_TYPEWRITER_PHRASES[phraseIndex];
       let delay = deleting ? 35 : 75;
 
       if (!deleting) {
@@ -282,7 +291,7 @@ export const SearchPage: React.FC = () => {
                   type="text"
                   value={searchTerm}
                   autoComplete="off"
-                  aria-label="¿A dónde vas?"
+                  aria-label={t('search.whereTo')}
                   onFocus={() => {
                     typingPaused.current = true;
                     setAnimatedSearch('');
@@ -309,15 +318,15 @@ export const SearchPage: React.FC = () => {
                 className="pk-search-hero-geo"
                 onClick={handleUseMyLocation}
                 disabled={isLocating}
-                title="Usar mi ubicación actual"
-                aria-label="Usar mi ubicación actual"
+                title={t('search.useLocation')}
+                aria-label={t('search.useLocation')}
               >
                 <Navigation className={isLocating ? 'pk-search-hero-geo-spin' : ''} aria-hidden="true" />
-                <span>Cerca de mí</span>
+                <span>{t('search.nearMe')}</span>
               </button>
             </label>
             <button type="submit" className="pk-search-hero-submit">
-              Buscar estacionamiento
+              {t('search.searchBtn')}
             </button>
           </form>
 
@@ -327,14 +336,14 @@ export const SearchPage: React.FC = () => {
               onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
               className="lg:hidden flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 dark:border-parkia-line-dark bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               aria-expanded={mobileFilterOpen}
-              aria-label="Abrir filtros de búsqueda"
+              aria-label={t('search.openFilters')}
             >
               <SlidersHorizontal className="w-4 h-4 text-brand-600 dark:text-brand-400" aria-hidden="true" />
-              <span>Filtros</span>
+              <span>{t('search.filters')}</span>
             </button>
 
             {/* Mobile View Switcher (List vs Map) */}
-            <div className="lg:hidden flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" role="group" aria-label="Vista de resultados">
+            <div className="lg:hidden flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" role="group" aria-label={t('search.resultsView')}>
               <button
                 onClick={() => setViewMode('list')}
                 aria-pressed={viewMode === 'list' || viewMode === 'split'}
@@ -343,7 +352,7 @@ export const SearchPage: React.FC = () => {
                 }`}
               >
                 <List className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Lista</span>
+                <span>{t('search.list')}</span>
               </button>
               <button
                 onClick={() => setViewMode('map')}
@@ -353,12 +362,12 @@ export const SearchPage: React.FC = () => {
                 }`}
               >
                 <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Mapa</span>
+                <span>{t('search.map')}</span>
               </button>
             </div>
 
             <div className="hidden lg:block text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Mostrando <strong className="pk-search-result-count text-navy-900 dark:text-white font-extrabold">{displayed.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}-{Math.min(currentPage * pageSize, displayed.length)}</strong> de <strong className="pk-search-result-count text-navy-900 dark:text-white font-extrabold">{displayed.length}</strong> cocheras
+              {t('search.showing')} <strong className="pk-search-result-count text-navy-900 dark:text-white font-extrabold">{displayed.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}-{Math.min(currentPage * pageSize, displayed.length)}</strong> {t('search.of')} <strong className="pk-search-result-count text-navy-900 dark:text-white font-extrabold">{displayed.length}</strong> {t('search.garages')}
             </div>
           </div>
         </div>
@@ -383,7 +392,7 @@ export const SearchPage: React.FC = () => {
         <div className="lg:hidden mb-4">
           <button type="button" className="pkg-launch" onClick={() => setMatchOpen(true)}>
             <span className="pk-icon-tile sm"><Sparkles size={18} /></span>
-            <span><b>Encontrá tu lugar ideal <em className="pkg-ia">IA</em></b><small>ParkIA te hace unas preguntas y te recomienda</small></span>
+            <span><b>{t('search.idealTitle')} <em className="pkg-ia">{t('search.ia')}</em></b><small>{t('search.idealMobile')}</small></span>
           </button>
         </div>
 
@@ -394,7 +403,7 @@ export const SearchPage: React.FC = () => {
             <div className="sticky top-28 space-y-4">
               <button type="button" className="pkg-launch" onClick={() => setMatchOpen(true)}>
                 <span className="pk-icon-tile sm"><Sparkles size={18} /></span>
-                <span><b>Encontrá tu lugar ideal <em className="pkg-ia">IA</em></b><small>Matching con IA: respondé unas preguntas y te recomendamos</small></span>
+                <span><b>{t('search.idealTitle')} <em className="pkg-ia">{t('search.ia')}</em></b><small>{t('search.idealDesktop')}</small></span>
               </button>
               <FilterSidebar
                 filters={filters}
@@ -416,19 +425,19 @@ export const SearchPage: React.FC = () => {
                 <div className="pkg-banner-t">
                   <span className="pk-icon-tile sm"><Sparkles size={18} /></span>
                   <div>
-                    <b>Recomendados para vos</b>
-                    <small>{loading ? 'Buscando…' : `${displayed.length} ${displayed.length === 1 ? 'estacionamiento cumple' : 'estacionamientos cumplen'} con lo que pediste`}</small>
+                    <b>{t('search.forYou')}</b>
+                    <small>{loading ? t('search.searching') : displayed.length === 1 ? t('search.matchOne') : t('search.matchMany', { n: displayed.length })}</small>
                   </div>
                 </div>
                 <div className="pkg-banner-btns">
-                  <button type="button" className="pk-btn-ghost" onClick={() => setMatchOpen(true)}>Editar respuestas</button>
-                  <button type="button" className="pk-btn-ghost" onClick={clearMatch}>Limpiar</button>
+                  <button type="button" className="pk-btn-ghost" onClick={() => setMatchOpen(true)}>{t('search.editAnswers')}</button>
+                  <button type="button" className="pk-btn-ghost" onClick={clearMatch}>{t('search.clear')}</button>
                 </div>
                 <div className="pkg-banner-chips">
-                  {matchPrefs.destination && <span><MapPin size={12} className="inline -mt-0.5 mr-1" />{matchPrefs.destination}</span>}
-                  {matchPrefs.max_price && <span>Hasta ${matchPrefs.max_price.toLocaleString('es-AR')}/h</span>}
-                  {matchPrefs.max_distance && <span>A menos de {matchPrefs.max_distance < 1 ? `${matchPrefs.max_distance * 1000} m` : `${matchPrefs.max_distance} km`}</span>}
-                  {matchPrefs.needs.map((k) => <span key={k}>{amenityLabel(k)}</span>)}
+                  {matchPrefs.destination && <span><MapPin size={12} className="inline -mt-0.5 mr-1" />{placeLabel(matchPrefs.destination)}</span>}
+                  {matchPrefs.max_price && <span>{t('search.upTo', { p: `$${matchPrefs.max_price.toLocaleString(locale)}` })}</span>}
+                  {matchPrefs.max_distance && <span>{t('search.within', { d: matchPrefs.max_distance < 1 ? `${matchPrefs.max_distance * 1000} m` : `${matchPrefs.max_distance} km` })}</span>}
+                  {matchPrefs.needs.map((k) => <span key={k}>{t(amenityLabelKey(k))}</span>)}
                 </div>
               </div>
             )}
@@ -441,9 +450,9 @@ export const SearchPage: React.FC = () => {
             ) : displayed.length === 0 ? (
               <EmptyState
                 icon={<Frown className="w-8 h-8" />}
-                title="No encontramos estacionamientos"
-                description={matchPrefs ? 'Ningún estacionamiento cumple con todo lo que pediste. Probá subir el precio máximo, la distancia o sacar algún requisito.' : 'Intenta ajustar los filtros de precio o distancia, o busca por otra dirección.'}
-                actionText={matchPrefs ? 'Editar respuestas' : 'Restablecer filtros'}
+                title={t('search.emptyTitle')}
+                description={matchPrefs ? t('search.emptyMatch') : t('search.emptyFilters')}
+                actionText={matchPrefs ? t('search.editAnswers') : t('search.resetFilters')}
                 onAction={matchPrefs ? () => setMatchOpen(true) : handleResetFilters}
                 className="pk-search-empty-state"
               />
@@ -494,7 +503,7 @@ export const SearchPage: React.FC = () => {
               selectedParkingId={selectedParkingId}
               onSelectParking={handleSelectParking}
               userCoords={userCoords}
-              userLabel={matchPrefs?.destination && matchPrefs.destination !== 'Mi ubicación' ? `Tu destino: ${matchPrefs.destination}` : undefined}
+              userLabel={matchPrefs?.destination && matchPrefs.destination !== 'Mi ubicación' ? t('search.yourDestination', { d: matchPrefs.destination }) : undefined}
               zoom={12}
               darkTiles={isDark}
             />

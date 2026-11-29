@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { SearchFilters } from '../../types';
+import { useI18n, type TKey } from '../../i18n/core';
 
 interface FilterSidebarProps {
   filters: SearchFilters;
@@ -25,15 +26,15 @@ type SortValue = NonNullable<SearchFilters['sort_by']>;
 
 const SORT_OPTIONS: {
   value: SortValue;
-  label: string;
-  description: string;
+  label: TKey;
+  description: TKey;
   icon: LucideIcon;
 }[] = [
-  { value: 'recommended', label: 'Recomendados', description: 'Mejores opciones para vos', icon: BadgeCheck },
-  { value: 'closest', label: 'Más cercano', description: 'Primero los que están cerca', icon: MapPin },
-  { value: 'price_asc', label: 'Menor precio', description: 'De menor a mayor por hora', icon: ArrowDown },
-  { value: 'price_desc', label: 'Mayor precio', description: 'De mayor a menor por hora', icon: ArrowUp },
-  { value: 'rating_desc', label: 'Mejor valoración', description: 'Los mejor calificados primero', icon: Star },
+  { value: 'recommended', label: 'filters.recommended', description: 'filters.recommendedDesc', icon: BadgeCheck },
+  { value: 'closest', label: 'filters.closest', description: 'filters.closestDesc', icon: MapPin },
+  { value: 'price_asc', label: 'filters.priceAsc', description: 'filters.priceAscDesc', icon: ArrowDown },
+  { value: 'price_desc', label: 'filters.priceDesc', description: 'filters.priceDescDesc', icon: ArrowUp },
+  { value: 'rating_desc', label: 'filters.rating', description: 'filters.ratingDesc', icon: Star },
 ];
 
 export const FilterSidebar: React.FC<FilterSidebarProps> = ({
@@ -45,6 +46,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const [sortOpen, setSortOpen] = useState(false);
   const [activeSortIndex, setActiveSortIndex] = useState(0);
   const sortMenuId = useId();
+  const { t } = useI18n();
   const sortTriggerRef = useRef<HTMLButtonElement>(null);
   const sortOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedSortValue = filters.sort_by || 'recommended';
@@ -152,15 +154,15 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
       <div className="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-parkia-line-dark mb-6">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="pk-search-filter-icon w-5 h-5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
-          <h3 className="font-extrabold text-navy-900 dark:text-white text-base">Filtros y Orden</h3>
+          <h3 className="font-extrabold text-navy-900 dark:text-white text-base">{t('filters.title')}</h3>
         </div>
         <button
           onClick={onReset}
           className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 flex items-center gap-1 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg p-1"
-          aria-label="Restablecer todos los filtros"
+          aria-label={t('filters.resetAll')}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          Limpiar
+          {t('filters.clear')}
         </button>
       </div>
 
@@ -171,7 +173,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             id={`${sortMenuId}-label`}
             className="block text-xs font-bold text-slate-700 dark:text-slate-300 tracking-wide mb-1.5"
           >
-            Ordenar por
+            {t('filters.sortBy')}
           </label>
           <div className="relative">
             <button
@@ -190,7 +192,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             >
               <span className="pk-search-sort-current">
                 <selectedSort.icon className="pk-search-sort-option-icon" aria-hidden="true" />
-                <span>{selectedSort.label}</span>
+                <span>{t(selectedSort.label)}</span>
               </span>
               <ChevronDown
                 className={`pk-search-sort-chevron ${sortOpen ? 'is-open' : ''}`}
@@ -226,8 +228,8 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                         <OptionIcon className="pk-search-sort-option-icon" aria-hidden="true" />
                       </span>
                       <span className="pk-search-sort-option-copy">
-                        <span className="pk-search-sort-option-label">{option.label}</span>
-                        <span className="pk-search-sort-option-description">{option.description}</span>
+                        <span className="pk-search-sort-option-label">{t(option.label)}</span>
+                        <span className="pk-search-sort-option-description">{t(option.description)}</span>
                       </span>
                       {isSelected && <Check className="pk-search-sort-option-check" aria-hidden="true" />}
                     </button>
@@ -243,10 +245,10 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           <div className="flex justify-between items-center mb-2">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1">
               <DollarSign className="pk-search-filter-icon w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-              Precio máx. por hora
+              {t('filters.maxPrice')}
             </label>
             <span className="pk-search-filter-value text-sm font-black text-brand-600 dark:text-brand-400">
-              {filters.max_price ? `$${filters.max_price}` : 'Cualquiera'}
+              {filters.max_price ? `$${filters.max_price}` : t('filters.any')}
             </span>
           </div>
           <input
@@ -271,10 +273,10 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           <div className="flex justify-between items-center mb-2">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1">
               <MapPin className="pk-search-filter-icon w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-              Radio de distancia
+              {t('filters.radius')}
             </label>
             <span className="pk-search-filter-value text-sm font-black text-brand-600 dark:text-brand-400">
-              {filters.max_distance ? `${filters.max_distance} km` : 'Sin límite'}
+              {filters.max_distance ? `${filters.max_distance} km` : t('filters.noLimit')}
             </span>
           </div>
           <input
@@ -297,15 +299,15 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         {/* Amenities Checkboxes */}
         <div className="pk-search-filter-section pt-2 border-t border-slate-100 dark:border-parkia-line-dark">
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-3">
-            Servicios e Instalaciones
+            {t('filters.amenities')}
           </label>
           <div className="space-y-2.5">
             {[
-              { key: 'is_covered' as const, label: 'Techado / Cubierto' },
-              { key: 'has_security' as const, label: 'Seguridad / CCTV 24hs' },
-              { key: 'has_ev_charging' as const, label: 'Cargador de Autos Eléctricos' },
-              { key: 'has_disabled_access' as const, label: 'Accesibilidad reducida' },
-              { key: 'is_24_hours' as const, label: 'Abierto 24 Horas' },
+              { key: 'is_covered' as const, label: t('filters.covered') },
+              { key: 'has_security' as const, label: t('filters.security') },
+              { key: 'has_ev_charging' as const, label: t('filters.ev') },
+              { key: 'has_disabled_access' as const, label: t('filters.accessible') },
+              { key: 'is_24_hours' as const, label: t('filters.open24') },
             ].map((item) => (
               <label
                 key={item.key}

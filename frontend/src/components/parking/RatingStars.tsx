@@ -1,5 +1,6 @@
 import React from 'react';
 import { Star } from 'lucide-react';
+import { useI18n } from '../../i18n/core';
 
 interface RatingStarsProps {
   rating: number;
@@ -14,6 +15,7 @@ export const RatingStars: React.FC<RatingStarsProps> = ({
   size = 'md',
   showCount = true,
 }) => {
+  const { t } = useI18n();
   const starSizes = {
     sm: 'w-3 h-3',
     md: 'w-4 h-4',
@@ -52,7 +54,7 @@ export const RatingStars: React.FC<RatingStarsProps> = ({
       </span>
       {showCount && reviewsCount !== undefined && (
         <span className="text-slate-400 text-xs font-normal">
-          ({reviewsCount} reseñas)
+          {t('badge.reviews', { n: reviewsCount })}
         </span>
       )}
     </div>

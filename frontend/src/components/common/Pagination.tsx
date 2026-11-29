@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useI18n } from '../../i18n/core';
 
 interface PaginationProps {
   currentPage: number;
@@ -20,6 +21,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   pageSizeOptions = [5, 10, 15],
   itemLabel = 'registros',
 }) => {
+  const { t } = useI18n();
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
 
@@ -32,7 +34,7 @@ export const Pagination: React.FC<PaginationProps> = ({
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-parkia-line-dark text-xs text-slate-500 dark:text-slate-400">
       {/* Page Size Selector */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="font-semibold text-slate-600 dark:text-slate-300">Mostrar:</span>
+        <span className="font-semibold text-slate-600 dark:text-slate-300">{t('pagination.show')}</span>
         <div className="inline-flex rounded-xl bg-slate-100 dark:bg-parkia-navy/60 p-0.5 border border-slate-200/80 dark:border-parkia-line-dark">
           {pageSizeOptions.map((opt) => (
             <button
@@ -60,7 +62,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       {/* Pagination Controls */}
       <div className="flex items-center justify-between sm:justify-end gap-3">
         <span className="text-xs font-medium">
-          <strong className="text-slate-900 dark:text-white font-bold">{fromIndex}-{toIndex}</strong> de <strong className="text-slate-900 dark:text-white font-bold">{totalItems}</strong>
+          <strong className="text-slate-900 dark:text-white font-bold">{fromIndex}-{toIndex}</strong> {t('pagination.of')} <strong className="text-slate-900 dark:text-white font-bold">{totalItems}</strong>
         </span>
 
         <div className="inline-flex items-center gap-1">
@@ -69,7 +71,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             onClick={() => onPageChange(Math.max(1, safeCurrentPage - 1))}
             disabled={safeCurrentPage <= 1}
             className="p-1.5 rounded-lg border border-slate-200 dark:border-parkia-line-dark bg-white dark:bg-parkia-card-dark text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            aria-label="Página anterior"
+            aria-label={t('pagination.prev')}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -83,7 +85,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             onClick={() => onPageChange(Math.min(totalPages, safeCurrentPage + 1))}
             disabled={safeCurrentPage >= totalPages}
             className="p-1.5 rounded-lg border border-slate-200 dark:border-parkia-line-dark bg-white dark:bg-parkia-card-dark text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            aria-label="Página siguiente"
+            aria-label={t('pagination.next')}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
