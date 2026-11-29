@@ -10,6 +10,16 @@ from apps.reviews.models import Review, recalcular_rating
 User = get_user_model()
 
 
+# Garajes con plazas para motos y bicis: (cantidad de motos, cantidad de bicis).
+TWO_WHEEL_PARKINGS = {
+    'PARKIA Obelisco & Corrientes': (4, 4),
+    'Estacionamiento Palermo Soho Hub': (4, 4),
+    'PARKIA Puerto Madero Dock 4': (4, 0),
+    'EcoPark Recoleta Village': (2, 4),
+    'PARKIA Congreso': (4, 4),
+}
+
+
 class Command(BaseCommand):
     help = 'Puebla la base de datos con datos realistas para PARKIA (Estacionamientos, Plazas, Usuarios, Reservas y Reseñas)'
 
@@ -452,6 +462,23 @@ class Command(BaseCommand):
             if spaces_to_create:
                 ParkingSpace.objects.bulk_create(spaces_to_create)
 
+            # Plazas de moto (M01-M04) y bici (BI01-BI04) en algunos garajes, con su precio por hora.
+            if parking.name in TWO_WHEEL_PARKINGS:
+                moto, bike = TWO_WHEEL_PARKINGS[parking.name]
+                price = float(parking.price_per_hour)
+                parking.price_per_hour_moto = round(price * 0.5, -2) if moto else None
+                parking.price_per_hour_bike = round(price * 0.15, -1) if bike else None
+                parking.save(update_fields=['price_per_hour_moto', 'price_per_hour_bike'])
+                extra = []
+                for kind, prefix, n in (('moto', 'M', moto), ('bike', 'BI', bike)):
+                    for i in range(1, n + 1):
+                        code = f"{prefix}{i:02d}"
+                        if code not in existing_codes:
+                            extra.append(ParkingSpace(parking=parking, code=code, floor='Planta Baja', space_type=kind,
+                                                      status=ParkingSpace.Status.AVAILABLE))
+                if extra:
+                    ParkingSpace.objects.bulk_create(extra)
+
         self.stdout.write(self.style.SUCCESS(f'✓ {len(created_parkings)} Estacionamientos creados con sus espacios'))
 
         # 3. Favoritos para el conductor
@@ -569,7 +596,7 @@ class Command(BaseCommand):
                 booking_code=generate_booking_code(),
                 user=driver_user,
                 parking=p,
-                space=p.spaces.order_by('?').first(),
+                space=p.spaces.exclude(space_type__in=('moto', 'bike')).order_by('?').first(),
                 vehicle_plate='AF 342 KL',
                 vehicle_model='Toyota Corolla',
                 date=d,
@@ -626,7 +653,7 @@ class Command(BaseCommand):
                 u = pool.pop(0)
                 d = today - timedelta(days=random.randint(8, 30))
                 res = Reservation(
-                    booking_code=generate_booking_code(), user=u, parking=p, space=p.spaces.order_by('?').first(),
+                    booking_code=generate_booking_code(), user=u, parking=p, space=p.spaces.exclude(space_type__in=('moto', 'bike')).order_by('?').first(),
                     vehicle_plate=f"AD {random.randint(100, 999)} QK", vehicle_model='Toyota Corolla', date=d,
                     start_time=time(15, 0), end_time=time(17, 0), total_hours=2,
                     total_price=round(2 * float(p.price_per_hour), 2), status=Reservation.Status.COMPLETED, payment_status='paid',

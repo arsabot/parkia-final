@@ -1,4 +1,5 @@
 from django.urls import path
+from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     Auth0LoginView,
@@ -11,6 +12,10 @@ from .views import (
     PasswordResetValidateView,
     PasswordResetConfirmView,
 )
+from .vehicles import VehicleViewSet
+
+router = DefaultRouter()
+router.register('vehicles', VehicleViewSet, basename='vehicle')
 
 urlpatterns = [
     path('register/', RegisterView.as_view(), name='auth-register'),
@@ -24,3 +29,5 @@ urlpatterns = [
     path('password-reset/confirm/', PasswordResetConfirmView.as_view(), name='auth-password-reset-confirm'),
     path('auth0/', Auth0LoginView.as_view(), name='auth-auth0'),
 ]
+
+urlpatterns += router.urls

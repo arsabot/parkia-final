@@ -2,7 +2,7 @@ from datetime import datetime, date, time, timedelta
 from decimal import Decimal
 from django.conf import settings
 from rest_framework import serializers
-from apps.parking.models import Parking, ParkingSpace
+from apps.parking.models import TWO_WHEEL_VEHICLES, Parking, ParkingSpace, space_types_for
 from apps.parking.serializers import ParkingListSerializer, ParkingSpaceSerializer
 from apps.users.models import User
 from apps.users.serializers import UserSerializer
@@ -70,6 +70,7 @@ class ReservationSerializer(serializers.ModelSerializer):
             'space',
             'space_code',
             'space_floor',
+            'vehicle_type',
             'vehicle_plate',
             'vehicle_model',
             'date',
@@ -117,6 +118,7 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
         fields = [
             'parking',
             'space',
+            'vehicle_type',
             'vehicle_plate',
             'vehicle_model',
             'date',
@@ -135,6 +137,18 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
         start_time = data['start_time']
         end_time = data['end_time']
         space = data.get('space')
+        vehicle_type = data.get('vehicle_type') or Reservation.VehicleType.CAR
+        data['vehicle_type'] = vehicle_type
+        allowed_types = space_types_for(vehicle_type)
+
+        # 0. Patente: obligatoria salvo para bicicleta
+        plate = (data.get('vehicle_plate') or '').strip().upper()
+        if vehicle_type == Reservation.VehicleType.BIKE:
+            data['vehicle_plate'] = plate
+        elif 'vehicle_plate' in data and not plate:
+            raise serializers.ValidationError({'vehicle_plate': 'La patente es obligatoria (salvo para bicicleta).'})
+        elif plate:
+            data['vehicle_plate'] = plate
 
         # 1. Validar que el estacionamiento esté activo
         if not parking.is_active:
@@ -184,6 +198,9 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
             if space.status == ParkingSpace.Status.MAINTENANCE:
                 raise serializers.ValidationError({'space': f'El espacio {space.code} se encuentra fuera de servicio.'})
 
+            if space.space_type not in allowed_types:
+                raise serializers.ValidationError({'space': f'El espacio {space.code} no es para este tipo de vehículo.'})
+
             if overlapping_reservations.filter(space=space).exists():
                 raise serializers.ValidationError({
                     'space': f'El espacio {space.code} ya está reservado para esa franja horaria. Por favor elige otro espacio.'
@@ -201,6 +218,8 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
                 id__in=occupied_space_ids
             ).exclude(
                 status=ParkingSpace.Status.MAINTENANCE
+            ).filter(
+                space_type__in=allowed_types
             ).order_by('code')
 
             # Primero se ofrecen las plazas comunes. Una accesible solo se asigna
@@ -212,13 +231,15 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
             if not chosen_space:
                 # Hay plazas cargadas pero ninguna sirve (ej.: solo quedan accesibles
                 # y el usuario no tiene credencial), o se llenó la capacidad
-                if parking.spaces.exists() or overlapping_reservations.count() >= parking.capacity:
+                if parking.spaces.filter(space_type__in=allowed_types).exists() or vehicle_type in TWO_WHEEL_VEHICLES or overlapping_reservations.count() >= parking.capacity:
                     raise serializers.ValidationError('No hay espacios disponibles para la franja horaria seleccionada.')
             else:
                 data['space'] = chosen_space
 
         # Calcular precio total
-        base_price = Decimal(str(round(duration_hours * float(parking.price_per_hour), 2)))
+        space_for_price = data.get('space')
+        hourly = parking.hourly_price_for(space_for_price.space_type) if space_for_price else parking.hourly_price_for_vehicle(vehicle_type)
+        base_price = Decimal(str(round(duration_hours * float(hourly), 2)))
         data['total_hours'] = Decimal(str(round(duration_hours, 2)))
         data['total_price'] = base_price
 

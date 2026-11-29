@@ -4,7 +4,7 @@ from django.utils import timezone
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from apps.parking.models import Parking, ParkingSpace
+from apps.parking.models import TWO_WHEEL_SPACE_TYPES, Parking, ParkingSpace, space_types_for
 from apps.parking.serializers import ParkingSpaceSerializer
 from .models import Reservation, SpaceLock
 from .serializers import ReservationSerializer, ReservationCreateSerializer
@@ -353,8 +353,8 @@ class ReservationViewSet(viewsets.ModelViewSet):
         now = timezone.now()
         price = round(hours * float(parking.price_per_hour), 2)
 
-        # Buscar espacio libre
-        space = parking.spaces.filter(status=ParkingSpace.Status.AVAILABLE).first()
+        # Buscar espacio libre (el ingreso directo es para autos)
+        space = parking.spaces.filter(status=ParkingSpace.Status.AVAILABLE).exclude(space_type__in=TWO_WHEEL_SPACE_TYPES).first()
         if space:
             space.status = ParkingSpace.Status.OCCUPIED
             space.save()
@@ -389,6 +389,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
         start_time_str = request.query_params.get('start_time')
         end_time_str = request.query_params.get('end_time')
         session_id = request.query_params.get('session_id')
+        vehicle_type = request.query_params.get('vehicle_type') or 'car'
 
         if not all([parking_id, date_str, start_time_str, end_time_str]):
             return Response({'error': 'Parámetros incompletos.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -402,7 +403,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
         user = request.user if request.user and request.user.is_authenticated else None
-        return Response(compute_availability(parking, res_date, start_time, end_time, user=user, session_id=session_id))
+        return Response(compute_availability(parking, res_date, start_time, end_time, user=user, session_id=session_id, vehicle_type=vehicle_type))
 
     @action(detail=False, methods=['post'], permission_classes=[permissions.AllowAny])
     def lock_space(self, request):
@@ -412,6 +413,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
         date_str = request.data.get('date')
         start_time_str = request.data.get('start_time')
         end_time_str = request.data.get('end_time')
+        vehicle_type = request.data.get('vehicle_type') or 'car'
 
         if not all([space_id, parking_id, session_id, date_str, start_time_str, end_time_str]):
             return Response({'error': 'Parámetros incompletos.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -440,6 +442,9 @@ class ReservationViewSet(viewsets.ModelViewSet):
 
                 if space.status == ParkingSpace.Status.MAINTENANCE:
                     return Response({'error': f'La plaza {space.code} se encuentra fuera de servicio.'}, status=status.HTTP_400_BAD_REQUEST)
+
+                if space.space_type not in space_types_for(vehicle_type):
+                    return Response({'error': f'La plaza {space.code} no es para este tipo de vehículo.'}, status=status.HTTP_400_BAD_REQUEST)
 
                 # Verificar plaza accesible
                 if space.space_type == ParkingSpace.SpaceType.DISABLED:

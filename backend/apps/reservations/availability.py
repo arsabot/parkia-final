@@ -9,12 +9,16 @@ from datetime import datetime
 from django.conf import settings
 from django.utils import timezone
 
-from apps.parking.models import ParkingSpace
+from apps.parking.models import ParkingSpace, space_types_for
 from .models import Reservation, SpaceLock
 
 
-def compute_availability(parking, res_date, start_time, end_time, user=None, session_id=None):
-    """Devuelve plazas libres, precio estimado y descuento Green Points para la franja pedida."""
+def compute_availability(parking, res_date, start_time, end_time, user=None, session_id=None, vehicle_type='car'):
+    """Devuelve plazas libres, precio estimado y descuento Green Points para la franja pedida.
+
+    Solo incluye las plazas que sirven para el tipo de vehículo (auto por defecto).
+    """
+    allowed_types = space_types_for(vehicle_type or 'car')
     # 1. Limpieza de expirados
     SpaceLock.objects.filter(status=SpaceLock.Status.ACTIVE, expires_at__lt=timezone.now()).update(
         status=SpaceLock.Status.EXPIRED
@@ -57,7 +61,7 @@ def compute_availability(parking, res_date, start_time, end_time, user=None, ses
             'seconds_remaining': max(0, int((l.expires_at - timezone.now()).total_seconds()))
         }
 
-    spaces = parking.spaces.all()
+    spaces = parking.spaces.filter(space_type__in=allowed_types)
     spaces_data = []
     for space in spaces:
         lock_info = locked_space_map.get(space.id)
@@ -93,7 +97,8 @@ def compute_availability(parking, res_date, start_time, end_time, user=None, ses
 
     available_count = len([s for s in spaces_data if s['is_available']])
     duration = (datetime.combine(res_date, end_time) - datetime.combine(res_date, start_time)).total_seconds() / 3600.0
-    estimated_price = round(duration * float(parking.price_per_hour), 2) if duration > 0 else 0
+    hourly = parking.hourly_price_for(allowed_types[0])
+    estimated_price = round(duration * float(hourly), 2) if duration > 0 else 0
 
     # Información de descuento Green Points para usuarios autenticados
     green_points_info = {
@@ -132,6 +137,8 @@ def compute_availability(parking, res_date, start_time, end_time, user=None, ses
         'available_spaces_count': available_count,
         'has_availability': available_count > 0,
         'duration_hours': duration,
+        'vehicle_type': vehicle_type or 'car',
+        'price_per_hour': float(hourly),
         'estimated_price': estimated_price,
         'green_points': green_points_info,
         'spaces': spaces_data

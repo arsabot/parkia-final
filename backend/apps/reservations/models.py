@@ -23,7 +23,15 @@ class Reservation(models.Model):
     parking = models.ForeignKey(Parking, on_delete=models.CASCADE, related_name='reservations')
     space = models.ForeignKey(ParkingSpace, on_delete=models.SET_NULL, null=True, blank=True, related_name='reservations')
     
-    vehicle_plate = models.CharField('Patente / Matrícula', max_length=20, default='AA000XX')
+    class VehicleType(models.TextChoices):
+        CAR = 'car', 'Auto'
+        SUV = 'suv', 'Camioneta / SUV'
+        EV = 'ev', 'Eléctrico'
+        MOTO = 'moto', 'Moto'
+        BIKE = 'bike', 'Bicicleta'
+
+    vehicle_type = models.CharField('Tipo de vehículo', max_length=10, choices=VehicleType.choices, default=VehicleType.CAR)
+    vehicle_plate = models.CharField('Patente / Matrícula', max_length=20, default='AA000XX', blank=True)
     vehicle_model = models.CharField('Marca / Modelo del vehículo', max_length=100, blank=True)
     
     date = models.DateField('Fecha de reserva')
