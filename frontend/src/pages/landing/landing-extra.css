@@ -123,6 +123,38 @@
 .pk-gp-cause small { font-size: 13px; color: var(--tx3, #8A96AB); }
 .pk-gp-cause strong { font-size: 16px; font-weight: 800; color: var(--gp); font-variant-numeric: tabular-nums; }
 
+/* ---------- ParkIA en el hero: tarjeta tipo vidrio ---------- */
+.pk-ai-hero {
+  width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px;
+  padding: 8px 8px 8px 10px; border-radius: 16px; text-align: left;
+  background: rgba(var(--fg-rgb, 255, 255, 255), .05);
+  border: 1px solid rgba(var(--acc-rgb, 163, 230, 53), .35);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(var(--sh-rgb, 0, 0, 0), calc(.25 * var(--sh-k, 1)));
+}
+.pk-ai-hero-badge {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 800; color: var(--on-acc, #05080F); background: var(--acc, #A3E635);
+  box-shadow: 0 0 16px rgba(var(--acc-rgb, 163, 230, 53), .45);
+}
+.pk-ai-hero-q { flex: 1 1 0; width: 0; min-width: 0; margin: 0; font-size: 15.5px; font-weight: 500; color: var(--tx2, #C3CCDA); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-ai-hero-caret { display: inline-block; width: 2px; height: 17px; margin-left: 2px; vertical-align: -3px; background: var(--acc, #A3E635); animation: pkBlinkC 1s steps(1) infinite; }
+.pk-ai-hero-btn {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
+  font-family: inherit; font-size: 14.5px; font-weight: 800; color: var(--acc, #A3E635); background: transparent;
+  border: 1.5px solid rgba(var(--acc-rgb, 163, 230, 53), .5); transition: background .2s, color .2s;
+}
+.pk-ai-hero-btn:hover, .pk-ai-hero-btn:focus-visible { background: var(--acc, #A3E635); color: var(--on-acc, #05080F); }
+@media (max-width: 560px) {
+  .pk-ai-hero { gap: 8px; padding: 6px 6px 6px 8px; }
+  .pk-ai-hero-badge { padding: 6px 8px; font-size: 12.5px; }
+  .pk-ai-hero-q { font-size: 13.5px; }
+  .pk-ai-hero-btn { padding: 8px 10px; font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-ai-hero-caret { animation: none; }
+}
+
 /* Pill de Green Points en el hero */
 .pk-hero-gp { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 14px; font-weight: 700; padding: 7px 14px 7px 10px; border-radius: 999px; color: var(--gp) !important; border: 1px solid rgba(var(--gp-rgb), .45); background: rgba(var(--gp-rgb), .1); transition: box-shadow .25s, transform .25s; }
 .pk-hero-gp:hover { transform: translateY(-1px); box-shadow: 0 0 22px rgba(var(--gp-rgb), .35); }

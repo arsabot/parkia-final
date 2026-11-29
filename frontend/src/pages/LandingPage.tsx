@@ -9,6 +9,7 @@ import { BookingModal } from '../components/reservations/BookingModal';
 import { parkingService } from '../services/parkingService';
 import type { Parking } from '../types';
 import { PAY_LOGOS } from './landing/payLogos';
+import { ParkIAHeroCard } from './landing/ParkIAHeroCard';
 import { ImpactStats } from './landing/ImpactStats';
 import { ReviewsCarousel } from './landing/ReviewsCarousel';
 import { GreenPointsSection } from './landing/GreenPointsSection';
@@ -546,6 +547,9 @@ export const LandingPage: React.FC = () => {
             </label>
             <button type="submit" className="pkc-cta" style={{ flex: "0 0 auto", background: "var(--acc,#A3E635)", color: "var(--on-acc,#05080F)", border: "0", borderRadius: "12px", padding: "17px 28px", fontFamily: "inherit", fontSize: "18px", fontWeight: 800, cursor: "pointer", boxShadow: "0 8px 30px rgba(var(--acc-rgb,163,230,53),0.45)" }}>Buscar estacionamiento</button>
           </form>
+          <div className="pk-anim" style={{ width: "100%", maxWidth: "720px", minWidth: "0", display: "flex", animation: "pkRise 0.9s 0.32s cubic-bezier(.2,.7,.2,1) both" }}>
+            <ParkIAHeroCard />
+          </div>
         </div>
 
         <div className="pk-scene" style={{ position: "absolute", left: "0", right: "0", top: "0", bottom: "0" }}>
