@@ -1279,7 +1279,7 @@ html.pk-snapping {
   filter: drop-shadow(0 0 18px rgba(56, 189, 248, .65))
 }
 
-.pk-root.pk-light footer {
+.pk-root.pk-light > footer {
   --tx: #FFFFFF;
   --tx2: #B4BECF;
   --tx3: #8A96AB;
