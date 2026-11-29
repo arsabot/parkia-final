@@ -196,12 +196,14 @@ export const Navbar: React.FC = () => {
 
   const userLinks = isSuperAdmin
     ? [
+        { to: '/perfil', label: 'Mi perfil', icon: UserRound },
         { to: '/admin', label: 'Panel general', icon: LayoutDashboard },
         { to: '/admin/parkings', label: 'Alta y baja de garajes', icon: Crown },
         { to: '/admin/gate', label: 'Cámara QR y garita', icon: ScanLine },
       ]
     : isOwner
       ? [
+          { to: '/perfil', label: 'Mi perfil', icon: UserRound },
           { to: '/admin/gate', label: 'Cámara QR y garita', icon: ScanLine },
           { to: '/admin/spaces', label: 'Plazas en vivo', icon: Grid },
           { to: '/admin/reservations', label: 'Caja e historial', icon: CalendarCheck },

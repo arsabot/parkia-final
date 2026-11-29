@@ -1,7 +1,8 @@
 // Mi perfil: los datos de la cuenta y un resumen según el rol.
 // Conductor: nivel y Green Points; el impacto, los niveles y los movimientos quedan en "Ver más".
+// Dueño de garaje: sus estacionamientos y plazas. Admin: un resumen de la plataforma.
 // Los datos son de solo lectura.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bean, Check, Sprout, TreeDeciduous, Trees } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -10,9 +11,11 @@ import { useGreenPoints } from '../hooks/useGreenPoints';
 import { GreenProgress } from '../components/greenPoints/GreenProgress';
 import { ParkForGoodModal } from '../components/greenPoints/ParkForGoodModal';
 import { Button } from '../components/common/Button';
+import { parkingService } from '../services/parkingService';
+import { adminService } from '../services/adminService';
 import { GREEN_LEVELS, earnedPoints, getGreenLevel, levelLabel } from '../utils/greenLevels';
 import type { GreenLevelId } from '../utils/greenLevels';
-import type { GreenPointsTransaction, User } from '../types';
+import type { AdminDashboardData, GreenPointsTransaction, Parking, User } from '../types';
 
 const LEVEL_ICONS: Record<GreenLevelId, LucideIcon> = {
   semilla: Bean,
@@ -22,6 +25,7 @@ const LEVEL_ICONS: Record<GreenLevelId, LucideIcon> = {
 };
 
 const HISTORY_PREVIEW = 5;
+const PARKINGS_PREVIEW = 3;
 
 const TRANSACTION_LABELS: Record<GreenPointsTransaction['transaction_type'], string> = {
   earned: 'Llegada directa',
@@ -32,6 +36,7 @@ const TRANSACTION_LABELS: Record<GreenPointsTransaction['transaction_type'], str
 };
 
 const num = (n: number) => n.toLocaleString('es-AR');
+const money = (n: number) => '$ ' + Math.round(n).toLocaleString('es-AR');
 
 /** Lee "YYYY-MM-DD" o "YYYY-MM-DD HH:MM" como fecha local (sin correrla por la zona horaria). */
 function parseDate(value?: string | null): Date | null {
@@ -63,13 +68,14 @@ const formatExpiry = (value?: string | null) => {
 const roleLabel = (role: User['role']) =>
   role === 'admin' ? 'Super Admin' : role === 'owner' ? 'Dueño de garaje' : 'Conductor';
 
+const sectionTitle = 'text-lg font-extrabold tracking-[-0.02em] text-[var(--pk-tx)]';
 const subTitle = 'text-[15px] font-bold text-[var(--pk-tx)]';
 const divider = 'border-t border-[rgba(var(--pk-fg-rgb),0.08)]';
 const textButton =
   'inline-flex min-h-11 items-center rounded-lg px-1 -mx-1 text-sm font-bold text-emerald-700 dark:text-emerald-400 underline-offset-4 hover:underline transition-transform duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer';
 
 export const ProfilePage: React.FC = () => {
-  const { user, isAuthenticated, isAdmin } = useAuth();
+  const { user, isAuthenticated, isAdmin, isOwner, isSuperAdmin } = useAuth();
   const isDriver = isAuthenticated && !isAdmin;
 
   if (!user) return null;
@@ -129,6 +135,8 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {isDriver && <DriverSummary />}
+        {isOwner && <OwnerSummary />}
+        {isSuperAdmin && <AdminSummary />}
       </div>
     </div>
   );
@@ -319,5 +327,126 @@ const DriverSummary: React.FC = () => {
 
       <ParkForGoodModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
     </>
+  );
+};
+
+// Se definen afuera para que la referencia sea estable entre renders.
+const loadMyParkings = () => parkingService.getMyParkings();
+const loadDashboard = () => adminService.getDashboardStats();
+
+/** Carga datos una vez; retry vuelve a pedirlos. */
+function useLoad<T>(load: () => Promise<T>) {
+  const [data, setData] = useState<T | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    load()
+      .then((result) => alive && setData(result))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [load, attempt]);
+
+  const retry = () => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  };
+
+  return { data, failed, retry };
+}
+
+/** Cifra arriba y etiqueta abajo: si una etiqueta ocupa dos líneas, las cifras siguen alineadas. */
+const Stats: React.FC<{ items: { value: string; label: string }[]; className: string }> = ({ items, className }) => (
+  <dl className={`mt-3 grid gap-3 ${className}`}>
+    {items.map((stat) => (
+      <div key={stat.label} className="flex flex-col-reverse justify-end">
+        <dt className="text-[13px] leading-snug text-[var(--pk-tx3)]">{stat.label}</dt>
+        <dd className="text-lg font-extrabold tabular-nums">{stat.value}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+/** Dueño de garaje: cuántos estacionamientos tiene, plazas y lugares libres. */
+const OwnerSummary: React.FC = () => {
+  const { data, failed, retry } = useLoad<Parking[]>(loadMyParkings);
+  const [expanded, setExpanded] = useState(false);
+
+  if (failed) return <RetryCard message="No pudimos cargar tus estacionamientos." onRetry={retry} />;
+  if (!data) return <CardSkeleton />;
+
+  const totalSpaces = data.reduce((sum, p) => sum + (p.total_spaces ?? 0), 0);
+  const freeSpaces = data.reduce((sum, p) => sum + (p.available_spaces ?? 0), 0);
+  const shown = expanded ? data : data.slice(0, PARKINGS_PREVIEW);
+
+  return (
+    <section className="pk-card p-5 sm:p-6" aria-labelledby="perfil-garajes">
+      <h2 id="perfil-garajes" className={sectionTitle}>Tus estacionamientos</h2>
+      <Stats
+        className="grid-cols-3"
+        items={[
+          { value: num(data.length), label: data.length === 1 ? 'estacionamiento' : 'estacionamientos' },
+          { value: num(totalSpaces), label: 'plazas' },
+          { value: num(freeSpaces), label: 'libres ahora' },
+        ]}
+      />
+
+      {data.length === 0 ? (
+        <p className={`mt-4 pt-4 text-sm text-[var(--pk-tx2)] ${divider}`}>Todavía no tenés estacionamientos asignados.</p>
+      ) : (
+        <ul className={`mt-4 divide-y divide-[rgba(var(--pk-fg-rgb),0.08)] ${divider}`}>
+          {shown.map((p) => (
+            <li key={p.id} className="flex items-baseline justify-between gap-4 py-2.5">
+              <span className="min-w-0 truncate text-[15px] font-semibold">{p.name}</span>
+              <span className="shrink-0 text-sm text-[var(--pk-tx2)] tabular-nums">
+                {num(p.available_spaces ?? 0)} de {num(p.total_spaces ?? 0)} libres
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-2 flex flex-wrap gap-x-6">
+        {data.length > PARKINGS_PREVIEW && (
+          <button type="button" className={textButton} onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
+            {expanded ? 'Ver menos' : `Ver más (${data.length - PARKINGS_PREVIEW})`}
+          </button>
+        )}
+        <Link to="/admin/spaces" className={textButton}>
+          Ir a Plazas en vivo
+        </Link>
+      </div>
+    </section>
+  );
+};
+
+/** Admin: resumen de la plataforma; el detalle está en el panel. */
+const AdminSummary: React.FC = () => {
+  const { data, failed, retry } = useLoad<AdminDashboardData>(loadDashboard);
+
+  if (failed) return <RetryCard message="No pudimos cargar el resumen de la plataforma." onRetry={retry} />;
+  if (!data) return <CardSkeleton />;
+
+  const k = data.kpis;
+
+  return (
+    <section className="pk-card p-5 sm:p-6" aria-labelledby="perfil-plataforma">
+      <h2 id="perfil-plataforma" className={sectionTitle}>Resumen de la plataforma</h2>
+      <Stats
+        className="grid-cols-2 sm:grid-cols-4"
+        items={[
+          { value: `${num(k.active_parkings)} de ${num(k.total_parkings)}`, label: 'garajes activos' },
+          { value: num(k.total_reservations), label: `reservas, ${num(k.today_reservations)} hoy` },
+          { value: `${k.occupancy_rate}%`, label: 'de ocupación ahora' },
+          { value: money(Number(k.total_revenue) || 0), label: 'en ingresos' },
+        ]}
+      />
+      <Link to="/admin" className={`${textButton} mt-2`}>
+        Ver panel completo
+      </Link>
+    </section>
   );
 };
