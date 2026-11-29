@@ -1,26 +1,16 @@
 /*
- * Card de autenticación con el mismo efecto que el buscador de la landing
- * (.pk-search): una luz que recorre el borde girando alrededor de la card.
- *
- * Se anima el ángulo del conic-gradient (con @property) en vez de rotar un
- * cuadrado grande, así el haz cruza un lado por vez en lugar de iluminar
- * todo el perímetro a la vez.
+ * Card de autenticación: el borde se prende y se apaga despacio (pulso de 4 s),
+ * con el acento de la landing (azul en claro, lima en oscuro).
+ * Antes era una luz que giraba alrededor de la card; mareaba.
  */
-@property --pk-card-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
 .pk-glow-card {
-  /* Acento de la landing: azul en modo claro, lima en modo oscuro (styles/pk-theme.css) */
   --pk-card-acc: var(--pk-acc);
   --pk-card-acc-rgb: var(--pk-acc-rgb);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border-radius: 24px;
-  animation: pkAuthGlow 2.8s ease-in-out 1.2s infinite;
+  animation: pkAuthGlow 4s ease-in-out infinite;
 }
 
 @keyframes pkAuthGlow {
@@ -29,31 +19,33 @@
     box-shadow: 0 0 0 0 rgba(var(--pk-card-acc-rgb), 0), 0 18px 50px rgba(15, 23, 42, 0.18);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(var(--pk-card-acc-rgb), 0.12), 0 0 50px rgba(var(--pk-card-acc-rgb), 0.35);
+    box-shadow: 0 0 0 4px rgba(var(--pk-card-acc-rgb), 0.1), 0 0 44px rgba(var(--pk-card-acc-rgb), 0.28), 0 18px 50px rgba(15, 23, 42, 0.18);
   }
 }
 
-/* Haz de luz que recorre el borde */
+/* Borde de luz */
 .pk-glow-card::before {
   content: '';
-  --pk-card-angle: 0deg;
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: conic-gradient(
-    from var(--pk-card-angle),
-    rgba(var(--pk-card-acc-rgb), 0.1) 0deg 290deg,
-    rgba(var(--pk-card-acc-rgb), 0.4) 320deg,
-    rgba(var(--pk-card-acc-rgb), 0.9) 342deg,
-    var(--pk-acc-hi) 352deg,
-    rgba(var(--pk-card-acc-rgb), 0.9) 356deg,
-    rgba(var(--pk-card-acc-rgb), 0.1) 360deg
-  );
-  animation: pkAuthTravel 3s linear infinite;
+  background: linear-gradient(160deg, rgba(var(--pk-card-acc-rgb), 0.95), rgba(var(--pk-card-acc-rgb), 0.35) 50%, rgba(var(--pk-card-acc-rgb), 0.95));
+  opacity: 0.3;
+  animation: pkAuthBorder 4s ease-in-out infinite;
   z-index: -2;
 }
 
-/* Interior de la card (deja ver el haz solo en el borde) */
+@keyframes pkAuthBorder {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Interior de la card (deja ver la luz solo en el borde) */
 .pk-glow-card::after {
   content: '';
   position: absolute;
@@ -63,20 +55,14 @@
   z-index: -1;
 }
 
-.pk-glow-card:focus-within::before {
-  animation-duration: 1.4s;
-}
-
-@keyframes pkAuthTravel {
-  to {
-    --pk-card-angle: 360deg;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pk-glow-card,
   .pk-glow-card::before {
     animation: none;
+  }
+
+  .pk-glow-card::before {
+    opacity: 0.6;
   }
 }
 
@@ -120,13 +106,11 @@
   color: var(--pk-tx);
 }
 
-.pk-auth-light-bg .pk-auth-intro p,
-.pk-auth-light-bg .pk-auth-intro-brandline > span {
+.pk-auth-light-bg .pk-auth-intro p {
   color: var(--pk-tx3);
 }
 
-.dark .pk-auth-light-bg .pk-auth-intro p,
-.dark .pk-auth-light-bg .pk-auth-intro-brandline > span {
+.dark .pk-auth-light-bg .pk-auth-intro p {
   color: var(--pk-tx2);
 }
 
@@ -148,18 +132,25 @@
   display: grid;
   width: min(100%, 1160px);
   margin-inline: auto;
+  justify-items: center;
   align-items: center;
+  gap: 1.75rem;
 }
 
 .pk-auth-form-column {
   display: grid;
-  width: min(100%, 440px);
-  gap: 2.5rem;
+  width: min(100%, 500px);
+  gap: 1.5rem;
   margin-inline: auto;
 }
 
+/* El título va arriba de la card en todos los tamaños: no hace falta el logo ni el título interno. */
+.pk-auth-mobile-brand,
+.pk-auth-heading {
+  display: none;
+}
+
 .pk-auth-mobile-brand {
-  display: block;
   margin-inline: auto;
 }
 
@@ -171,50 +162,86 @@
 }
 
 .pk-auth-intro {
-  display: none;
-}
-
-.pk-auth-intro p {
-  max-width: 27rem;
-  margin-top: 0.75rem;
-  color: #a8b3c7;
-  font-size: 0.875rem;
-  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 .pk-auth-intro h1 {
-  margin-top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.3em;
+  margin: 0;
   color: #f8fafc;
-  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-size: clamp(2rem, 4.5vw, 3rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.1;
 }
 
+.pk-auth-intro p {
+  max-width: 34rem;
+  margin-top: 0.75rem;
+  color: #a8b3c7;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
 .pk-auth-intro-brandline {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
 }
 
 .pk-auth-intro-brandline > span {
-  color: #a8b3c7;
-  font-size: 1.25rem;
-  font-weight: 600;
+  color: inherit;
 }
 
 .pk-auth-intro-brandline > .pk-auth-intro-brand {
-  display: inline-block;
   color: #a3e635;
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.035em;
 }
 
 .pk-auth-light-bg .pk-auth-intro-brandline > .pk-auth-intro-brand {
   color: var(--pk-acc);
+}
+
+/* Letras más grandes y claras dentro de la card */
+.pk-auth-form-column .pk-glow-card {
+  padding: 1.5rem;
+}
+
+.pk-auth-form-column .pk-glow-card label {
+  font-size: 0.95rem;
+}
+
+.pk-auth-form-column .pk-glow-card input:not([type='checkbox']):not([type='radio']) {
+  min-height: 52px;
+  font-size: 1rem;
+}
+
+.pk-auth-form-column .pk-glow-card button[type='submit'] {
+  min-height: 54px;
+  font-size: 1.0625rem;
+}
+
+.pk-auth-form-column .pk-auth-form a,
+.pk-auth-form-column .pk-auth-register {
+  font-size: 0.9375rem;
+}
+
+.pk-auth-demo > span {
+  font-size: 0.8rem;
+}
+
+.pk-auth-demo-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pk-auth-demo-grid button {
+  font-size: 0.875rem;
 }
 
 @media (min-width: 768px) {
@@ -223,54 +250,9 @@
     align-items: center;
   }
 
-  .pk-auth-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
-    gap: clamp(1.25rem, 3vw, 2.5rem);
-  }
-
-  .pk-auth-intro {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding-right: clamp(0rem, 2vw, 2rem);
-    text-align: center;
-  }
-
-  .pk-auth-form-column {
-    gap: 1.1rem;
-  }
-
-  .pk-auth-form-column .pk-auth-mobile-brand {
-    display: none;
-  }
-
-  .pk-auth-form-column .pk-auth-heading {
-    display: none;
-  }
-
   .pk-auth-form-column .pk-glow-card {
-    padding: 1.35rem;
+    padding: 2rem;
   }
-
-  .pk-auth-form-column .pk-auth-demo {
-    margin-bottom: 0.9rem;
-    padding: 0.7rem;
-  }
-
-  .pk-auth-demo-grid button {
-    padding: 0.5rem 0.35rem;
-  }
-
-  .pk-auth-form-column .pk-auth-divider {
-    margin-bottom: 0.85rem;
-    padding-block: 0;
-  }
-
-  .pk-auth-form-column .pk-auth-form {
-    gap: 0.65rem;
-  }
-
 }
 
 .pk-register-form {
@@ -279,32 +261,11 @@
   gap: 1rem;
 }
 
+.pk-auth-register-page .pk-auth-form-column {
+  width: min(100%, 860px);
+}
+
 @media (min-width: 768px) {
-  .pk-auth-register-page .pk-auth-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pk-auth-register-page .pk-auth-intro {
-    display: none;
-  }
-
-  .pk-auth-register-page .pk-auth-form-column {
-    width: min(100%, 1080px);
-    gap: 1.5rem;
-  }
-
-  .pk-auth-register-page .pk-auth-mobile-brand {
-    display: block;
-  }
-
-  .pk-auth-register-page .pk-auth-heading {
-    display: block;
-  }
-
-  .pk-auth-register-page .pk-glow-card {
-    padding: 1.5rem;
-  }
-
   .pk-register-form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -324,27 +285,6 @@
   }
 
   .pk-register-google:empty {
-    display: none;
-  }
-}
-
-@media (min-width: 1280px) {
-  .pk-auth-register-page .pk-auth-layout {
-    width: min(100%, 1440px);
-    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
-    gap: clamp(2.5rem, 5vw, 5rem);
-  }
-
-  .pk-auth-register-page .pk-auth-intro {
-    display: flex;
-  }
-
-  .pk-auth-register-page .pk-auth-form-column {
-    width: min(92%, 1080px);
-  }
-
-  .pk-auth-register-page .pk-auth-mobile-brand,
-  .pk-auth-register-page .pk-auth-heading {
     display: none;
   }
 }
