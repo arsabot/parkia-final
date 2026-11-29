@@ -191,7 +191,6 @@ html.dark .pkx-gp { color: #4ADE80; }
 .pkx-mobile-sep { height: 10px; }
 .pkx-mobile-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin-top: 18px; }
 .pkx-mobile-actions .pk-theme-switch { align-self: flex-start; }
-.pkx-mobile-prefs { display: flex; align-items: center; gap: 12px; }
 
 /* Botón de idioma ES | EN (mismo alto que el de tema) */
 .pk-lang {
@@ -207,6 +206,16 @@ html.dark .pkx-gp { color: #4ADE80; }
 .pk-lang button:hover { color: var(--pk-tx); }
 .pk-lang button[aria-pressed="true"] { color: var(--pk-on-acc); background: var(--pk-acc); box-shadow: 0 0 12px rgba(var(--pk-acc-rgb), .45); }
 .pk-lang button:focus-visible { outline: 2px solid var(--pk-acc); outline-offset: 2px; }
+/* Pantallas angostas: entra el idioma, los puntos y el menú sin cortarse */
+@media (max-width: 400px) {
+  .pkx-hdr .pkx-brand { gap: 8px; }
+  .pkx-hdr .pkx-brand span { font-size: 18px; }
+  .pkx-hdr .pkx-brand img { width: 36px; height: 36px; }
+  .pkx-mobile-ctrl { gap: 6px; }
+}
+/* Versión compacta para la barra del celular */
+.pk-lang.pk-lang-sm { height: 40px; padding: 3px; }
+.pk-lang.pk-lang-sm button { min-width: 32px; padding: 0 7px; font-size: 12px; }
 .pkx-mobile-actions .pkx-ing, .pkx-mobile-actions .pkx-reg { width: 100%; padding: 14px 20px; font-size: 16px; }
 .pkx-mobile-actions .pkx-roles { padding: 0; }
 .pkx-logout-m { color: #F43F5E !important; box-shadow: inset 0 0 0 1.5px rgba(244, 63, 94, .5) !important; }

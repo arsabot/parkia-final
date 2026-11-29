@@ -344,6 +344,7 @@ export const Navbar: React.FC = () => {
 
         {/* Controles de celular y tablet */}
         <div className="pkx-mobile-ctrl">
+          <LanguageSwitch className="pk-lang-sm" />
           {gpChip}
           <button type="button" className="pkx-burger" aria-expanded={mobileOpen} aria-controls="pkx-mobile-menu" aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')} onClick={() => setMobileOpen((o) => !o)}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
@@ -378,10 +379,7 @@ export const Navbar: React.FC = () => {
             )}
           </nav>
           <div className="pkx-mobile-actions">
-            <div className="pkx-mobile-prefs">
-              <LanguageSwitch />
-              <ThemeSwitch isDark={isDark} onToggle={toggleTheme} />
-            </div>
+            <ThemeSwitch isDark={isDark} onToggle={toggleTheme} />
             {isAuthenticated ? (
               <>
                 {!isAdmin && <Link to="/search" className="pkx-reg">{t('nav.findSpot')} <ArrowRight /></Link>}
