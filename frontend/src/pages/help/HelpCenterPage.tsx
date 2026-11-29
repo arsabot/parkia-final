@@ -2,18 +2,18 @@
 // categorías, primeros pasos y preguntas más consultadas.
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarCheck, CreditCard, HelpCircle, Leaf, MessageCircle, Rocket, Search, UserCog } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CreditCard, HelpCircle, Leaf, LifeBuoy, MessageCircle, Search, UserCog } from 'lucide-react';
 import { FAQ_CATEGORIES, FAQS, faqById, searchFaqs, type FaqCategoryId } from '../../data/faqs';
 import { FaqList, openParkIAChat } from '../../components/help/FaqAccordion';
 import botAvatar from '../../assets/landing/parkia-icono.png';
 import './help.css';
 
 const CAT_ICONS: Record<FaqCategoryId, React.ElementType> = {
-  'primeros-pasos': Rocket,
   reservas: CalendarCheck,
   pagos: CreditCard,
   'green-points': Leaf,
-  'cuenta-soporte': UserCog,
+  cuenta: UserCog,
+  soporte: LifeBuoy,
 };
 
 const SUGGESTIONS = ['reservas', 'pagos', 'Green Points', 'código QR', 'cancelar', 'reembolso'];
@@ -129,7 +129,7 @@ export const HelpCenterPage: React.FC = () => {
               const Icon = CAT_ICONS[c.id];
               const n = FAQS.filter((f) => f.cat === c.id).length;
               return (
-                <Link key={c.id} to={c.id === 'primeros-pasos' ? '#primeros-pasos' : `/ayuda/preguntas-frecuentes?cat=${c.id}`} className="pk-card pk-card-hover pkh-cat pk-reveal" style={{ '--lapd': `${i * 0.1}s` } as React.CSSProperties}>
+                <Link key={c.id} to={`/ayuda/preguntas-frecuentes?cat=${c.id}`} className="pk-card pk-card-hover pkh-cat pk-reveal" style={{ '--lapd': `${i * 0.1}s` } as React.CSSProperties}>
                   <span className="pk-icon-tile"><Icon size={24} /></span>
                   <b>{c.label}</b>
                   <p>{c.desc}</p>

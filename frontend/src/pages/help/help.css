@@ -78,7 +78,7 @@
 .pkh-faq-plus { flex-shrink: 0; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--pk-acc); background: rgba(var(--pk-acc-rgb), .12); transition: background .25s, color .25s; }
 .pkh-faq-plus svg { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
 .pkh-faq.open .pkh-faq-plus { background: var(--pk-acc); color: var(--pk-on-acc); }
-.pkh-faq.open .pkh-faq-plus svg { transform: rotate(45deg); }
+.pkh-faq.open .pkh-faq-plus svg { transform: rotate(180deg); }
 .pkh-faq-a { padding: 0 20px 20px; font-size: 16px; line-height: 1.65; color: var(--pk-tx2); animation: pkxIn .25s ease both; }
 .pkh-faq-a b, .pkh-faq-a strong { color: var(--pk-tx); }
 .pkh-faq-a ol, .pkh-faq-a ul { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }

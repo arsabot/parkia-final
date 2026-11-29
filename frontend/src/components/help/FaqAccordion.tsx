@@ -1,4 +1,4 @@
-// Preguntas desplegables con un "+" que gira a "×" al abrirse.
+// Preguntas desplegables con una flecha hacia abajo que gira hacia arriba al abrirse.
 import React, { useId } from 'react';
 import type { Faq } from '../../data/faqs';
 
@@ -19,7 +19,7 @@ export const FaqItem: React.FC<FaqItemProps> = ({ faq, open, onToggle, badge }) 
           {faq.q}
         </span>
         <span className="pkh-faq-plus" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
         </span>
       </button>
       <div className="pkh-faq-a" id={`${uid}-a`} role="region" hidden={!open}>

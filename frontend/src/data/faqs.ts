@@ -3,7 +3,7 @@
 // Las respuestas usan HTML simple (<b>, <br>, listas) y siguen las reglas reales de la app
 // (backend/apps/green_points/services.py y docs/green-points-tecnico.md).
 
-export type FaqCategoryId = 'primeros-pasos' | 'reservas' | 'pagos' | 'green-points' | 'cuenta-soporte';
+export type FaqCategoryId = 'reservas' | 'pagos' | 'green-points' | 'cuenta' | 'soporte';
 
 export interface FaqCategory {
   id: FaqCategoryId;
@@ -21,39 +21,39 @@ export interface Faq {
 }
 
 export const FAQ_CATEGORIES: FaqCategory[] = [
-  { id: 'primeros-pasos', label: 'Primeros pasos', short: 'Primeros pasos', desc: 'Qué es PARKIA, cómo buscar y reservar por primera vez.' },
-  { id: 'reservas', label: 'Reservas', short: 'Reservas', desc: 'Ingreso con QR, horarios, cancelaciones y reseñas.' },
+  { id: 'reservas', label: 'Reservas', short: 'Reservas', desc: 'Cómo buscar y reservar, ingreso con QR, horarios y cancelaciones.' },
   { id: 'pagos', label: 'Pagos', short: 'Pagos', desc: 'Medios de pago, cobros, comprobantes y reembolsos.' },
   { id: 'green-points', label: 'Green Points y Park for Good', short: 'Green Points', desc: 'Cómo sumar puntos, tu 10% OFF y las causas que apoyamos.' },
-  { id: 'cuenta-soporte', label: 'Cuenta y soporte', short: 'Cuenta y soporte', desc: 'Tu cuenta, reclamos y cómo hablar con el equipo.' },
+  { id: 'cuenta', label: 'Cuenta', short: 'Cuenta', desc: 'Registro, contraseña, tus datos y cómo sumar tu estacionamiento.' },
+  { id: 'soporte', label: 'Soporte', short: 'Soporte', desc: 'Reclamos, el asistente ParkIA y cómo hablar con el equipo.' },
 ];
 
 export const FAQS: Faq[] = [
-  // ---------------- Primeros pasos ----------------
+  // ---------------- Reservas: primeros pasos ----------------
   {
     id: 'que-es-parkia',
-    cat: 'primeros-pasos',
+    cat: 'reservas',
     q: '¿Qué es PARKIA?',
     a: 'PARKIA es una plataforma para <b>buscar, comparar y reservar estacionamiento en CABA antes de salir</b>. Ves precios, distancia y lugares libres en tiempo real, reservás en minutos y entrás al garage con un código QR. Es un proyecto educativo desarrollado en el marco de Fundación Pescar.',
     keywords: 'plataforma app web que hace',
   },
   {
     id: 'necesito-cuenta',
-    cat: 'primeros-pasos',
+    cat: 'cuenta',
     q: '¿Necesito una cuenta para usar PARKIA?',
     a: 'Podés buscar y comparar estacionamientos sin cuenta. Para <b>reservar</b>, guardar favoritos, sumar <b>Green Points</b> o dejar reseñas tenés que registrarte (es gratis) o ingresar con Google.',
     keywords: 'registrarme registro crear cuenta google login',
   },
   {
     id: 'como-reservar',
-    cat: 'primeros-pasos',
+    cat: 'reservas',
     q: '¿Cómo busco y reservo un lugar?',
     a: '<ol><li><b>Buscá:</b> escribí a dónde vas o usá tu ubicación.</li><li><b>Compará:</b> mirá tarifas, distancia y disponibilidad en tiempo real en la lista o en el mapa.</li><li><b>Reservá:</b> elegí día, horario y plaza, confirmá el pago y recibí tu código de acceso en <b>Mis reservas</b>.</li></ol>',
     keywords: 'buscar reservar lugar cochera garage plaza',
   },
   {
     id: 'matching-ia',
-    cat: 'primeros-pasos',
+    cat: 'reservas',
     q: '¿Qué es el matching con IA?',
     a: 'Es una forma guiada de encontrar tu lugar ideal. Respondés unas preguntas rápidas (precio máximo por hora, distancia a tu destino, techado, seguridad 24 hs, cargador eléctrico, accesibilidad y si tiene que estar abierto las 24 horas) y te mostramos <b>solo los estacionamientos que cumplen</b>, ordenados como <b>Recomendados</b>. Lo encontrás en <b>Buscar → "Encontrá tu lugar ideal"</b> o en el chat con ParkIA.',
     keywords: 'inteligencia artificial recomendacion recomendados filtros asistente',
@@ -226,38 +226,52 @@ export const FAQS: Faq[] = [
     keywords: 'saldo ver mis puntos historial',
   },
 
-  // ---------------- Cuenta y soporte ----------------
+  // ---------------- Cuenta y soporte (Cuenta / Soporte) ----------------
   {
     id: 'recuperar-contrasena',
-    cat: 'cuenta-soporte',
+    cat: 'cuenta',
     q: '¿Cómo recupero mi contraseña?',
     a: 'En <b>Ingresar</b> tocá <b>¿Olvidaste tu contraseña?</b>, escribí tu email y te enviamos un enlace para crear una nueva.',
     keywords: 'contraseña clave olvide recuperar',
   },
   {
     id: 'registrar-estacionamiento',
-    cat: 'cuenta-soporte',
+    cat: 'cuenta',
     q: '¿Cómo registro mi estacionamiento en PARKIA?',
     a: '<ol><li>Creá tu cuenta como <b>propietario</b> desde <b>Registrate</b>.</li><li>Escribinos a soporte@parkia.example con los datos del garage: nombre, dirección, capacidad, tarifas y horarios.</li><li>El equipo da de alta tu estacionamiento y desde tu panel administrás plazas y reservas.</li></ol>',
     keywords: 'dueño propietario garage sumar estacionamiento',
   },
   {
     id: 'reclamo',
-    cat: 'cuenta-soporte',
+    cat: 'soporte',
     q: '¿Cómo presento un reclamo?',
     a: 'Abrí el chat con <b>ParkIA</b> y elegí <b>Presentar un reclamo</b>: te pide la categoría, la reserva y una descripción, y te da un código para hacer el seguimiento desde <b>Ver mi reclamo</b>. Necesitás haber iniciado sesión.',
     keywords: 'reclamo queja problema',
   },
   {
+    id: 'estado-reclamo',
+    cat: 'soporte',
+    q: '¿Cómo veo el estado de mi reclamo?',
+    a: 'En el chat con <b>ParkIA</b> elegí <b>Ver mi reclamo</b>: te muestra tus últimos reclamos con su código (por ejemplo <b>RC-2026-10482</b>) y en qué estado está: <b>Recibido</b>, <b>En revisión</b> o <b>Resuelto</b>. Necesitás haber iniciado sesión.',
+    keywords: 'reclamo estado seguimiento codigo consultar',
+  },
+  {
+    id: 'que-es-parkia-chat',
+    cat: 'soporte',
+    q: '¿Qué es ParkIA y qué puede hacer?',
+    a: 'Es el asistente de PARKIA: el botón de chat abajo a la derecha. Te <b>recomienda un estacionamiento</b> según tu destino y horario, te guía para <b>encontrar tu lugar ideal</b>, responde dudas de reservas, pagos y Green Points (por ejemplo <i>"¿Cuántos puntos tengo?"</i>) y te deja <b>presentar y seguir reclamos</b>.',
+    keywords: 'chat chatbot asistente ia inteligencia artificial bot ayuda',
+  },
+  {
     id: 'soporte-humano',
-    cat: 'cuenta-soporte',
+    cat: 'soporte',
     q: '¿Cómo hablo con una persona del equipo?',
     a: 'Atendemos de <b>lunes a viernes de 8 a 20 h</b> en soporte@parkia.example o desde la página de <b>Contacto</b>. Fuera de horario tu consulta queda registrada y la respondemos al iniciar el día.',
     keywords: 'soporte humano persona contacto email telefono',
   },
   {
     id: 'datos-personales',
-    cat: 'cuenta-soporte',
+    cat: 'cuenta',
     q: '¿Cómo cuidan mis datos?',
     a: 'Solo usamos tus datos para gestionar tus reservas, pagos y Green Points. No guardamos los datos de tu tarjeta y las reseñas se muestran con tu nombre y la inicial del apellido. Más detalles en la <b>Política de Privacidad</b>.',
     keywords: 'privacidad datos seguridad',
