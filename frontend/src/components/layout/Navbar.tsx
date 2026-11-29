@@ -86,6 +86,7 @@ export const Navbar: React.FC = () => {
   const isLoginPage = location.pathname === '/login';
   const isRegisterPage = location.pathname === '/register';
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isDriver = isAuthenticated && !isAdmin;
   const showLoginAction = !isLoginPage;
   const showRegisterAction = !isRegisterPage;
 
@@ -233,8 +234,55 @@ export const Navbar: React.FC = () => {
                     </Link>
                   </>
                 )
+              ) : isDriver ? (
+                /* Driver / Conductor Navigation (Sin "Nosotros" y con "Contacto" al final) */
+                <>
+                  <Link
+                    to="/search"
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${isActive('/search')
+                        ? 'bg-lime-50 text-lime-700 border border-lime-200 dark:bg-parkia-lime/10 dark:text-parkia-lime dark:border-parkia-lime/40 dark:shadow-[0_0_16px_rgba(163,230,53,0.12)]'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                  >
+                    <Compass className="w-4 h-4 shrink-0" />
+                    <span>Buscar</span>
+                  </Link>
+
+                  <Link
+                    to="/my-reservations"
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${isActive('/my-reservations')
+                        ? 'bg-brand-50 text-brand-700 dark:bg-parkia-blue/30 dark:text-blue-300'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                  >
+                    <CalendarCheck className="w-4 h-4 shrink-0" />
+                    <span>Mis Reservas</span>
+                  </Link>
+
+                  <Link
+                    to="/favorites"
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${isActive('/favorites')
+                        ? 'bg-brand-50 text-brand-700 dark:bg-parkia-blue/30 dark:text-blue-300'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                  >
+                    <Bookmark className="w-4 h-4 shrink-0" />
+                    <span>Favoritos</span>
+                  </Link>
+
+                  <Link
+                    to="/contacto"
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${isActive('/contacto')
+                        ? 'bg-lime-50 text-lime-700 border border-lime-200 dark:bg-parkia-lime/10 dark:text-parkia-lime dark:border-parkia-lime/40 dark:shadow-[0_0_16px_rgba(163,230,53,0.12)]'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                  >
+                    <Mail className="w-4 h-4 shrink-0" />
+                    <span>Contacto</span>
+                  </Link>
+                </>
               ) : (
-                /* Public / Client Navigation (Active on /nosotros, /contacto, /search, etc.) */
+                /* Public Navigation (Active on /nosotros, /contacto, /search, etc.) */
                 <>
                   <Link
                     to="/search"
@@ -268,32 +316,6 @@ export const Navbar: React.FC = () => {
                     <Mail className="w-4 h-4 shrink-0" />
                     <span>Contacto</span>
                   </Link>
-
-                  {(!isAdmin || !isAuthenticated) && (
-                    <>
-                      <Link
-                        to="/my-reservations"
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${isActive('/my-reservations')
-                            ? 'bg-brand-50 text-brand-700 dark:bg-parkia-blue/30 dark:text-blue-300'
-                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                          }`}
-                      >
-                        <CalendarCheck className="w-4 h-4 shrink-0" />
-                        <span>Mis Reservas</span>
-                      </Link>
-
-                      <Link
-                        to="/favorites"
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${isActive('/favorites')
-                            ? 'bg-brand-50 text-brand-700 dark:bg-parkia-blue/30 dark:text-blue-300'
-                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                          }`}
-                      >
-                        <Bookmark className="w-4 h-4 shrink-0" />
-                        <span>Favoritos</span>
-                      </Link>
-                    </>
-                  )}
                 </>
               )}
             </nav>
@@ -743,7 +765,59 @@ export const Navbar: React.FC = () => {
                   </Link>
                 </>
               )
+            ) : isDriver ? (
+              /* Driver / Conductor Navigation (Sin "Nosotros" y con "Contacto" al final) */
+              <>
+                <Link
+                  to="/search"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl text-base font-semibold transition-colors ${isActive('/search')
+                      ? 'bg-lime-50 text-lime-800 dark:bg-parkia-lime/10 dark:text-parkia-lime'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                    }`}
+                >
+                  <Compass className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+                  <span>Buscar Estacionamientos</span>
+                </Link>
+
+                <Link
+                  to="/my-reservations"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl text-base font-semibold transition-colors ${isActive('/my-reservations')
+                      ? 'bg-brand-50 text-brand-800 dark:bg-parkia-blue/30 dark:text-blue-300'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                    }`}
+                >
+                  <CalendarCheck className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+                  <span>Mis Reservas</span>
+                </Link>
+
+                <Link
+                  to="/favorites"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl text-base font-semibold transition-colors ${isActive('/favorites')
+                      ? 'bg-brand-50 text-brand-800 dark:bg-parkia-blue/30 dark:text-blue-300'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                    }`}
+                >
+                  <Bookmark className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+                  <span>Favoritos</span>
+                </Link>
+
+                <Link
+                  to="/contacto"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl text-base font-semibold transition-colors ${isActive('/contacto')
+                      ? 'bg-lime-50 text-lime-800 dark:bg-parkia-lime/10 dark:text-parkia-lime'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                    }`}
+                >
+                  <Mail className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+                  <span>Contacto</span>
+                </Link>
+              </>
             ) : (
+              /* Public Mobile Navigation */
               <>
                 <Link
                   to="/search"
@@ -778,33 +852,6 @@ export const Navbar: React.FC = () => {
                   <Mail className="w-5 h-5 text-brand-600 dark:text-brand-400" />
                   <span>Contacto</span>
                 </Link>
-
-                {(!isAdmin || !isAuthenticated) && (
-                  <>
-                    <Link
-                      to="/my-reservations"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl text-base font-semibold transition-colors ${isActive('/my-reservations')
-                          ? 'bg-brand-50 text-brand-800 dark:bg-parkia-blue/30 dark:text-blue-300'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                        }`}
-                    >
-                      <CalendarCheck className="w-5 h-5 text-brand-600 dark:text-brand-400" />
-                      <span>Mis Reservas</span>
-                    </Link>
-                    <Link
-                      to="/favorites"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl text-base font-semibold transition-colors ${isActive('/favorites')
-                          ? 'bg-brand-50 text-brand-800 dark:bg-parkia-blue/30 dark:text-blue-300'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                        }`}
-                    >
-                      <Bookmark className="w-5 h-5 text-brand-600 dark:text-brand-400" />
-                      <span>Favoritos</span>
-                    </Link>
-                  </>
-                )}
 
                 {isOwner && (
                   <Link

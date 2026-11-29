@@ -552,9 +552,17 @@ export const LandingPage: React.FC = () => {
 
       <header className={v.isLight ? "pk-hdr" : "pk-dark pk-hdr"} style={{ position: "relative", zIndex: 5, borderBottom: "1px solid rgba(var(--fg-rgb,255,255,255),0.07)", background: v.isLight ? "rgba(255,255,255,0.96)" : "rgba(5,8,15,0.96)", backdropFilter: "blur(14px)" }}>
         <div style={{ position: "relative", maxWidth: "1280px", margin: "0 auto", padding: "16px 24px", display: "flex", flexWrap: "nowrap", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
-          <Link to="/" aria-label="Parkia, inicio" style={{ display: "flex", alignItems: "center", gap: "12px", textDecoration: "none", color: "var(--tx,#FFFFFF)", flexShrink: 0 }}>
-            <img src={logoIcon} alt="" style={{ width: "42px", height: "42px" }} />
-            <span style={{ fontSize: "23px", fontWeight: 800, letterSpacing: "0.06em" }}>PARKIA</span>
+          <Link
+            to="/"
+            aria-label="Parkia, inicio"
+            className="flex items-center gap-2 group shrink-0"
+            style={{ textDecoration: "none", flexShrink: 0 }}
+          >
+            <img
+              src={v.isLight ? "/logo-parkia.png" : "/logo-parkia-oscuro.png"}
+              alt="PARKIA"
+              className="h-9 sm:h-[42px] w-auto object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
+            />
           </Link>
           <button type="button" className="pk-burger" onClick={v.toggleMenu} aria-expanded={v.menuOpen} aria-label="Abrir menú"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
           <nav aria-label="Principal" className={`pk-nav ${v.menuCls}`} style={{ display: "flex", flexWrap: "nowrap", alignItems: "center", gap: "18px", fontSize: "14px", whiteSpace: "nowrap" }}>
@@ -852,7 +860,13 @@ export const LandingPage: React.FC = () => {
         <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "64px 24px 28px 24px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "40px" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}><img src={logoIcon} alt="" style={{ width: "44px", height: "44px" }} /><span style={{ fontSize: "24px", fontWeight: 800, letterSpacing: "0.06em" }}>PARKIA</span></div>
+              <Link to="/" aria-label="Parkia, inicio" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+                <img
+                  src="/logo-parkia-oscuro.png"
+                  alt="PARKIA"
+                  className="h-9 sm:h-[42px] w-auto object-contain drop-shadow-sm"
+                />
+              </Link>
               <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.6", color: "var(--tx2,#9AA6BA)", maxWidth: "300px" }}>Encontrá, compará y reservá estacionamiento antes de salir.</p>
               <span style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "15px", color: "var(--acc,#A3E635)" }}><span style={{ width: "8px", height: "8px", borderRadius: "99px", background: "var(--acc,#A3E635)", boxShadow: "0 0 10px var(--acc,#A3E635)" }}></span>Reserva confirmada al instante</span>
             </div>

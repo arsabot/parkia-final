@@ -11,11 +11,13 @@ export const Footer: React.FC = () => {
           {/* Brand Col */}
           <div className="space-y-4 md:col-span-1">
             <div className="flex items-center gap-3">
-              <img
-                src="/logo-parkia-oscuro.png"
-                alt="PARKIA"
-                className="h-8 w-auto object-contain drop-shadow-md"
-              />
+              <Link to="/" aria-label="Parkia, inicio" className="inline-flex items-center">
+                <img
+                  src="/logo-parkia-oscuro.png"
+                  alt="PARKIA"
+                  className="h-9 sm:h-[42px] w-auto object-contain drop-shadow-md"
+                />
+              </Link>
             </div>
             <p className="text-sm text-slate-400 leading-relaxed">
               La plataforma líder para encontrar, comparar y reservar lugares de estacionamiento en tiempo real antes de salir.
