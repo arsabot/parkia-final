@@ -185,7 +185,7 @@ export const GreenPointsCard: React.FC<GreenPointsCardProps> = ({
               Causas que apoyamos con Park for Good
             </span>
             <p className="text-xs text-slate-300 mt-0.5">
-              El 5% de la comisión de PARKIA en cada reserva se destina automáticamente a estas dos causas (sin costo extra para vos ni para el estacionamiento).
+              En cada reserva, PARKIA destina el 5% de su comisión a cada una de estas dos causas (sin costo extra para vos ni para el estacionamiento).
             </p>
           </div>
           <span className="text-[11px] font-bold bg-white/10 text-slate-300 px-2.5 py-1 rounded-full border border-white/10">

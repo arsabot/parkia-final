@@ -60,10 +60,11 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     }
   }, [sortOpen, activeSortIndex]);
 
+  // Al desmarcar se quita el filtro (undefined): con "false" se ocultaban los garages que sí lo tienen.
   const handleToggle = (key: keyof SearchFilters) => {
     onChange({
       ...filters,
-      [key]: !filters[key],
+      [key]: filters[key] ? undefined : true,
     });
   };
 

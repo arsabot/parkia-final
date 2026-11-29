@@ -22,6 +22,18 @@
   --pk-sh-rgb: 15, 23, 41;
   --pk-sh-k: .35;
   --pk-nav-bg: rgba(255, 255, 255, .96);
+  /* Escala "brand" de Tailwind = acento de la landing */
+  --pk-brand-50: 239 246 255;
+  --pk-brand-100: 219 234 254;
+  --pk-brand-200: 191 219 254;
+  --pk-brand-300: 147 197 253;
+  --pk-brand-400: 96 165 250;
+  --pk-brand-500: 59 130 246;
+  --pk-brand-600: 37 99 235;
+  --pk-brand-700: 29 78 216;
+  --pk-brand-800: 30 64 175;
+  --pk-brand-900: 30 58 138;
+  --pk-brand-950: 23 37 84;
 }
 
 html.dark {
@@ -43,6 +55,17 @@ html.dark {
   --pk-sh-rgb: 0, 0, 0;
   --pk-sh-k: 1;
   --pk-nav-bg: rgba(5, 8, 15, .96);
+  --pk-brand-50: 247 254 231;
+  --pk-brand-100: 236 252 203;
+  --pk-brand-200: 217 249 157;
+  --pk-brand-300: 190 242 100;
+  --pk-brand-400: 163 230 53;
+  --pk-brand-500: 132 204 22;
+  --pk-brand-600: 101 163 13;
+  --pk-brand-700: 77 124 15;
+  --pk-brand-800: 63 98 18;
+  --pk-brand-900: 54 83 20;
+  --pk-brand-950: 26 46 5;
 }
 
 /* ---------- animaciones ---------- */
@@ -198,3 +221,14 @@ html.dark {
 
 body { background: var(--pk-bg0); color: var(--pk-tx); }
 ::selection { background: rgba(var(--pk-acc-rgb), .35); }
+
+/* ---------- Ajustes globales para que las páginas de Tailwind se vean como la landing ---------- */
+/* Tarjetas oscuras con el mismo degradé y borde suave de la landing */
+html.dark .dark\:bg-parkia-card-dark { background-image: linear-gradient(160deg, var(--pk-card), var(--pk-card2)); }
+html.dark .dark\:border-parkia-line-dark { border-color: rgba(255, 255, 255, .09); }
+.pk-btn-primary::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 45%; left: -60%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .5), transparent);
+  animation: pkxShine 3.4s ease-in-out infinite; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .pk-btn-primary::after { animation: none; } }

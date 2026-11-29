@@ -14,6 +14,10 @@ import {
 import { assistantService } from '../../services/assistantService';
 import type { AssistantCard, AssistantMessage } from '../../services/assistantService';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
+import { refreshGreenPoints } from '../../hooks/useGreenPoints';
+import { faqById } from '../../data/faqs';
+import { POPULAR_PLACES } from '../../data/places';
+import { AMENITIES, applyMatching, prefsToSearch, resolvePlace, type MatchPrefs } from '../../utils/matching';
 import logo from '../../assets/landing/parkia-icono.png';
 import './chatWidget.css';
 
@@ -21,8 +25,12 @@ type Msg = { id: number; from: 'bot' | 'user' | 'typing'; text: string };
 type Step = 'cat' | 'res' | 'desc' | 'cont' | 'conf';
 type Flow = { step: Step; cat?: string; res?: string; desc?: string; cont?: string };
 
+const MATCH = '✨ Encontrá tu lugar ideal';
+const GP_MENU = '🌱 Green Points y Park for Good';
 const MAIN = [
   '🎯 Recomendame un estacionamiento',
+  MATCH,
+  GP_MENU,
   'Cómo reservar',
   'Problemas con un pago',
   'Presentar un reclamo',
@@ -42,6 +50,18 @@ const FAQS: string[] = [
   'Ver garages y tarifas',
   '¿Cómo hablo con soporte humano?',
 ];
+// Green Points: preguntas básicas (respuestas de data/faqs.ts) y personalizadas (datos del usuario).
+const GP_BASIC_IDS = ['que-son-green-points', 'como-consigo-puntos', 'cuanto-descuento', 'que-es-park-for-good', 'como-se-valida', 'cuando-se-acreditan', 'descuento-automatico', 'calculo-co2'];
+const GP_PERSONAL = ['¿Cuántos puntos tengo?', '¿Cuántos puntos me faltan?', '¿Ya recibí mi descuento?', '¿Qué reservas me generaron puntos?'];
+type GpKind = 'saldo' | 'faltan' | 'descuento' | 'reservas';
+// Matching guiado dentro del chat (las mismas preguntas que el asistente de la búsqueda).
+type MatchStep = 'dest' | 'price' | 'dist' | number | 'done';
+type MatchFlow = { step: MatchStep; prefs: MatchPrefs };
+const MATCH_PRICE = ['Hasta $3.500', 'Hasta $4.000', 'Hasta $4.500', 'Hasta $5.000', 'Sin límite'];
+const MATCH_DIST = ['A menos de 500 m', 'Hasta 1 km', 'Hasta 2 km', 'Hasta 5 km', 'Sin límite'];
+const MATCH_YESNO = ['Sí, lo necesito', 'No me importa', 'Cancelar'];
+const MATCH_MY_LOC = '📍 Mi ubicación';
+const MATCH_ALL = 'Ver todos en el mapa';
 const PAGO = ['Cobro duplicado', 'Pago rechazado', 'No recibí el comprobante', 'Reembolso', 'Menú'];
 const CATS = ['Pago', 'Reserva', 'Garage o servicio', 'App o web', 'Otro', 'Cancelar'];
 const STATES = ['Recibido', 'En revisión', 'Resuelto'];
@@ -207,6 +227,20 @@ export function ChatWidget() {
     const t = window.setTimeout(() => setTip(true), 4000);
     return () => window.clearTimeout(t);
   }, [seen]);
+
+  // Otras pantallas (Centro de ayuda, FAQ) abren el chat con el evento "parkia:open-chat".
+  const api = useRef<{ open: () => void; send: (v: string) => void } | null>(null);
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const prompt = (e as CustomEvent<{ prompt?: string }>).detail?.prompt;
+      api.current?.open();
+      if (prompt) window.setTimeout(() => api.current?.send(prompt), 750);
+    };
+    window.addEventListener('parkia:open-chat', onOpen);
+    return () => window.removeEventListener('parkia:open-chat', onOpen);
+  }, []);
+  const matchFlow = useRef<MatchFlow | null>(null);
+  const lastMatch = useRef<MatchPrefs | null>(null);
 
   // El asistente es para conductores: no se muestra en el panel de administración.
   if (pathname.startsWith('/admin')) return null;
@@ -502,6 +536,174 @@ export function ChatWidget() {
     bot(`Categoría: <b>${cat}</b>. ${ask}`, [...codes, 'No lo tengo', 'Cancelar']);
   };
 
+  // ---------------- Green Points y Park for Good ----------------
+  const gpMenu = () =>
+    bot(
+      '<b>Green Points y Park for Good</b><br>Elegí una pregunta o consultá tus puntos:' +
+        GP_BASIC_IDS.map((id) => faqById(id))
+          .filter(Boolean)
+          .map((f) => `<button type="button" class="faq" data-q="${f!.q}">${f!.q}</button>`)
+          .join(''),
+      [...GP_PERSONAL, 'Menú'],
+    );
+
+  const gpAnswer = (id: string) => {
+    const f = faqById(id);
+    if (!f) return gpMenu();
+    bot(`<b>${f.q}</b><br>${f.a}`, ['¿Cuántos puntos tengo?', GP_MENU, 'Menú']);
+  };
+
+  const myPoints = async (kind: GpKind) => {
+    if (!user) return bot('Para ver tus Green Points necesitás <b>iniciar sesión</b>: así consulto tu saldo y tus reservas.', ['Iniciar sesión', GP_MENU, 'Menú']);
+    setChips([]);
+    const s = await refreshGreenPoints();
+    if (!s) return bot('No pude consultar tus Green Points en este momento. Probá de nuevo en unos minutos o miralos en <b>Mis reservas</b>.', [GP_MENU, 'Menú']);
+    const pct = Math.min(100, Math.round((s.balance / s.redemption_threshold) * 100));
+    const bar = `<div class="bar"><i style="width:${pct}%;background:#22c55e"></i></div>`;
+    const trips = Math.ceil(s.points_to_next_discount / 10);
+    const history = s.history || [];
+    const earned = history.filter((h) => h.transaction_type === 'earned');
+    const redeemed = history.filter((h) => h.transaction_type === 'redeemed');
+    const more = ['¿Cuántos puntos tengo?', '¿Cuántos puntos me faltan?', '¿Ya recibí mi descuento?', '¿Qué reservas me generaron puntos?'];
+    const chipsFor = (q: string) => [...more.filter((x) => x !== q), 'Menú'];
+    if (kind === 'saldo') {
+      return bot(
+        `Tenés <b>${s.balance} Green Points</b>.<div class="card"><div class="row"><b>${s.balance} / ${s.redemption_threshold} pts</b><b>${s.has_discount_available ? '¡10% OFF listo!' : `Faltan ${s.points_to_next_discount}`}</b></div>${bar}<span>Impacto: ${s.co2_saved_kg.toLocaleString('es-AR')} kg de CO₂ y ${s.km_saved.toLocaleString('es-AR')} km de vueltas evitados.</span></div>`,
+        chipsFor('¿Cuántos puntos tengo?'),
+      );
+    }
+    if (kind === 'faltan') {
+      return bot(
+        s.has_discount_available
+          ? `¡Ya llegaste! Tenés <b>${s.balance} puntos</b>, así que tu próxima reserva tiene <b>${s.discount_percent}% de descuento</b> automático.`
+          : `Te faltan <b>${s.points_to_next_discount} puntos</b> para tu ${s.discount_percent}% OFF: son unas <b>${trips} ${trips === 1 ? 'reserva validada' : 'reservas validadas'}</b> más (10 puntos cada una).${bar}`,
+        chipsFor('¿Cuántos puntos me faltan?'),
+      );
+    }
+    if (kind === 'descuento') {
+      const used = redeemed
+        .slice(0, 3)
+        .map((h) => `<div class="card"><b>${esc(h.booking_code || 'Reserva')} · -${Math.abs(h.points)} pts</b><span>${esc(h.parking_name || '')} · ${esc(h.created_at.slice(0, 10))}</span></div>`)
+        .join('');
+      if (redeemed.length) {
+        return bot(
+          `Sí, ya usaste tu descuento del ${s.discount_percent}%:${used}${s.has_discount_available ? 'Además, ya tenés <b>otro descuento disponible</b> para tu próxima reserva.' : ''}`,
+          chipsFor('¿Ya recibí mi descuento?'),
+        );
+      }
+      return bot(
+        s.has_discount_available
+          ? `Todavía no lo usaste, pero <b>ya lo tenés</b>: el ${s.discount_percent}% se aplica solo en tu próxima reserva.`
+          : `Todavía no. Te faltan <b>${s.points_to_next_discount} puntos</b> para llegar a ${s.redemption_threshold} y tener tu ${s.discount_percent}% OFF automático.`,
+        chipsFor('¿Ya recibí mi descuento?'),
+      );
+    }
+    if (!earned.length) {
+      return bot('Todavía ninguna reserva te sumó puntos. Recordá mostrar tu <b>código QR</b> al entrar al garage: cuando la reserva termina, sumás <b>+10 Green Points</b>.', chipsFor('¿Qué reservas me generaron puntos?'));
+    }
+    const list = earned
+      .slice(0, 6)
+      .map((h) => `<div class="card"><div class="row"><b>${esc(h.booking_code || 'Reserva')}</b><b>+${h.points} pts</b></div><span>${esc(h.parking_name || '')} · ${esc(h.created_at.slice(0, 10))}</span></div>`)
+      .join('');
+    bot(`Estas reservas te sumaron puntos (${earned.length} en total):${list}${earned.length > 6 ? 'El historial completo está en <b>Mis reservas</b>.' : ''}`, chipsFor('¿Qué reservas me generaron puntos?'));
+  };
+
+  // ---------------- Matching guiado ----------------
+  const startMatch = () => {
+    matchFlow.current = { step: 'dest', prefs: { needs: [] } };
+    bot('¡Vamos! Te hago unas preguntas rápidas y te muestro solo los lugares que cumplen.<br><b>¿A dónde vas?</b> Elegí un lugar o escribí el barrio.', [...POPULAR_PLACES.slice(0, 6), MATCH_MY_LOC, 'Sin destino', 'Cancelar']);
+  };
+
+  const askAmenity = (i: number) => {
+    const a = AMENITIES[i];
+    bot(`<b>${a.question}</b>`, MATCH_YESNO);
+  };
+
+  const finishMatch = async (prefs: MatchPrefs) => {
+    matchFlow.current = null;
+    lastMatch.current = prefs;
+    setChips([]);
+    try {
+      const filters = {
+        sort_by: 'recommended' as const,
+        lat: prefs.lat,
+        lng: prefs.lng,
+        max_price: prefs.max_price,
+        max_distance: prefs.lat != null ? prefs.max_distance : undefined,
+        ...Object.fromEntries(prefs.needs.map((k) => [k, true])),
+      };
+      const list = applyMatching(asList(await parkingService.getParkings(filters)), prefs);
+      if (!list.length) {
+        return bot('Ningún estacionamiento cumple con todo lo que pediste. Probá subir el precio máximo, la distancia o sacar algún requisito.', [MATCH, 'Menú']);
+      }
+      const cards = list
+        .slice(0, 3)
+        .map((p, i) => {
+          const why = p.match_reasons.filter((r) => !r.includes('de tu destino')).slice(0, 2).join(' · ');
+          const dist = p.distance_km != null ? ` · a ${p.distance_km < 1 ? Math.round(p.distance_km * 1000) + ' m' : p.distance_km.toFixed(1) + ' km'}` : '';
+          return `<div class="card"><div class="row"><b>${i === 0 ? 'Mejor opción: ' : ''}${esc(p.name)}</b><b>${p.match_score}% match</b></div><span style="display:block">${money(Number(p.price_per_hour))}/h · ${esc(p.address)}${dist}</span>${why ? `<span style="display:block;margin-top:3px">${esc(why)}</span>` : ''}</div>`;
+        })
+        .join('');
+      bot(
+        `Encontré <b>${list.length}</b> ${list.length === 1 ? 'estacionamiento que cumple' : 'estacionamientos que cumplen'}. Estos son los más recomendados para vos:${cards}`,
+        [...list.slice(0, 3).map((p) => `Reservar ${p.name}`), MATCH_ALL, 'Menú'],
+      );
+    } catch {
+      bot('No pude buscar estacionamientos en este momento. Probá desde <b>Buscar</b> con el botón "Encontrá tu lugar ideal".', ['Menú']);
+    }
+  };
+
+  const matchStep = async (raw: string) => {
+    const m = matchFlow.current;
+    if (!m) return;
+    const t = norm(raw);
+    if (/^(cancelar|salir|menu)/.test(t)) {
+      matchFlow.current = null;
+      return bot('Listo, dejé el matching. ¿En qué más puedo ayudarte?');
+    }
+    const p = m.prefs;
+    if (m.step === 'dest') {
+      if (raw === MATCH_MY_LOC) {
+        const l = await getLocation(true);
+        if (!l) return bot('No pude acceder a tu ubicación. Elegí un barrio o escribilo.', [...POPULAR_PLACES.slice(0, 6), 'Sin destino', 'Cancelar']);
+        Object.assign(p, { destination: 'Mi ubicación', lat: l.lat, lng: l.lng });
+      } else if (!/^sin destino/.test(t)) {
+        const place = resolvePlace(raw);
+        if (!place) return bot('No reconozco ese lugar. Probá con un barrio de CABA (Palermo, Recoleta, Congreso…) o usá tu ubicación.', [...POPULAR_PLACES.slice(0, 6), MATCH_MY_LOC, 'Sin destino', 'Cancelar']);
+        Object.assign(p, { destination: place.name, lat: place.lat, lng: place.lng });
+      }
+      m.step = 'price';
+      return bot('<b>¿Cuánto querés pagar como máximo por hora?</b>', [...MATCH_PRICE, 'Cancelar']);
+    }
+    if (m.step === 'price') {
+      const n = Number(raw.replace(/\D/g, ''));
+      p.max_price = n >= 500 ? n : undefined;
+      if (p.lat != null) {
+        m.step = 'dist';
+        return bot(`<b>¿A qué distancia de ${p.destination === 'Mi ubicación' ? 'tu ubicación' : esc(p.destination || 'tu destino')} buscás?</b>`, [...MATCH_DIST, 'Cancelar']);
+      }
+      m.step = 0;
+      return askAmenity(0);
+    }
+    if (m.step === 'dist') {
+      const km = /500/.test(t) ? 0.5 : Number((t.match(/(\d+)\s*km/) || [])[1]) || undefined;
+      p.max_distance = km;
+      m.step = 0;
+      return askAmenity(0);
+    }
+    if (typeof m.step === 'number') {
+      const yes = /^(si|sí|s\b|dale|obvio|lo necesito)/.test(t) || t.startsWith('si');
+      const key = AMENITIES[m.step].key;
+      p.needs = yes ? [...new Set([...p.needs, key])] : p.needs.filter((k) => k !== key);
+      if (m.step < AMENITIES.length - 1) {
+        m.step += 1;
+        return askAmenity(m.step);
+      }
+      m.step = 'done';
+      return void finishMatch(p);
+    }
+  };
+
   const faqMenu = () =>
     bot(
       'Elegí una pregunta frecuente o escribí tu consulta abajo:' +
@@ -538,6 +740,20 @@ export function ChatWidget() {
 
   // Respuesta exacta de cada pregunta frecuente (botones del menú).
   const F: Record<string, () => void> = {
+    [MATCH]: () => startMatch(),
+    'Encontrá tu lugar ideal': () => startMatch(),
+    [MATCH_ALL]: () => {
+      const prefs = lastMatch.current;
+      setOpen(false);
+      navigate(prefs ? `/search?${prefsToSearch(prefs)}` : '/search?matching=open');
+    },
+    [GP_MENU]: () => gpMenu(),
+    'Green Points': () => gpMenu(),
+    '¿Cuántos puntos tengo?': () => void myPoints('saldo'),
+    '¿Cuántos puntos me faltan?': () => void myPoints('faltan'),
+    '¿Ya recibí mi descuento?': () => void myPoints('descuento'),
+    '¿Qué reservas me generaron puntos?': () => void myPoints('reservas'),
+    ...Object.fromEntries(GP_BASIC_IDS.map((id) => [faqById(id)?.q ?? id, () => gpAnswer(id)])),
     '🎯 Recomendame un estacionamiento': () => void recommendParking('smart'),
     'Recomendame un estacionamiento': () => void recommendParking('smart'),
     '🎯 Mejor opción (IA)': () => void recommendParking('smart'),
@@ -656,6 +872,22 @@ export function ChatWidget() {
     }
     if (waiting.current || /rc-?\s?\d{4}/.test(t)) return void lookup(raw);
 
+    // Green Points: primero las preguntas con datos del usuario, después las generales.
+    if (/cuantos puntos (me )?faltan|falta(n)? para (el|mi) descuento|cuanto me falta/.test(t)) return void myPoints('faltan');
+    if (/(recibi|use|tengo|aplic\w*).*descuento|descuento.*(recibi|use|aplic)/.test(t) && !/como|cuanto/.test(t)) return void myPoints('descuento');
+    if (/que reservas.*(puntos|green)|reservas me (generaron|dieron|sumaron)/.test(t)) return void myPoints('reservas');
+    if (/cuantos puntos|mi saldo|mis (green ?)?points|mis puntos/.test(t)) return void myPoints('saldo');
+    if (/que (son|es) (los )?green ?points/.test(t)) return gpAnswer('que-son-green-points');
+    if (/como (consigo|sumo|gano|junto).*puntos/.test(t)) return gpAnswer('como-consigo-puntos');
+    if (/cuanto descuento/.test(t)) return gpAnswer('cuanto-descuento');
+    if (/que es park ?for ?good/.test(t)) return gpAnswer('que-es-park-for-good');
+    if (/como se valida|validar (una|mi|la) reserva/.test(t)) return gpAnswer('como-se-valida');
+    if (/cuando se acreditan|cuando (me )?(llegan|cargan|suman)/.test(t)) return gpAnswer('cuando-se-acreditan');
+    if (/descuento.*automatic|se aplica solo/.test(t)) return gpAnswer('descuento-automatico');
+    if (/co2|carbono|emisi/.test(t)) return gpAnswer('calculo-co2');
+    if (/green ?points|puntos verdes|park ?for ?good/.test(t)) return gpMenu();
+    if (/lugar ideal|matching|ayudame a elegir|no se cual elegir/.test(t)) return startMatch();
+
     // Detección de intenciones de recomendación inteligente e IA
     if (/(recom(end|ienda)|donde estacion|suger|elegir estacionamiento|buscar cochera|mejor garage|que cochera|ayudame a elegir|donde dejo|donde me conviene)/.test(t)) {
       return void recommendParking('smart', raw);
@@ -730,6 +962,7 @@ export function ChatWidget() {
     }
 
     setMsgs((m) => [...m, { id: ++uid.current, from: 'user', text: v }]);
+    if (matchFlow.current) return void matchStep(v);
     if (flow.current) return flowStep(v);
     if (v === USE_LOCATION) return void shareLocation();
     if (aiReady()) {
@@ -765,6 +998,8 @@ export function ChatWidget() {
       }
     }
   };
+
+  api.current = { open: openChat, send };
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();

@@ -30,6 +30,7 @@ import { useFavorites } from '../context/FavoritesContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { RatingStars } from '../components/parking/RatingStars';
+import { ParkingReviews } from '../components/parking/ParkingReviews';
 import { AmenityBadge } from '../components/parking/AmenityBadge';
 import { LeafletMap } from '../components/map/LeafletMap';
 import { Button } from '../components/common/Button';
@@ -485,7 +486,7 @@ export const ParkingDetailPage: React.FC = () => {
             {/* Rating & Capacity */}
             <div className="flex items-center gap-4 shrink-0">
               <div className="text-right">
-                <RatingStars rating={parking.rating} reviewsCount={parking.reviews_count} size="md" />
+                <a href="#resenas" className="hover:opacity-80 transition-opacity" title="Ver reseñas"><RatingStars rating={parking.rating} reviewsCount={parking.reviews_count} size="md" /></a>
                 <span className="text-xs text-slate-400 block mt-1">
                   Capacidad: <strong>{parking.capacity}</strong> plazas
                 </span>
@@ -606,6 +607,12 @@ export const ParkingDetailPage: React.FC = () => {
                 />
               </div>
             </div>
+
+            {/* Reseñas reales: solo opinan quienes completaron una reserva acá */}
+            <ParkingReviews
+              parkingId={parking.id}
+              onRatingChange={(rating, count) => setParking((prev) => (prev ? { ...prev, rating, reviews_count: count } : prev))}
+            />
 
           </div>
 

@@ -6,7 +6,8 @@ import {
   SlidersHorizontal, 
   Map as MapIcon, 
   List, 
-  Frown 
+  Frown,
+  Sparkles
 } from 'lucide-react';
 import { Parking, SearchFilters } from '../types';
 import { parkingService } from '../services/parkingService';
@@ -17,6 +18,9 @@ import { ParkingCardSkeleton } from '../components/common/Skeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { BookingModal } from '../components/reservations/BookingModal';
 import { Pagination } from '../components/common/Pagination';
+import { GuidedMatchModal } from '../components/parking/GuidedMatchModal';
+import { AMENITIES, amenityLabel, applyMatching, prefsFromFilters, prefsFromSearch, prefsToSearch, type MatchPrefs, type MatchedParking } from '../utils/matching';
+import '../components/parking/guidedMatch.css';
 import { useTheme } from '../context/ThemeContext';
 import '../styles/search-page.css';
 
@@ -30,6 +34,17 @@ const SEARCH_TYPEWRITER_PHRASES = [
 ];
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
+// Filtros equivalentes a las respuestas del matching (solo se exigen los servicios pedidos).
+const filtersFromPrefs = (prefs: MatchPrefs): SearchFilters => ({
+  search: '',
+  lat: prefs.lat,
+  lng: prefs.lng,
+  sort_by: 'recommended',
+  max_price: prefs.max_price,
+  max_distance: prefs.lat != null ? prefs.max_distance : undefined,
+  ...Object.fromEntries(AMENITIES.map((a) => [a.key, prefs.needs.includes(a.key) ? true : undefined])),
+});
+
 export const SearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { isDark } = useTheme();
@@ -38,6 +53,10 @@ export const SearchPage: React.FC = () => {
   const initialSearch = searchParams.get('q') || '';
   const initialLat = searchParams.get('lat') ? Number(searchParams.get('lat')) : undefined;
   const initialLng = searchParams.get('lng') ? Number(searchParams.get('lng')) : undefined;
+  // Matching guiado: las respuestas viajan en la URL (?match=1&max_price=…), por ejemplo desde el chatbot.
+  const initialMatch = prefsFromSearch(searchParams);
+  const [matchPrefs, setMatchPrefs] = useState<MatchPrefs | null>(initialMatch);
+  const [matchOpen, setMatchOpen] = useState(searchParams.get('matching') === 'open');
 
   const [parkings, setParkings] = useState<Parking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,19 +80,23 @@ export const SearchPage: React.FC = () => {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   // Filters
-  const [filters, setFilters] = useState<SearchFilters>({
-    search: initialSearch,
-    lat: initialLat,
-    lng: initialLng,
-    sort_by: 'recommended',
-    max_price: undefined,
-    max_distance: undefined,
-    is_covered: undefined,
-    has_security: undefined,
-    has_ev_charging: undefined,
-    has_disabled_access: undefined,
-    is_24_hours: undefined,
-  });
+  const [filters, setFilters] = useState<SearchFilters>(() =>
+    initialMatch
+      ? filtersFromPrefs(initialMatch)
+      : {
+          search: initialSearch,
+          lat: initialLat,
+          lng: initialLng,
+          sort_by: 'recommended',
+          max_price: undefined,
+          max_distance: undefined,
+          is_covered: undefined,
+          has_security: undefined,
+          has_ev_charging: undefined,
+          has_disabled_access: undefined,
+          is_24_hours: undefined,
+        }
+  );
 
   const loadParkings = async () => {
     try {
@@ -92,14 +115,43 @@ export const SearchPage: React.FC = () => {
     setCurrentPage(1);
   }, [filters]);
 
+  // "Recomendados": deja los que cumplen lo pedido y los ordena por puntaje de matching.
+  const displayed: Array<Parking | MatchedParking> = useMemo(
+    () => (filters.sort_by === 'recommended' ? applyMatching(parkings, matchPrefs ?? prefsFromFilters(filters)) : parkings),
+    [parkings, filters, matchPrefs]
+  );
+
   const paginatedParkings = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
-    return parkings.slice(startIndex, startIndex + pageSize);
-  }, [parkings, currentPage, pageSize]);
+    return displayed.slice(startIndex, startIndex + pageSize);
+  }, [displayed, currentPage, pageSize]);
+
+  const applyMatch = (prefs: MatchPrefs) => {
+    setMatchOpen(false);
+    setMatchPrefs(prefs);
+    setSearchTerm('');
+    setFilters(filtersFromPrefs(prefs));
+    setSearchParams(prefsToSearch(prefs), { replace: true });
+  };
+
+  const clearMatch = () => {
+    setMatchPrefs(null);
+    setSearchParams({}, { replace: true });
+    setFilters({ search: '', sort_by: 'recommended' });
+  };
+
+  // Si se tocan los filtros a mano, el matching deja de estar activo (los filtros mandan).
+  const handleFiltersChange = (f: SearchFilters) => {
+    setFilters(f);
+    if (matchPrefs) {
+      setMatchPrefs(null);
+      setSearchParams({}, { replace: true });
+    }
+  };
 
   const handleSelectParking = (p: Parking) => {
     setSelectedParkingId(p.id);
-    const index = parkings.findIndex((item) => item.id === p.id);
+    const index = displayed.findIndex((item) => item.id === p.id);
     if (index !== -1) {
       const targetPage = Math.floor(index / pageSize) + 1;
       if (targetPage !== currentPage) {
@@ -187,6 +239,10 @@ export const SearchPage: React.FC = () => {
   const handleResetFilters = () => {
     setSearchTerm('');
     typingPaused.current = false;
+    if (matchPrefs) {
+      setMatchPrefs(null);
+      setSearchParams({}, { replace: true });
+    }
     setFilters({
       search: '',
       sort_by: 'recommended',
@@ -293,7 +349,7 @@ export const SearchPage: React.FC = () => {
             </div>
 
             <div className="hidden lg:block text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Mostrando <strong className="pk-search-result-count text-navy-900 dark:text-white font-extrabold">{parkings.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}-{Math.min(currentPage * pageSize, parkings.length)}</strong> de <strong className="pk-search-result-count text-navy-900 dark:text-white font-extrabold">{parkings.length}</strong> cocheras
+              Mostrando <strong className="pk-search-result-count text-navy-900 dark:text-white font-extrabold">{displayed.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}-{Math.min(currentPage * pageSize, displayed.length)}</strong> de <strong className="pk-search-result-count text-navy-900 dark:text-white font-extrabold">{displayed.length}</strong> cocheras
             </div>
           </div>
         </div>
@@ -307,21 +363,33 @@ export const SearchPage: React.FC = () => {
           <div className="lg:hidden mb-6 animate-fade-in">
             <FilterSidebar
               filters={filters}
-              onChange={setFilters}
+              onChange={handleFiltersChange}
               onReset={handleResetFilters}
               className="pk-search-filter"
             />
           </div>
         )}
 
+        {/* Matching guiado (celular y tablet) */}
+        <div className="lg:hidden mb-4">
+          <button type="button" className="pkg-launch" onClick={() => setMatchOpen(true)}>
+            <span className="pk-icon-tile sm"><Sparkles size={18} /></span>
+            <span><b>Encontrá tu lugar ideal</b><small>ParkIA te hace unas preguntas y te recomienda</small></span>
+          </button>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
           
           {/* Desktop Left Column: Filters Sidebar (3 cols) */}
           <div className="hidden lg:block lg:col-span-4 xl:col-span-3">
-            <div className="sticky top-40 space-y-4">
+            <div className="sticky top-28 space-y-4">
+              <button type="button" className="pkg-launch" onClick={() => setMatchOpen(true)}>
+                <span className="pk-icon-tile sm"><Sparkles size={18} /></span>
+                <span><b>Encontrá tu lugar ideal</b><small>Matching con IA: respondé unas preguntas y te recomendamos</small></span>
+              </button>
               <FilterSidebar
                 filters={filters}
-                onChange={setFilters}
+                onChange={handleFiltersChange}
                 onReset={handleResetFilters}
                 className="pk-search-filter"
               />
@@ -334,19 +402,40 @@ export const SearchPage: React.FC = () => {
               viewMode === 'map' ? 'hidden lg:block' : 'block'
             } lg:col-span-8 xl:col-span-5 2xl:col-span-5`}
           >
+            {matchPrefs && (
+              <div className="pkg-banner pk-in">
+                <div className="pkg-banner-t">
+                  <span className="pk-icon-tile sm"><Sparkles size={18} /></span>
+                  <div>
+                    <b>Recomendados para vos</b>
+                    <small>{loading ? 'Buscando…' : `${displayed.length} ${displayed.length === 1 ? 'estacionamiento cumple' : 'estacionamientos cumplen'} con lo que pediste`}</small>
+                  </div>
+                </div>
+                <div className="pkg-banner-btns">
+                  <button type="button" className="pk-btn-ghost" onClick={() => setMatchOpen(true)}>Editar respuestas</button>
+                  <button type="button" className="pk-btn-ghost" onClick={clearMatch}>Limpiar</button>
+                </div>
+                <div className="pkg-banner-chips">
+                  {matchPrefs.destination && <span><MapPin size={12} className="inline -mt-0.5 mr-1" />{matchPrefs.destination}</span>}
+                  {matchPrefs.max_price && <span>Hasta ${matchPrefs.max_price.toLocaleString('es-AR')}/h</span>}
+                  {matchPrefs.max_distance && <span>A menos de {matchPrefs.max_distance < 1 ? `${matchPrefs.max_distance * 1000} m` : `${matchPrefs.max_distance} km`}</span>}
+                  {matchPrefs.needs.map((k) => <span key={k}>{amenityLabel(k)}</span>)}
+                </div>
+              </div>
+            )}
             {loading ? (
               <>
                 <ParkingCardSkeleton />
                 <ParkingCardSkeleton />
                 <ParkingCardSkeleton />
               </>
-            ) : parkings.length === 0 ? (
+            ) : displayed.length === 0 ? (
               <EmptyState
                 icon={<Frown className="w-8 h-8" />}
                 title="No encontramos estacionamientos"
-                description="Intenta ajustar los filtros de precio o distancia, o busca por otra dirección."
-                actionText="Restablecer filtros"
-                onAction={handleResetFilters}
+                description={matchPrefs ? 'Ningún estacionamiento cumple con todo lo que pediste. Probá subir el precio máximo, la distancia o sacar algún requisito.' : 'Intenta ajustar los filtros de precio o distancia, o busca por otra dirección.'}
+                actionText={matchPrefs ? 'Editar respuestas' : 'Restablecer filtros'}
+                onAction={matchPrefs ? () => setMatchOpen(true) : handleResetFilters}
                 className="pk-search-empty-state"
               />
             ) : (
@@ -355,6 +444,8 @@ export const SearchPage: React.FC = () => {
                   <ParkingCard
                     key={p.id}
                     parking={p}
+                    matchScore={matchPrefs && 'match_score' in p ? p.match_score : undefined}
+                    matchReasons={matchPrefs && 'match_reasons' in p ? p.match_reasons : undefined}
                     isSelected={p.id === selectedParkingId}
                     onHover={(id) => setSelectedParkingId(id)}
                     onQuickBook={(parking) => setActiveBookingParking(parking)}
@@ -364,7 +455,7 @@ export const SearchPage: React.FC = () => {
                 <div className="pt-2 pb-6">
                   <Pagination
                     currentPage={currentPage}
-                    totalItems={parkings.length}
+                    totalItems={displayed.length}
                     pageSize={pageSize}
                     onPageChange={(page) => {
                       setCurrentPage(page);
@@ -389,10 +480,11 @@ export const SearchPage: React.FC = () => {
             } lg:col-span-8 xl:col-span-4 2xl:col-span-4 lg:hidden xl:block`}
           >
             <LeafletMap
-              parkings={parkings}
+              parkings={displayed}
               selectedParkingId={selectedParkingId}
               onSelectParking={handleSelectParking}
               userCoords={userCoords}
+              userLabel={matchPrefs?.destination && matchPrefs.destination !== 'Mi ubicación' ? `Tu destino: ${matchPrefs.destination}` : undefined}
               zoom={12}
               darkTiles={isDark}
             />
@@ -400,6 +492,8 @@ export const SearchPage: React.FC = () => {
 
         </div>
       </div>
+
+      <GuidedMatchModal isOpen={matchOpen} initial={matchPrefs} onClose={() => setMatchOpen(false)} onApply={applyMatch} />
 
       {/* Booking Modal Instance */}
       {activeBookingParking && (

@@ -511,15 +511,32 @@ def get_my_reservations(ctx, scope=None):
 def get_green_points(ctx):
     from apps.green_points.services import get_user_green_points_summary
     s = get_user_green_points_summary(ctx.user)
+    history = s.get('history') or []
+
+    def entry(h):
+        return {
+            'booking_code': h.get('booking_code'),
+            'parking': h.get('parking_name'),
+            'points': h.get('points'),
+            'date': (h.get('created_at') or '')[:10],
+        }
+
+    earned = [entry(h) for h in history if h.get('transaction_type') == 'earned']
+    redeemed = [entry(h) for h in history if h.get('transaction_type') == 'redeemed']
     return {
         'balance': s['balance'],
         'has_discount_available': s['has_discount_available'],
         'discount_percent': s['discount_percent'],
         'redemption_threshold': s['redemption_threshold'],
         'points_to_next_discount': s['points_to_next_discount'],
+        'reservations_needed_for_discount': -(-s['points_to_next_discount'] // 10),
         'km_saved': s['km_saved'],
         'co2_saved_kg': s['co2_saved_kg'],
-        'how_to_earn': 'Cada reserva con check-in por QR suma puntos.',
+        # Reservas que sumaron puntos (las más recientes primero) y descuentos ya usados.
+        'reservations_that_earned_points': earned[:10],
+        'earned_reservations_count': len(earned),
+        'discounts_used': redeemed[:5],
+        'how_to_earn': 'Cada reserva validada (QR escaneado al entrar o finalizada por el garage) suma 10 puntos cuando termina.',
     }
 
 
@@ -656,7 +673,10 @@ DECLARATIONS = [
     },
     {
         'name': 'get_green_points',
-        'description': 'Saldo de Green Points del usuario y cuánto le falta para el descuento.',
+        'description': (
+            'Green Points del usuario: saldo, cuánto le falta para el descuento, si ya tiene o ya usó el 10% OFF, '
+            'qué reservas le sumaron puntos y su impacto (CO2 y km evitados).'
+        ),
         'parameters_json_schema': {'type': 'object', 'properties': {}},
     },
     {

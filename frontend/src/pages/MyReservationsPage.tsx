@@ -21,9 +21,9 @@ import {
   Sparkles,
   Leaf
 } from 'lucide-react';
-import { Reservation, GreenPointsSummary } from '../types';
+import { Reservation } from '../types';
 import { reservationService } from '../services/reservationService';
-import { greenPointsService } from '../services/greenPointsService';
+import { useGreenPoints } from '../hooks/useGreenPoints';
 import { GreenPointsCard } from '../components/greenPoints/GreenPointsCard';
 import { ParkForGoodModal } from '../components/greenPoints/ParkForGoodModal';
 import { useAuth } from '../context/AuthContext';
@@ -39,14 +39,16 @@ import { useToast } from '../context/ToastContext';
 import confetti from 'canvas-confetti';
 
 export const MyReservationsPage: React.FC = () => {
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, isAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { success, error } = useToast();
 
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [greenPointsSummary, setGreenPointsSummary] = useState<GreenPointsSummary | null>(null);
-  const [summaryLoading, setSummaryLoading] = useState(true);
+  // Green Points compartidos con el navbar: se recargan al volver a la pestaña,
+  // después de cancelar y cuando el operador registra la salida o finaliza la reserva.
+  const { summary: greenPointsSummary, loading: gpLoading, refresh: refreshGreenPoints } = useGreenPoints(isAuthenticated && !isAdmin);
+  const summaryLoading = gpLoading && !greenPointsSummary;
   const [isParkForGoodModalOpen, setIsParkForGoodModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'active' | 'past'>('active');
   const [selectedForCancel, setSelectedForCancel] = useState<Reservation | null>(null);
@@ -71,18 +73,6 @@ export const MyReservationsPage: React.FC = () => {
     }
   };
 
-  const fetchGreenPoints = async () => {
-    try {
-      setSummaryLoading(true);
-      const data = await greenPointsService.getGreenPointsSummary();
-      setGreenPointsSummary(data);
-    } catch (err) {
-      console.error('Error fetching green points summary', err);
-    } finally {
-      setSummaryLoading(false);
-    }
-  };
-
   const handlePaymentComplete = async (details: { method: PaymentMethod; status: 'paid' | 'pending' }) => {
     if (!selectedForPayment) return;
     try {
@@ -103,7 +93,6 @@ export const MyReservationsPage: React.FC = () => {
     }
     if (isAuthenticated) {
       fetchReservations();
-      fetchGreenPoints();
     }
   }, [isAuthenticated, authLoading, navigate]);
 
@@ -121,7 +110,7 @@ export const MyReservationsPage: React.FC = () => {
     setReservations((prev) =>
       prev.map((r) => (r.id === updated.id ? updated : r))
     );
-    fetchGreenPoints();
+    refreshGreenPoints();
   };
 
   return (
@@ -139,11 +128,13 @@ export const MyReservationsPage: React.FC = () => {
         </div>
 
         {/* Park for Good / Green Points Impact Card (F2 & BF1) */}
-        <GreenPointsCard
-          summary={greenPointsSummary}
-          loading={summaryLoading}
-          onOpenInfoModal={() => setIsParkForGoodModalOpen(true)}
-        />
+        <div id="green-points" className="scroll-mt-28">
+          <GreenPointsCard
+            summary={greenPointsSummary}
+            loading={summaryLoading}
+            onOpenInfoModal={() => setIsParkForGoodModalOpen(true)}
+          />
+        </div>
 
         {/* Featured Card: Next Reservation */}
         {nextReservation && (
@@ -403,6 +394,16 @@ export const MyReservationsPage: React.FC = () => {
                       <QrCode className="w-3.5 h-3.5 text-teal-600" />
                       QR
                     </button>
+
+                    {res.status === 'completed' && (
+                      <Link
+                        to={`/parking/${res.parking}#resenas`}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-800 transition-colors"
+                        title="Contá qué te pareció este estacionamiento"
+                      >
+                        ★ Dejar reseña
+                      </Link>
+                    )}
 
                     {res.status === 'confirmed' && (
                       <button

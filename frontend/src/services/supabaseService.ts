@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient';
 import { validateStrictEmail, isValidImageUrl } from '../utils/securityValidation';
+import { haversineKm } from '../utils/matching';
 import {
   Parking,
   ParkingSpace,
@@ -603,13 +604,15 @@ export const supabaseParking = {
   async getParkings(filters?: SearchFilters): Promise<Parking[]> {
     if (!supabase) throw new Error('Supabase no está configurado.');
 
-    let query = supabase.from('parkings').select('*, spaces:parking_spaces(*)');
+    // Solo garages activos (los dados de baja o de prueba no aparecen en el mapa).
+    let query = supabase.from('parkings').select('*, spaces:parking_spaces(*)').eq('is_active', true);
 
-    if (filters?.is_covered !== undefined) query = query.eq('is_covered', filters.is_covered);
-    if (filters?.has_security !== undefined) query = query.eq('has_security', filters.has_security);
-    if (filters?.has_ev_charging !== undefined) query = query.eq('has_ev_charging', filters.has_ev_charging);
-    if (filters?.has_disabled_access !== undefined) query = query.eq('has_disabled_access', filters.has_disabled_access);
-    if (filters?.is_24_hours !== undefined) query = query.eq('is_24_hours', filters.is_24_hours);
+    // Los servicios solo se exigen cuando están marcados (true), igual que en Django.
+    if (filters?.is_covered) query = query.eq('is_covered', true);
+    if (filters?.has_security) query = query.eq('has_security', true);
+    if (filters?.has_ev_charging) query = query.eq('has_ev_charging', true);
+    if (filters?.has_disabled_access) query = query.eq('has_disabled_access', true);
+    if (filters?.is_24_hours) query = query.eq('is_24_hours', true);
     if (filters?.max_price) query = query.lte('price_per_hour', filters.max_price);
 
     const { data, error } = await query;
@@ -648,7 +651,7 @@ export const supabaseParking = {
         closing_time: p.closing_time || '23:00',
         is_24_hours: Boolean(p.is_24_hours),
         capacity: p.capacity,
-        rating: Number(p.rating) || 4.8,
+        rating: Number(p.rating) || 0,
         reviews_count: p.reviews_count || 0,
         is_active: Boolean(p.is_active),
         is_covered: Boolean(p.is_covered),
@@ -675,6 +678,30 @@ export const supabaseParking = {
           p.address.toLowerCase().includes(term) ||
           p.city.toLowerCase().includes(term)
       );
+    }
+
+    // Distancia al destino o a la ubicación del usuario (como hace Django en el listado).
+    if (filters?.lat != null && filters?.lng != null) {
+      const { lat, lng } = filters;
+      parkings = parkings.map((p) => ({ ...p, distance_km: Math.round(haversineKm(lat, lng, p.latitude, p.longitude) * 100) / 100 }));
+      if (filters.max_distance) parkings = parkings.filter((p) => (p.distance_km ?? 0) <= filters.max_distance!);
+    }
+
+    switch (filters?.sort_by) {
+      case 'price_asc':
+        parkings.sort((a, b) => a.price_per_hour - b.price_per_hour);
+        break;
+      case 'price_desc':
+        parkings.sort((a, b) => b.price_per_hour - a.price_per_hour);
+        break;
+      case 'rating_desc':
+        parkings.sort((a, b) => b.rating - a.rating);
+        break;
+      case 'closest':
+        parkings.sort((a, b) => (a.distance_km ?? 1e9) - (b.distance_km ?? 1e9));
+        break;
+      default:
+        break;
     }
 
     return parkings;
@@ -877,6 +904,19 @@ export const supabaseReservations = {
 
     if (params?.status) query = query.eq('status', params.status);
     if (params?.parking_id) query = query.eq('parking_id', params.parking_id);
+
+    // Un conductor solo ve sus propias reservas (admin y dueños ven las del panel).
+    const storedRole = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('parkia_user') || 'null')?.role as string | undefined;
+      } catch {
+        return undefined;
+      }
+    })();
+    if (storedRole !== 'admin' && storedRole !== 'owner') {
+      const me = await getCurrentSupabaseUserId();
+      query = query.eq('user_id', me ?? -1);
+    }
 
     const { data, error } = await query;
     if (error) throw new Error(error.message);
@@ -1116,6 +1156,20 @@ export const supabaseReservations = {
 
     if (error) throw new Error(error.message);
     return this.getReservationById(id);
+  },
+
+  /** "Finalizar" o cambiar el estado desde el panel. Al finalizar, la base registra el ingreso
+   *  (si faltaba) y acredita los Green Points (triggers de la migración 20261128). */
+  async changeStatus(id: number, status: ReservationStatus): Promise<{ message: string; reservation: Reservation }> {
+    if (!supabase) throw new Error('Supabase no está configurado.');
+    const { data: current } = await supabase.from('reservations').select('space_id').eq('id', id).single();
+    const { error } = await supabase.from('reservations').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw new Error(error.message);
+    if (current?.space_id && (status === 'completed' || status === 'cancelled')) {
+      await supabase.from('parking_spaces').update({ status: 'available' }).eq('id', current.space_id);
+    }
+    const reservation = await this.getReservationById(id);
+    return { message: `Estado de reserva actualizado a ${reservation.status_display}.`, reservation };
   },
 
   async verifyQr(code: string): Promise<{ valid: boolean; message: string; reservation: Reservation }> {

@@ -57,7 +57,7 @@ def _config(system_prompt, allow_tools=True):
 def _suggestions(cards):
     if cards:
         return ['Algo más barato', 'Más cerca', '¿Tengo reservas hoy?', 'Menú']
-    return ['🎯 Recomendame un estacionamiento', '¿Tengo reservas hoy?', 'Mis Green Points', 'Menú']
+    return ['🎯 Recomendame un estacionamiento', '✨ Encontrá tu lugar ideal', '¿Cuántos puntos tengo?', '¿Tengo reservas hoy?', 'Menú']
 
 
 def run_assistant(user, messages, location=None, page=None, client=None):

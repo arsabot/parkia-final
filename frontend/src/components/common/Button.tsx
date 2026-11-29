@@ -31,9 +31,10 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const variantStyles = {
-    primary: 'bg-parkia-lime hover:bg-[#92d326] text-parkia-navy shadow-sm hover:shadow-md focus-visible:ring-parkia-lime font-extrabold',
-    secondary: 'bg-parkia-blue hover:bg-[#184a8c] text-white shadow-sm hover:shadow-md focus-visible:ring-parkia-blue',
-    outline: 'border border-slate-300 dark:border-parkia-line-dark hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 focus-visible:ring-parkia-blue',
+    // Igual que los botones de la landing: acento (lima en oscuro, azul en claro) con brillo que recorre el botón.
+    primary: 'pk-btn-primary relative overflow-hidden bg-[var(--pk-acc)] text-[var(--pk-on-acc)] shadow-[0_8px_24px_rgba(var(--pk-acc-rgb),0.3)] hover:shadow-[0_12px_30px_rgba(var(--pk-acc-rgb),0.45)] hover:-translate-y-0.5 focus-visible:ring-[var(--pk-acc)] font-extrabold',
+    secondary: 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-sm hover:shadow-md focus-visible:ring-[#2563EB]',
+    outline: 'border-[1.5px] border-slate-300 dark:border-white/15 hover:border-[var(--pk-acc)] hover:text-[var(--pk-acc)] hover:bg-[rgba(var(--pk-acc-rgb),0.06)] text-slate-800 dark:text-slate-100 focus-visible:ring-[var(--pk-acc)]',
     ghost: 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 focus-visible:ring-parkia-blue',
     danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm hover:shadow-md shadow-rose-500/25 focus-visible:ring-rose-500',
     emerald: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm hover:shadow-md shadow-emerald-500/25 focus-visible:ring-emerald-500',

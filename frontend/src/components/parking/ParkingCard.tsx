@@ -7,8 +7,7 @@ import {
   ArrowRight, 
   Car, 
   CheckCircle2, 
-  AlertTriangle 
-} from 'lucide-react';
+  AlertTriangle, Sparkles } from 'lucide-react';
 import { Parking } from '../../types';
 import { useFavorites } from '../../context/FavoritesContext';
 import { RatingStars } from './RatingStars';
@@ -21,6 +20,9 @@ interface ParkingCardProps {
   isPreview?: boolean;
   onHover?: (parkingId: number | null) => void;
   onQuickBook?: (parking: Parking) => void;
+  /** Puntaje del matching guiado (0-100) y motivos, si está activo. */
+  matchScore?: number;
+  matchReasons?: string[];
 }
 
 export const ParkingCard: React.FC<ParkingCardProps> = ({
@@ -29,6 +31,8 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
   isPreview = false,
   onHover,
   onQuickBook,
+  matchScore,
+  matchReasons,
 }) => {
   const { isFavorite, toggleFavorite } = useFavorites();
   const favorited = isFavorite(parking.id);
@@ -119,6 +123,17 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
           {isPreview ? title : <Link to={`/parking/${parking.id}`} className="block">{title}</Link>}
 
           <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1 mb-3 font-medium">{parking.address}</p>
+
+          {matchScore !== undefined && (
+            <div className="mb-3">
+              <span className="pkg-match" title="Qué tan bien cumple con lo que pediste"><Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> {matchScore}% de match</span>
+              {matchReasons && matchReasons.length > 0 && (
+                <ul className="pkg-reasons">
+                  {matchReasons.slice(0, 3).map((r) => <li key={r}>{r}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
 
           {/* Rating */}
           <div className="mb-3">
