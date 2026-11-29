@@ -43,7 +43,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ toast: addToast, success, error, info, warning }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full">
+      {/* Arriba del botón del chat (64px + margen), y por encima de su ventana. */}
+      <div className="fixed left-4 right-4 bottom-[calc(92px_+_env(safe-area-inset-bottom,0px))] z-[10000] flex flex-col gap-2 pointer-events-none sm:left-auto sm:right-6 sm:bottom-[calc(104px_+_env(safe-area-inset-bottom,0px))] sm:max-w-sm sm:w-full">
         {toasts.map((t) => {
           const isSuccess = t.type === 'success';
           const isError = t.type === 'error';
