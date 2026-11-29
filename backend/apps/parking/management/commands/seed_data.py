@@ -596,7 +596,7 @@ class Command(BaseCommand):
                 'Impecable: limpio, bien iluminado y el personal muy amable.',
                 'La mejor ubicación para ir al teatro. Volvería sin dudarlo.',
                 'Plazas amplias y fáciles de maniobrar. Muy cómodo para autos grandes.',
-                'Excelente seguridad, se nota el monitoreo con cámaras. Me fui tranquila.',
+                'Excelente seguridad, se nota el monitoreo con cámaras. Me fui sin preocupaciones.',
             ],
             4: [
                 'Muy buen lugar, solo la rampa es un poco angosta.',

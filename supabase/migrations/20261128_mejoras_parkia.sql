@@ -430,7 +430,7 @@ SELECT d.user_id, d.parking_id,
          'Impecable: limpio, bien iluminado y el personal muy amable.',
          'Muy buen lugar, solo la rampa es un poco angosta.',
          'Buena relación precio-calidad para la zona.',
-         'Excelente seguridad, se nota el monitoreo con cámaras. Me fui tranquila.',
+         'Excelente seguridad, se nota el monitoreo con cámaras. Me fui sin preocupaciones.',
          'Cómodo y seguro. La señalización interna podría ser más clara.',
          'Plazas amplias y fáciles de maniobrar. Muy cómodo para autos grandes.'
        ])[1 + MOD(ABS(HASHTEXT(d.parking_id::text || '/' || d.user_id::text)), 8)],
