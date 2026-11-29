@@ -28,7 +28,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { ThemeSwitch } from '../common/ThemeSwitch';
 import { LanguageSwitch } from '../common/LanguageSwitch';
-import { useI18n, type TKey } from '../../i18n/LanguageContext';
+import { useI18n, type TKey } from '../../i18n/core';
 import { clearGreenPoints, useGreenPoints } from '../../hooks/useGreenPoints';
 import type { UserRole } from '../../types';
 import logoIcon from '../../assets/landing/parkia-icono.png';

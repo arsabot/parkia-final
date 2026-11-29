@@ -1,6 +1,6 @@
 import React from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { useI18n } from '../../i18n/LanguageContext';
+import { useI18n } from '../../i18n/core';
 
 interface ThemeSwitchProps {
   isDark: boolean;

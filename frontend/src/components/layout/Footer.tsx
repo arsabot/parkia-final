@@ -6,7 +6,7 @@ import logoIcon from '../../assets/landing/parkia-icono.png';
 import { PAY_LOGOS } from '../../pages/landing/payLogos';
 import { PARTNERS } from '../../data/partners';
 import { openParkIAChat } from '../help/FaqAccordion';
-import { useI18n, type TKey } from '../../i18n/LanguageContext';
+import { useI18n, type TKey } from '../../i18n/core';
 import './layout.css';
 
 type FooterLink = { label: TKey; to?: string; action?: 'claim' };

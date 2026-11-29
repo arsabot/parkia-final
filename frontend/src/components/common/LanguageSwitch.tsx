@@ -1,6 +1,6 @@
 // Botón ES | EN para cambiar el idioma de la interfaz (pensado para turistas).
 import React from 'react';
-import { useI18n, type Lang } from '../../i18n/LanguageContext';
+import { useI18n, type Lang } from '../../i18n/core';
 
 const LANGS: Array<{ code: Lang; label: string; name: string }> = [
   { code: 'es', label: 'ES', name: 'Español' },
