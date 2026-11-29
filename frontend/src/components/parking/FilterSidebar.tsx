@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { SearchFilters } from '../../types';
 import { useI18n, type TKey } from '../../i18n/core';
+import { VehicleIcon } from '../vehicles/vehicleUi';
+import { vehicleTypeKey } from '../vehicles/vehicleText';
 
 interface FilterSidebarProps {
   filters: SearchFilters;
@@ -293,6 +295,25 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             <span>1 km</span>
             <span>10 km</span>
             <span>20 km</span>
+          </div>
+        </div>
+
+        {/* Tipo de vehículo: con moto o bici, solo los que tienen plazas para ese tipo */}
+        <div className="pk-search-filter-section pt-2 border-t border-slate-100 dark:border-parkia-line-dark">
+          <span className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">{t('veh.types')}</span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('veh.types')}>
+            {([undefined, 'moto', 'bike'] as const).map((type) => (
+              <button
+                key={type ?? 'car'}
+                type="button"
+                className="pk-chip inline-flex items-center gap-1.5"
+                aria-pressed={filters.vehicle_type === type}
+                onClick={() => onChange({ ...filters, vehicle_type: type })}
+              >
+                <VehicleIcon type={type ?? 'car'} className="w-3.5 h-3.5" />
+                {t(type ? vehicleTypeKey(type) : 'veh.filterAll')}
+              </button>
+            ))}
           </div>
         </div>
 

@@ -39,6 +39,9 @@ export const AdminParkingsPage: React.FC = () => {
 
   const { success, error } = useToast();
 
+  // Precios por hora de moto y bici: vacío = sin precio propio (se usa el de auto).
+  const [twoWheelPrices, setTwoWheelPrices] = useState({ moto: '', bike: '' });
+
   // Form fields
   const [formData, setFormData] = useState({
     name: '',
@@ -83,6 +86,7 @@ export const AdminParkingsPage: React.FC = () => {
 
   const handleOpenCreate = () => {
     setEditingParking(null);
+    setTwoWheelPrices({ moto: '', bike: '' });
     setFormData({
       name: '',
       address: '',
@@ -112,6 +116,10 @@ export const AdminParkingsPage: React.FC = () => {
 
   const handleOpenEdit = (p: Parking) => {
     setEditingParking(p);
+    setTwoWheelPrices({
+      moto: p.price_per_hour_moto != null ? String(Number(p.price_per_hour_moto)) : '',
+      bike: p.price_per_hour_bike != null ? String(Number(p.price_per_hour_bike)) : '',
+    });
     setFormData({
       name: p.name,
       address: p.address,
@@ -158,14 +166,19 @@ export const AdminParkingsPage: React.FC = () => {
         return;
       }
     }
+    // Solo se mandan si tienen valor o si había uno que se borró (así no falla una base sin estas columnas).
+    const prices: Partial<Parking> = {};
+    if (twoWheelPrices.moto !== '' || editingParking?.price_per_hour_moto != null) prices.price_per_hour_moto = twoWheelPrices.moto === '' ? null : Number(twoWheelPrices.moto);
+    if (twoWheelPrices.bike !== '' || editingParking?.price_per_hour_bike != null) prices.price_per_hour_bike = twoWheelPrices.bike === '' ? null : Number(twoWheelPrices.bike);
+    const payload = { ...formData, ...prices };
     try {
       setIsSubmitting(true);
       if (editingParking) {
-        const updated = await parkingService.updateParking(editingParking.id, formData);
+        const updated = await parkingService.updateParking(editingParking.id, payload);
         setParkings((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
         success('Estacionamiento actualizado correctamente.');
       } else {
-        const created = await parkingService.createParking(formData);
+        const created = await parkingService.createParking(payload);
         setParkings((prev) => [created, ...prev]);
         success('Nuevo estacionamiento creado exitosamente.');
       }
@@ -559,6 +572,24 @@ export const AdminParkingsPage: React.FC = () => {
                 min="1"
                 value={formData.capacity}
                 onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })}
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3.5">
+              <Input
+                label="Precio / Hora moto ($)"
+                type="number"
+                min="0"
+                placeholder="Igual que auto"
+                value={twoWheelPrices.moto}
+                onChange={(e) => setTwoWheelPrices((p) => ({ ...p, moto: e.target.value }))}
+              />
+              <Input
+                label="Precio / Hora bici ($)"
+                type="number"
+                min="0"
+                placeholder="Igual que auto"
+                value={twoWheelPrices.bike}
+                onChange={(e) => setTwoWheelPrices((p) => ({ ...p, bike: e.target.value }))}
               />
             </div>
           </div>

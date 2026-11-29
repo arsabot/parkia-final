@@ -11,6 +11,7 @@ import { useGreenPoints } from '../hooks/useGreenPoints';
 import { GreenProgress } from '../components/greenPoints/GreenProgress';
 import { ParkForGoodModal } from '../components/greenPoints/ParkForGoodModal';
 import { Button } from '../components/common/Button';
+import { MyVehiclesCard } from '../components/vehicles/MyVehiclesCard';
 import { parkingService } from '../services/parkingService';
 import { adminService } from '../services/adminService';
 import { GREEN_LEVELS, earnedPoints, getGreenLevel, levelLabel } from '../utils/greenLevels';
@@ -124,6 +125,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {isDriver && <DriverSummary />}
+        {isDriver && <MyVehiclesCard />}
         {isOwner && <OwnerSummary />}
         {isSuperAdmin && <AdminSummary />}
       </div>

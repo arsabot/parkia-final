@@ -6,7 +6,6 @@ import {
   MapPin, 
   Calendar, 
   Clock, 
-  Car, 
   Layers, 
   Navigation, 
   ArrowRight,
@@ -22,6 +21,7 @@ import {
 import { Reservation } from '../types';
 import { useI18n } from '../i18n/core';
 import { paymentLabel } from '../i18n/payment';
+import { VehicleIcon } from '../components/vehicles/vehicleUi';
 import { reservationService } from '../services/reservationService';
 import { Button } from '../components/common/Button';
 import { QRCodeDisplay } from '../components/common/QRCodeDisplay';
@@ -216,8 +216,8 @@ export const BookingConfirmationPage: React.FC = () => {
               <div>
                 <span className="text-xs text-slate-400 font-medium block">{t('confirm.vehicle')}</span>
                 <span className="text-sm font-bold font-mono text-slate-900 dark:text-white flex items-center gap-1.5 mt-0.5">
-                  <Car className="w-4 h-4 text-brand-600 dark:text-brand-400" />
-                  {reservation.vehicle_plate}
+                  <VehicleIcon type={reservation.vehicle_type ?? 'car'} className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                  {reservation.vehicle_plate || t('veh.noPlate')}
                 </span>
               </div>
 

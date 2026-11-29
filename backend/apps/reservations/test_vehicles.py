@@ -50,6 +50,7 @@ class VehicleTests(TestCase):
 
     def test_single_default_vehicle(self):
         first = self.client.post('/api/auth/vehicles/', {'vehicle_type': 'car', 'plate': 'AA111AA'}, format='json').data
+        self.assertTrue(first['is_default'])  # la respuesta ya lo muestra
         self.assertTrue(Vehicle.objects.get(pk=first['id']).is_default)
         second = self.client.post('/api/auth/vehicles/', {'vehicle_type': 'moto', 'plate': 'A123BCD', 'is_default': True}, format='json').data
         self.assertTrue(Vehicle.objects.get(pk=second['id']).is_default)

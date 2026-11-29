@@ -47,7 +47,8 @@ class VehicleViewSet(viewsets.ModelViewSet):
         if vehicle.is_default:
             mine.exclude(pk=vehicle.pk).update(is_default=False)
         elif not mine.filter(is_default=True).exists():
-            Vehicle.objects.filter(pk=vehicle.pk).update(is_default=True)
+            vehicle.is_default = True  # en la instancia, así la respuesta ya lo muestra
+            vehicle.save(update_fields=['is_default'])
 
     def perform_create(self, serializer):
         self._keep_one_default(serializer.save(user=self.request.user))

@@ -12,7 +12,9 @@ import {
   ScanLine,
   Filter,
   Check,
-  X
+  X,
+  Motorbike,
+  Bike
 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
@@ -22,6 +24,13 @@ import { useAuth } from '../../context/AuthContext';
 import { parkingService } from '../../services/parkingService';
 import { Parking, ParkingSpace, SpaceStatus, SpaceType } from '../../types';
 import { AccessibleSign } from '../../components/reservations/SpaceGrid';
+
+// Plaza de auto: cualquier tipo que no sea accesible, moto ni bici.
+const isCarSpace = (s: ParkingSpace) => !['disabled', 'moto', 'bike'].includes(s.space_type);
+const SpaceIcon = ({ type, className }: { type: SpaceType; className: string }) => {
+  const Icon = type === 'moto' ? Motorbike : type === 'bike' ? Bike : Car;
+  return <Icon className={className} aria-hidden="true" />;
+};
 
 export const AdminSpacesPage: React.FC = () => {
   const { isSuperAdmin, isOwner } = useAuth();
@@ -92,11 +101,8 @@ export const AdminSpacesPage: React.FC = () => {
       setSpaces((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
       // La ventana queda abierta para poder cambiar también el estado
       setSelectedSpace(updated);
-      success(
-        spaceType === 'disabled'
-          ? `Plaza ${selectedSpace.code} marcada como accesible`
-          : `Plaza ${selectedSpace.code} marcada como común`
-      );
+      const typeLabel: Partial<Record<SpaceType, string>> = { disabled: 'accesible', moto: 'de moto', bike: 'de bicicleta' };
+      success(`Plaza ${selectedSpace.code} marcada como ${typeLabel[spaceType] ?? 'común'}`);
     } catch (err: any) {
       error(err.message || 'Error al cambiar el tipo de plaza');
     }
@@ -307,7 +313,7 @@ export const AdminSpacesPage: React.FC = () => {
                             : 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
-                        <Car className={`w-5 h-5 ${
+                        <SpaceIcon type={space.space_type} className={`w-5 h-5 ${
                           isAvailable ? 'text-emerald-600' : isOccupied ? 'text-rose-600' : isReserved ? 'text-amber-600' : 'text-slate-400'
                         }`} />
                         <span className="font-extrabold text-sm tracking-wider">{space.code}</span>
@@ -343,16 +349,16 @@ export const AdminSpacesPage: React.FC = () => {
                   type="button"
                   role="radio"
                   onClick={() => handleChangeType('standard')}
-                  aria-checked={selectedSpace.space_type !== 'disabled'}
+                  aria-checked={isCarSpace(selectedSpace)}
                   className={`w-full p-3 min-h-[44px] rounded-xl border bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm text-left flex items-center justify-between cursor-pointer transition-colors ${
-                    selectedSpace.space_type !== 'disabled' ? 'border-slate-400 dark:border-slate-500 ring-2 ring-slate-300 dark:ring-slate-600' : 'border-slate-200 dark:border-slate-700'
+                    isCarSpace(selectedSpace) ? 'border-slate-400 dark:border-slate-500 ring-2 ring-slate-300 dark:ring-slate-600' : 'border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     <Car className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
                     <span>Común</span>
                   </span>
-                  {selectedSpace.space_type !== 'disabled'
+                  {isCarSpace(selectedSpace)
                     ? <Check className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
                     : <span className="w-3 h-3 rounded-full border-2 border-slate-300 dark:border-slate-600" />}
                 </button>
@@ -373,9 +379,43 @@ export const AdminSpacesPage: React.FC = () => {
                     ? <Check className="w-4 h-4 text-blue-700 dark:text-blue-300" aria-hidden="true" />
                     : <span className="w-3 h-3 rounded-full bg-parkia-blue" />}
                 </button>
+                <button
+                  type="button"
+                  role="radio"
+                  onClick={() => handleChangeType('moto')}
+                  aria-checked={selectedSpace.space_type === 'moto'}
+                  className={`w-full p-3 min-h-[44px] rounded-xl border bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm text-left flex items-center justify-between cursor-pointer transition-colors ${
+                    selectedSpace.space_type === 'moto' ? 'border-slate-400 dark:border-slate-500 ring-2 ring-slate-300 dark:ring-slate-600' : 'border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <Motorbike className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                    <span>Moto</span>
+                  </span>
+                  {selectedSpace.space_type === 'moto'
+                    ? <Check className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+                    : <span className="w-3 h-3 rounded-full border-2 border-slate-300 dark:border-slate-600" />}
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  onClick={() => handleChangeType('bike')}
+                  aria-checked={selectedSpace.space_type === 'bike'}
+                  className={`w-full p-3 min-h-[44px] rounded-xl border bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm text-left flex items-center justify-between cursor-pointer transition-colors ${
+                    selectedSpace.space_type === 'bike' ? 'border-slate-400 dark:border-slate-500 ring-2 ring-slate-300 dark:ring-slate-600' : 'border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <Bike className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                    <span>Bicicleta</span>
+                  </span>
+                  {selectedSpace.space_type === 'bike'
+                    ? <Check className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+                    : <span className="w-3 h-3 rounded-full border-2 border-slate-300 dark:border-slate-600" />}
+                </button>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Las plazas accesibles solo las pueden reservar personas con credencial de discapacidad verificada.
+                Las plazas accesibles solo las pueden reservar personas con credencial de discapacidad verificada. Las de moto y bicicleta solo se ofrecen a esos vehículos.
               </p>
             </div>
 

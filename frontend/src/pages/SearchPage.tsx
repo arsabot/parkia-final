@@ -24,6 +24,7 @@ import '../components/parking/guidedMatch.css';
 import { useTheme } from '../context/ThemeContext';
 import '../styles/search-page.css';
 import { useI18n } from '../i18n/core';
+import { hourlyPriceForVehicle } from '../utils/vehicles';
 import { amenityLabelKey } from '../i18n/matching';
 
 const SEARCH_TYPEWRITER_PHRASES = [
@@ -131,6 +132,17 @@ export const SearchPage: React.FC = () => {
   );
 
   // Sello de ParkIA: el mejor recomendado con lugar libre (orden "Recomendados", primera página).
+  // En el mapa, con moto o bici, cada pin muestra el precio y los lugares de ese tipo.
+  const mapParkings = useMemo(() => {
+    const vt = filters.vehicle_type;
+    if (!vt) return displayed;
+    return displayed.map((p) => ({
+      ...p,
+      price_per_hour: hourlyPriceForVehicle(p, vt),
+      available_spaces: (vt === 'moto' ? p.available_moto_spaces : p.available_bike_spaces) ?? 0,
+    }));
+  }, [displayed, filters.vehicle_type]);
+
   const aiPick = useMemo(() => {
     if (filters.sort_by !== 'recommended' || currentPage !== 1) return null;
     const top = displayed.find((p) => (p.available_spaces ?? 0) > 0);
@@ -465,6 +477,7 @@ export const SearchPage: React.FC = () => {
                     matchScore={matchPrefs && 'match_score' in p ? p.match_score : undefined}
                     matchReasons={matchPrefs && 'match_reasons' in p ? p.match_reasons : undefined}
                     aiPick={aiPick?.id === p.id ? aiPick.reason : undefined}
+                    vehicleType={filters.vehicle_type}
                     isSelected={p.id === selectedParkingId}
                     onHover={(id) => setSelectedParkingId(id)}
                     onQuickBook={(parking) => setActiveBookingParking(parking)}
@@ -499,7 +512,7 @@ export const SearchPage: React.FC = () => {
             } lg:col-span-8 xl:col-span-4 2xl:col-span-4 lg:hidden xl:block`}
           >
             <LeafletMap
-              parkings={displayed}
+              parkings={mapParkings}
               selectedParkingId={selectedParkingId}
               onSelectParking={handleSelectParking}
               userCoords={userCoords}

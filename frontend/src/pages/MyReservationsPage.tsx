@@ -4,7 +4,6 @@ import {
   CalendarCheck, 
   Clock, 
   MapPin, 
-  Car, 
   Layers, 
   Navigation, 
   XCircle, 
@@ -36,6 +35,7 @@ import { QRCodeDisplay } from '../components/common/QRCodeDisplay';
 import { CancelReservationModal } from '../components/reservations/CancelReservationModal';
 import { PaymentCheckoutModal, PaymentMethod } from '../components/reservations/PaymentCheckoutModal';
 import { useToast } from '../context/ToastContext';
+import { VehicleIcon } from '../components/vehicles/vehicleUi';
 import confetti from 'canvas-confetti';
 
 export const MyReservationsPage: React.FC = () => {
@@ -362,8 +362,8 @@ export const MyReservationsPage: React.FC = () => {
                       Plaza: <strong>{res.space_code}</strong>
                     </span>
                     <span className="flex items-center gap-1">
-                      <Car className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-                      {res.vehicle_plate}
+                      <VehicleIcon type={res.vehicle_type ?? 'car'} className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+                      {res.vehicle_plate || 'Sin patente'}
                     </span>
                   </div>
                 </div>
@@ -461,7 +461,7 @@ export const MyReservationsPage: React.FC = () => {
               <div className="flex justify-between items-center pb-2 border-b border-slate-200/80 dark:border-parkia-line-dark">
                 <span className="text-slate-600 dark:text-slate-400 font-semibold">Vehículo / Patente</span>
                 <span className="font-mono text-slate-900 dark:text-white font-extrabold px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                  {selectedForQr.vehicle_plate}
+                  {selectedForQr.vehicle_plate || 'Sin patente'}
                 </span>
               </div>
 

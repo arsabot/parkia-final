@@ -720,7 +720,7 @@ export const AdminGatePage: React.FC = () => {
                         </span>
                         <div className="flex items-center gap-2.5">
                           <span className="inline-block px-3 py-1 rounded-lg border-2 border-slate-400 bg-slate-950 font-mono font-black text-lg text-white tracking-wider shadow-inner">
-                            {verifiedReservation.vehicle_plate}
+                            {verifiedReservation.vehicle_plate || 'Sin patente'}
                           </span>
                         </div>
                         <p className="text-xs text-slate-600 dark:text-slate-300 pt-1">
@@ -930,7 +930,7 @@ export const AdminGatePage: React.FC = () => {
                           <div className="space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-mono font-black text-navy-900 dark:text-white text-base sm:text-lg tracking-wide">
-                                {res.vehicle_plate}
+                                {res.vehicle_plate || 'Sin patente'}
                               </span>
                               <span className="font-mono text-xs text-slate-400 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md font-semibold">
                                 {res.booking_code}
@@ -1052,7 +1052,7 @@ export const AdminGatePage: React.FC = () => {
                           <tr key={res.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                             <td className="py-3 px-4 whitespace-nowrap">
                               <span className="font-mono font-bold text-navy-900 dark:text-white block text-sm">
-                                {res.vehicle_plate}
+                                {res.vehicle_plate || 'Sin patente'}
                               </span>
                               <span className="font-mono text-[11px] text-slate-400">
                                 {res.booking_code}

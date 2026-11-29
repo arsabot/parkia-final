@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient';
 import { validateStrictEmail, isValidImageUrl } from '../utils/securityValidation';
 import { haversineKm } from '../utils/matching';
+import { hourlyPriceFor, hourlyPriceForVehicle, isTwoWheelSpace, spaceTypesFor } from '../utils/vehicles';
 import {
   Parking,
   ParkingSpace,
@@ -15,6 +16,7 @@ import {
   AdminDashboardData,
   LockAcquireResult,
   GreenPointsAvailabilityInfo,
+  VehicleType,
 } from '../types';
 
 // Helper display mappings
@@ -26,6 +28,10 @@ export const getSpaceTypeDisplay = (type: string): string => {
       return 'Carga Eléctrica';
     case 'large':
       return 'Camioneta / SUV';
+    case 'moto':
+      return 'Moto';
+    case 'bike':
+      return 'Bicicleta';
     default:
       return 'Estándar';
   }
@@ -631,8 +637,11 @@ export const supabaseParking = {
         created_at: s.created_at,
       }));
 
-      const availableCount = spacesList.filter((s) => s.status === 'available').length;
-      const totalCount = spacesList.length || p.capacity;
+      // "Lugares libres" son plazas de auto; las de moto y bici se cuentan aparte.
+      const carSpaces = spacesList.filter((s) => !isTwoWheelSpace(s.space_type));
+      const availableCount = carSpaces.filter((s) => s.status === 'available').length;
+      const totalCount = carSpaces.length || p.capacity;
+      const freeOf = (type: string) => spacesList.filter((s) => s.space_type === type && s.status === 'available').length;
       const occupancyRate = totalCount > 0 ? Math.round(((totalCount - availableCount) / totalCount) * 100) : 0;
 
       return {
@@ -647,6 +656,8 @@ export const supabaseParking = {
         owner_id: p.owner_id,
         price_per_hour: Number(p.price_per_hour),
         price_per_day: p.price_per_day ? Number(p.price_per_day) : undefined,
+        price_per_hour_moto: p.price_per_hour_moto != null ? Number(p.price_per_hour_moto) : null,
+        price_per_hour_bike: p.price_per_hour_bike != null ? Number(p.price_per_hour_bike) : null,
         opening_time: p.opening_time || '07:00',
         closing_time: p.closing_time || '23:00',
         is_24_hours: Boolean(p.is_24_hours),
@@ -664,11 +675,19 @@ export const supabaseParking = {
         gallery: p.gallery || [],
         available_spaces: availableCount,
         total_spaces: totalCount,
+        available_moto_spaces: freeOf('moto'),
+        available_bike_spaces: freeOf('bike'),
         occupancy_rate: occupancyRate,
         is_favorite: false,
         spaces: spacesList,
       };
     });
+
+    // Tipo de vehículo: con moto o bici, solo los que tienen plazas para ese tipo.
+    if (filters?.vehicle_type) {
+      const type = filters.vehicle_type;
+      parkings = parkings.filter((p) => (p.spaces || []).some((s) => s.space_type === type));
+    }
 
     if (filters?.search) {
       const term = filters.search.toLowerCase();
@@ -968,6 +987,7 @@ export const supabaseReservations = {
   async createReservation(data: {
     parking: number;
     space?: number;
+    vehicle_type?: VehicleType;
     vehicle_plate: string;
     vehicle_model?: string;
     date: string;
@@ -981,7 +1001,7 @@ export const supabaseReservations = {
 
     // 1. Get parking price
     const { data: parking } = await supabase.from('parkings').select('*').eq('id', data.parking).single();
-    const pricePerHour = parking ? Number(parking.price_per_hour) : 4200;
+    const pricePerHour = parking ? hourlyPriceForVehicle(parking, data.vehicle_type || 'car') : 4200;
 
     // Calculate hours
     const [startH] = data.start_time.split(':').map(Number);
@@ -1045,6 +1065,8 @@ export const supabaseReservations = {
         user_id: validUserId,
         parking_id: data.parking,
         space_id: spaceId,
+        // La columna vehicle_type llega con la migración 20261130_vehiculos.sql; para autos no se manda.
+        ...(data.vehicle_type && data.vehicle_type !== 'car' ? { vehicle_type: data.vehicle_type } : {}),
         vehicle_plate: data.vehicle_plate.toUpperCase(),
         vehicle_model: data.vehicle_model || 'Auto Particular',
         date: data.date,
@@ -1316,6 +1338,7 @@ export const supabaseReservations = {
       .select('id')
       .eq('parking_id', data.parking_id)
       .eq('status', 'available')
+      .not('space_type', 'in', '(moto,bike)') // el ingreso directo es para autos
       .limit(1)
       .single();
 
@@ -1365,6 +1388,7 @@ export const supabaseReservations = {
     end_time: string;
     session_id?: string;
     user_id?: number;
+    vehicle_type?: VehicleType;
   }): Promise<{
     parking_id: number;
     total_spaces: number;
@@ -1390,7 +1414,9 @@ export const supabaseReservations = {
       } | null;
     }>;
   }> {
-    const spaces = await supabaseParking.getSpaces(params.parking_id);
+    // Solo las plazas que sirven para el vehículo elegido (auto por defecto).
+    const allowedTypes: string[] = spaceTypesFor(params.vehicle_type || 'car');
+    const spaces = (await supabaseParking.getSpaces(params.parking_id)).filter((s) => allowedTypes.includes(s.space_type || 'standard'));
     const parking = await supabaseParking.getParkingById(params.parking_id);
 
     const [startH] = params.start_time.split(':').map(Number);
@@ -1513,7 +1539,7 @@ export const supabaseReservations = {
       available_spaces_count: availableCount,
       has_availability: availableCount > 0,
       duration_hours: duration,
-      estimated_price: duration * parking.price_per_hour,
+      estimated_price: duration * hourlyPriceFor(parking, allowedTypes[0]),
       spaces: spacesComputed,
     };
   },
@@ -1724,6 +1750,7 @@ export const supabaseReservations = {
     session_id: string;
     parking: number;
     space?: number;
+    vehicle_type?: VehicleType;
     vehicle_plate: string;
     vehicle_model?: string;
     date: string;
@@ -1759,6 +1786,8 @@ export const supabaseReservations = {
         p_payment_method: data.payment_method || 'Mercado Pago',
         p_payment_status: data.payment_status || 'paid',
         p_reservation_status: data.status || 'confirmed',
+        // p_vehicle_type existe desde la migración 20261130_vehiculos.sql; para autos no hace falta.
+        ...(data.vehicle_type && data.vehicle_type !== 'car' ? { p_vehicle_type: data.vehicle_type } : {}),
       });
 
       if (rpcRes) {

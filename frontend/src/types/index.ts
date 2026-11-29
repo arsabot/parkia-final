@@ -17,7 +17,20 @@ export interface User {
 }
 
 export type SpaceStatus = 'available' | 'locked' | 'occupied' | 'reserved' | 'maintenance';
-export type SpaceType = 'standard' | 'disabled' | 'ev' | 'large';
+export type SpaceType = 'standard' | 'disabled' | 'ev' | 'large' | 'moto' | 'bike';
+
+/** Tipo de vehículo: auto, camioneta/SUV, eléctrico, moto o bicicleta. */
+export type VehicleType = 'car' | 'suv' | 'ev' | 'moto' | 'bike';
+
+/** Vehículo guardado en "Mis vehículos". La patente es obligatoria salvo para bicicleta. */
+export interface Vehicle {
+  id: number;
+  vehicle_type: VehicleType;
+  model: string;
+  plate: string;
+  is_default: boolean;
+  created_at?: string;
+}
 
 export interface SpaceLock {
   id: number;
@@ -72,6 +85,9 @@ export interface Parking {
   owner_name?: string | null;
   price_per_hour: number;
   price_per_day?: number;
+  /** Precio por hora para moto y bici (si falta, se usa price_per_hour). */
+  price_per_hour_moto?: number | null;
+  price_per_hour_bike?: number | null;
   opening_time: string;
   closing_time: string;
   is_24_hours: boolean;
@@ -89,6 +105,8 @@ export interface Parking {
   gallery?: string[];
   available_spaces: number;
   total_spaces: number;
+  available_moto_spaces?: number;
+  available_bike_spaces?: number;
   occupancy_rate: number;
   is_favorite: boolean;
   distance_km?: number;
@@ -114,6 +132,7 @@ export interface Reservation {
   space?: number;
   space_code: string;
   space_floor: string;
+  vehicle_type?: VehicleType;
   vehicle_plate: string;
   vehicle_model?: string;
   date: string;
@@ -157,6 +176,8 @@ export interface SearchFilters {
   has_ev_charging?: boolean;
   has_disabled_access?: boolean;
   is_24_hours?: boolean;
+  /** Solo los que tienen plazas para moto o bici. */
+  vehicle_type?: 'moto' | 'bike';
   sort_by?: 'recommended' | 'closest' | 'price_asc' | 'price_desc' | 'rating_desc';
   lat?: number;
   lng?: number;

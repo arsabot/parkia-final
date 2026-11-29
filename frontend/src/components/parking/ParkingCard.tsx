@@ -15,6 +15,7 @@ import { AmenityBadge } from './AmenityBadge';
 import { Button } from '../common/Button';
 import { useI18n } from '../../i18n/core';
 import { translateReason } from '../../i18n/matching';
+import { hourlyPriceForVehicle } from '../../utils/vehicles';
 
 interface ParkingCardProps {
   parking: Parking;
@@ -27,6 +28,8 @@ interface ParkingCardProps {
   matchReasons?: string[];
   /** Si es el mejor recomendado: motivo que muestra el sello "Recomendado por ParkIA". */
   aiPick?: string;
+  /** Filtro de búsqueda por moto o bici: muestra el precio y los lugares de ese tipo. */
+  vehicleType?: 'moto' | 'bike';
 }
 
 export const ParkingCard: React.FC<ParkingCardProps> = ({
@@ -38,6 +41,7 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
   matchScore,
   matchReasons,
   aiPick,
+  vehicleType,
 }) => {
   const { isFavorite, toggleFavorite } = useFavorites();
   const { t } = useI18n();
@@ -51,8 +55,11 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
     }).format(amount);
   };
 
-  const isHighOccupancy = parking.available_spaces <= 3 && parking.available_spaces > 0;
-  const isFull = parking.available_spaces === 0;
+  // Con el filtro de moto o bici, los lugares y el precio son los de ese tipo de plaza.
+  const freeSpaces = vehicleType === 'moto' ? parking.available_moto_spaces ?? 0 : vehicleType === 'bike' ? parking.available_bike_spaces ?? 0 : parking.available_spaces;
+  const hourlyPrice = vehicleType ? hourlyPriceForVehicle(parking, vehicleType) : parking.price_per_hour;
+  const isHighOccupancy = freeSpaces <= 3 && freeSpaces > 0;
+  const isFull = freeSpaces === 0;
   const title = (
     <h3 className="text-lg font-extrabold text-navy-900 dark:text-white group-hover:text-brand-500 transition-colors line-clamp-1 mb-1">
       {parking.name}
@@ -167,7 +174,7 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
         <div className="pt-3 border-t border-slate-100 dark:border-parkia-line-dark flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">{t('card.hourlyRate')}</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">{vehicleType ? t(vehicleType === 'moto' ? 'veh.rateMoto' : 'veh.rateBike') : t('card.hourlyRate')}</span>
               <span
                 className={`text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap ${
                   isFull
@@ -183,17 +190,17 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
                   </>
                 ) : isHighOccupancy ? (
                   <>
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('card.lastN', { n: parking.available_spaces })}
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('card.lastN', { n: freeSpaces })}
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {t('card.nFree', { n: parking.available_spaces })}
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {t('card.nFree', { n: freeSpaces })}
                   </>
                 )}
               </span>
             </div>
             <span className="text-xl font-black text-navy-900 dark:text-white block leading-tight">
-              {formatCurrency(parking.price_per_hour)}
+              {formatCurrency(hourlyPrice)}
             </span>
           </div>
 

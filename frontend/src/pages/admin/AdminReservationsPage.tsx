@@ -193,7 +193,7 @@ export const AdminReservationsPage: React.FC = () => {
                             {res.booking_code}
                           </span>
                           <span className="font-mono font-bold text-navy-900 dark:text-white text-sm sm:text-base">
-                            {res.vehicle_plate}
+                            {res.vehicle_plate || 'Sin patente'}
                           </span>
                         </div>
                         <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 mt-0.5">{res.user_name || 'Conductor'}</p>
@@ -303,7 +303,7 @@ export const AdminReservationsPage: React.FC = () => {
                               {res.space_code}
                             </span>
                             <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                              {res.vehicle_plate}
+                              {res.vehicle_plate || 'Sin patente'}
                             </span>
                           </td>
                           <td className="py-3 px-3 font-black text-slate-900 dark:text-white">
