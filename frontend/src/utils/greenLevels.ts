@@ -11,17 +11,22 @@ export type GreenLevelId = 'semilla' | 'brote' | 'arbol' | 'bosque';
 
 export interface GreenLevel {
   id: GreenLevelId;
+  /** Número del nivel, de 1 a 4. */
+  number: number;
   name: string;
   /** Puntos ganados en total necesarios para llegar a este nivel. */
   min: number;
 }
 
 export const GREEN_LEVELS: GreenLevel[] = [
-  { id: 'semilla', name: 'Semilla', min: 0 },
-  { id: 'brote', name: 'Brote', min: 50 },
-  { id: 'arbol', name: 'Árbol', min: 150 },
-  { id: 'bosque', name: 'Bosque', min: 300 },
+  { id: 'semilla', number: 1, name: 'Semilla', min: 0 },
+  { id: 'brote', number: 2, name: 'Brote', min: 50 },
+  { id: 'arbol', number: 3, name: 'Árbol', min: 150 },
+  { id: 'bosque', number: 4, name: 'Bosque', min: 300 },
 ];
+
+/** "Nivel 2 · Brote" */
+export const levelLabel = (level: GreenLevel) => `Nivel ${level.number} · ${level.name}`;
 
 /**
  * Puntos ganados en total. completed_direct_trips cuenta los movimientos "earned"
