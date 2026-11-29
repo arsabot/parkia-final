@@ -285,7 +285,7 @@ export const Navbar: React.FC = () => {
                 </button>
                 {demoOpen && (
                   <div className="pkx-drop pkx-drop-right" role="menu">
-                    <p className="pkx-drop-title">Acceso demo rápido</p>
+                    <p className="pkx-drop-title">Cuentas de prueba</p>
                     {demoButtons}
                   </div>
                 )}
@@ -387,7 +387,7 @@ export const Navbar: React.FC = () => {
               </>
             ) : (
               <>
-                <p className="pkx-drop-title">Acceso demo rápido</p>
+                <p className="pkx-drop-title">Cuentas de prueba</p>
                 <div className="pkx-roles">
                   <button type="button" onClick={() => handleQuickDemo('driver')}>Conductor</button>
                   <button type="button" onClick={() => handleQuickDemo('owner')}>Dueño</button>

@@ -152,7 +152,7 @@ export const LoginPage: React.FC = () => {
           {/* Quick Demo Logins Box with 3 roles */}
           <div className="pk-auth-demo mb-6 p-4 bg-slate-50 dark:bg-parkia-navy/40 rounded-2xl border border-slate-200/80 dark:border-parkia-line-dark">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2 text-center">
-              Accesos Demo para pruebas rápidas
+              Cuentas de prueba
             </span>
             <div className="pk-auth-demo-grid grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
