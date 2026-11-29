@@ -181,6 +181,7 @@ class PublicStatsView(views.APIView):
     Es público y solo devuelve totales agregados, sin datos personales:
     - % de conductores registrados que ya completaron al menos una reserva
     - reservas completadas
+    - estacionamientos activos y sus plazas
     - km de búsqueda evitados y CO2 evitado (mismas constantes que Green Points)
     """
     permission_classes = [permissions.AllowAny]
@@ -205,6 +206,7 @@ class PublicStatsView(views.APIView):
             'percent_users_with_reservation': percent,
             'completed_reservations': completed,
             'parkings': Parking.objects.filter(is_active=True).count(),
+            'spaces': ParkingSpace.objects.filter(parking__is_active=True).count(),
             'km_avoided': round(completed * km_per_res, 1),
             'co2_avoided_kg': round(completed * co2_per_res, 1),
             'km_per_reservation': km_per_res,

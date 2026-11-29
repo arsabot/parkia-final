@@ -287,6 +287,8 @@ export interface PublicStats {
   percent_users_with_reservation: number;
   completed_reservations: number;
   parkings: number;
+  /** Plazas de los estacionamientos activos (puede faltar si el backend no se actualizó). */
+  spaces?: number;
   km_avoided: number;
   co2_avoided_kg: number;
   km_per_reservation: number;

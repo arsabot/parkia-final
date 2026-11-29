@@ -32,10 +32,11 @@ const ICONS = {
   users: <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />,
   check: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4" /></>,
   route: <><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></>,
+  parking: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 17V7h4a3 3 0 0 1 0 6H9" /></>,
   leaf: <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10zM2 21c0-3 1.85-5.36 5.08-6" />,
 };
 
-type CardProps = { icon: keyof typeof ICONS; value: number; decimals?: number; suffix?: string; title: string; sub: string; run: boolean; delay: number };
+type CardProps = { icon: keyof typeof ICONS; value: number; decimals?: number; suffix?: string; title: string; sub?: string; run: boolean; delay: number };
 
 const StatCard: React.FC<CardProps> = ({ icon, value, decimals = 0, suffix = '', title, sub, run, delay }) => {
   const v = useCountUp(value, run);
@@ -49,7 +50,7 @@ const StatCard: React.FC<CardProps> = ({ icon, value, decimals = 0, suffix = '',
         {suffix && <span>{suffix}</span>}
       </strong>
       <b className="pk-stat-t">{title}</b>
-      <small className="pk-stat-s">{sub}</small>
+      {sub && <small className="pk-stat-s">{sub}</small>}
     </div>
   );
 };
@@ -114,17 +115,24 @@ export const ImpactStats: React.FC = () => {
           sub={s ? `${fmt(s.registered_users)} conductores registrados` : 'Cargando…'}
         />
         <StatCard
-          icon="check"
+          icon="parking"
           run={run && !!s}
           delay={0.1}
+          value={s?.parkings ?? 0}
+          title="Estacionamientos registrados"
+          sub={s ? (s.spaces ? `${fmt(s.spaces)} plazas en CABA` : 'En CABA') : 'Cargando…'}
+        />
+        <StatCard
+          icon="check"
+          run={run && !!s}
+          delay={0.2}
           value={s?.completed_reservations ?? 0}
           title="Reservas completadas"
-          sub={s ? `En ${fmt(s.parkings)} estacionamientos de CABA` : 'Cargando…'}
         />
         <StatCard
           icon="route"
           run={run && !!s}
-          delay={0.2}
+          delay={0.3}
           value={s?.km_avoided ?? 0}
           suffix=" km"
           title="Recorridos evitados"
@@ -133,7 +141,7 @@ export const ImpactStats: React.FC = () => {
         <StatCard
           icon="leaf"
           run={run && !!s}
-          delay={0.3}
+          delay={0.4}
           value={s ? (co2Tons ? s.co2_avoided_kg / 1000 : s.co2_avoided_kg) : 0}
           decimals={co2Tons ? 1 : 0}
           suffix={co2Tons ? ' t' : ' kg'}
