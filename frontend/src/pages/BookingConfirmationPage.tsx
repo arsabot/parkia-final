@@ -20,6 +20,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { Reservation } from '../types';
+import { useI18n } from '../i18n/core';
+import { paymentLabel } from '../i18n/payment';
 import { reservationService } from '../services/reservationService';
 import { Button } from '../components/common/Button';
 import { QRCodeDisplay } from '../components/common/QRCodeDisplay';
@@ -32,6 +34,7 @@ export const BookingConfirmationPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { success, error } = useToast();
+  const { t } = useI18n();
 
   const [reservation, setReservation] = useState<Reservation | null>(
     (location.state as any)?.reservation || null
@@ -61,7 +64,7 @@ export const BookingConfirmationPage: React.FC = () => {
   const copyCode = () => {
     if (reservation?.booking_code) {
       navigator.clipboard.writeText(reservation.booking_code);
-      success('Código de reserva copiado al portapapeles');
+      success(t('confirm.copied'));
     }
   };
 
@@ -75,9 +78,9 @@ export const BookingConfirmationPage: React.FC = () => {
         particleCount: 120,
         spread: 80,
       });
-      success('¡Pago procesado con éxito!');
+      success(t('confirm.paidOk'));
     } catch (err: any) {
-      error(err.message || 'Error al actualizar el pago.');
+      error(err.message || t('confirm.payError'));
     }
   };
 
@@ -107,14 +110,14 @@ export const BookingConfirmationPage: React.FC = () => {
             <CheckCircle2 className="w-10 h-10" />
           </div>
           <h1 className="pk-title text-3xl sm:text-4xl">
-            {isPaid ? '¡Pago y Reserva Confirmados!' : '¡Reserva Confirmada!'}
+            {isPaid ? t('confirm.titlePaid') : t('confirm.title')}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm">
             {isPaid 
-              ? 'Tu plaza está paga y garantizada. Presentá este código al llegar.'
+              ? t('confirm.subPaid')
               : isCash
-              ? 'Tu plaza está reservada. Abonás en efectivo al ingresar en garita.'
-              : 'Tu lugar está reservado. Podés pagar online con Mercado Pago o al llegar.'}
+              ? t('confirm.subCash')
+              : t('confirm.subPending')}
           </p>
         </div>
 
@@ -126,7 +129,7 @@ export const BookingConfirmationPage: React.FC = () => {
             <div className="flex justify-between items-start mb-4">
               <div>
                 <span className="text-[10px] uppercase tracking-widest text-brand-700 dark:text-brand-300 font-bold block">
-                  Código de Reserva
+                  {t('confirm.code')}
                 </span>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="font-mono text-2xl sm:text-3xl font-black tracking-wider text-amber-700 dark:text-amber-300">
@@ -135,7 +138,7 @@ export const BookingConfirmationPage: React.FC = () => {
                   <button
                     onClick={copyCode}
                     className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-                    title="Copiar código"
+                    title={t('confirm.copyCode')}
                   >
                     <Copy className="w-4 h-4" />
                   </button>
@@ -148,7 +151,7 @@ export const BookingConfirmationPage: React.FC = () => {
                     ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/30'
                     : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                 }`}>
-                  {reservation.status === 'cancelled' ? 'Cancelada' : 'Confirmada'}
+                  {reservation.status === 'cancelled' ? t('confirm.cancelled') : t('confirm.confirmed')}
                 </span>
                 {reservation.payment_status === 'refunded' ? (
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 uppercase">
@@ -156,11 +159,11 @@ export const BookingConfirmationPage: React.FC = () => {
                   </span>
                 ) : isPaid ? (
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#009EE3]/20 text-[#009EE3] border border-[#009EE3]/30 uppercase">
-                    ✓ Pagado
+                    {t('misc.paid')}
                   </span>
                 ) : (
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 uppercase">
-                    {isCash ? 'Pago en garita' : 'Pendiente de pago'}
+                    {isCash ? t('confirm.payAtGate') : t('confirm.pendingPay')}
                   </span>
                 )}
               </div>
@@ -185,7 +188,7 @@ export const BookingConfirmationPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-4">
               
               <div>
-                <span className="text-xs text-slate-400 font-medium block">Fecha</span>
+                <span className="text-xs text-slate-400 font-medium block">{t('confirm.date')}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 mt-0.5">
                   <Calendar className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                   {reservation.date}
@@ -193,7 +196,7 @@ export const BookingConfirmationPage: React.FC = () => {
               </div>
 
               <div>
-                <span className="text-xs text-slate-400 font-medium block">Horario</span>
+                <span className="text-xs text-slate-400 font-medium block">{t('confirm.time')}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 mt-0.5">
                   <Clock className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                   {reservation.start_time.slice(0, 5)} - {reservation.end_time.slice(0, 5)} hs
@@ -201,7 +204,7 @@ export const BookingConfirmationPage: React.FC = () => {
               </div>
 
               <div>
-                <span className="text-xs text-slate-400 font-medium block">Plaza asignada</span>
+                <span className="text-xs text-slate-400 font-medium block">{t('confirm.space')}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 mt-0.5">
                   <Layers className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                   <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
@@ -211,7 +214,7 @@ export const BookingConfirmationPage: React.FC = () => {
               </div>
 
               <div>
-                <span className="text-xs text-slate-400 font-medium block">Vehículo / Patente</span>
+                <span className="text-xs text-slate-400 font-medium block">{t('confirm.vehicle')}</span>
                 <span className="text-sm font-bold font-mono text-slate-900 dark:text-white flex items-center gap-1.5 mt-0.5">
                   <Car className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                   {reservation.vehicle_plate}
@@ -220,31 +223,31 @@ export const BookingConfirmationPage: React.FC = () => {
 
               {/* Payment info item 1 */}
               <div>
-                <span className="text-xs text-slate-400 font-medium block">Medio de pago</span>
+                <span className="text-xs text-slate-400 font-medium block">{t('confirm.method')}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 mt-0.5">
                   {paymentMethodLabel === 'Mercado Pago' && <Wallet className="w-4 h-4 text-[#009EE3]" />}
                   {paymentMethodLabel === 'Tarjeta Débito/Crédito' && <CreditCard className="w-4 h-4 text-indigo-500" />}
                   {paymentMethodLabel === 'MODO / Ualá' && <Smartphone className="w-4 h-4 text-teal-500" />}
                   {paymentMethodLabel === 'Efectivo' && <Banknote className="w-4 h-4 text-emerald-500" />}
-                  <span>{paymentMethodLabel}</span>
+                  <span>{paymentLabel(paymentMethodLabel, t)}</span>
                 </span>
               </div>
 
               {/* Payment info item 2 */}
               <div>
-                <span className="text-xs text-slate-400 font-medium block">Estado del pago</span>
+                <span className="text-xs text-slate-400 font-medium block">{t('confirm.payStatus')}</span>
                 <span className="text-sm font-bold flex items-center gap-1.5 mt-0.5">
                   {isPaid ? (
                     <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <CheckCircle2 className="w-4 h-4" /> Acreditado
+                      <CheckCircle2 className="w-4 h-4" /> {t('confirm.credited')}
                     </span>
                   ) : isCash ? (
                     <span className="text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                      <Banknote className="w-4 h-4 text-amber-500" /> Garita / Destino
+                      <Banknote className="w-4 h-4 text-amber-500" /> {t('misc.gateDest')}
                     </span>
                   ) : (
                     <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                      <AlertCircle className="w-4 h-4" /> Pendiente
+                      <AlertCircle className="w-4 h-4" /> {t('misc.pending')}
                     </span>
                   )}
                 </span>
@@ -256,8 +259,8 @@ export const BookingConfirmationPage: React.FC = () => {
             {!isPaid && !isCash && (
               <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="text-xs text-amber-900 dark:text-amber-200">
-                  <span className="font-bold block">Tu reserva tiene pago pendiente</span>
-                  <span>Podés completarlo con Mercado Pago para agilizar tu ingreso directo.</span>
+                  <span className="font-bold block">{t('confirm.pendingTitle')}</span>
+                  <span>{t('confirm.pendingText')}</span>
                 </div>
                 <Button
                   variant="primary"
@@ -266,7 +269,7 @@ export const BookingConfirmationPage: React.FC = () => {
                   leftIcon={<Wallet className="w-4 h-4" />}
                   className="bg-[#009EE3] hover:bg-[#0081B8] text-white shrink-0 shadow-md"
                 >
-                  Pagar con Mercado Pago
+                  {t('confirm.payMp')}
                 </Button>
               </div>
             )}
@@ -276,10 +279,10 @@ export const BookingConfirmationPage: React.FC = () => {
               <QRCodeDisplay
                 value={reservation.booking_code}
                 size={190}
-                title="Pase Digital • Escanear al Ingreso / Egreso"
+                title={t('confirm.passTitle')}
               />
               <p className="text-xs text-slate-600 dark:text-slate-300 max-w-sm mt-3 font-medium">
-                Mostrá este código QR en la garita o terminal de acceso al llegar para validar tu ingreso automático y registrar tu estadía.
+                {t('confirm.passText')}
               </p>
             </div>
 
@@ -287,14 +290,14 @@ export const BookingConfirmationPage: React.FC = () => {
             <div className="p-4 bg-slate-50 dark:bg-parkia-page-dark rounded-2xl border border-slate-200/80 dark:border-parkia-line-dark flex items-center justify-between">
               <div>
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
-                  Total {isPaid ? 'Abonado' : 'Estimado'} ({reservation.total_hours} hs)
+                  {isPaid ? t('confirm.totalPaid', { h: reservation.total_hours }) : t('confirm.totalEst', { h: reservation.total_hours })}
                 </span>
                 <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
                   {isPaid 
-                    ? `✓ Abonado con ${paymentMethodLabel}`
+                    ? t('confirm.paidWith', { m: paymentLabel(paymentMethodLabel, t) })
                     : isCash
-                    ? 'Pago directo en garita/salida'
-                    : 'Abonar online o en garita'}
+                    ? t('confirm.gatePay')
+                    : t('confirm.payOnlineOrGate')}
                 </span>
               </div>
               <span className="text-2xl font-black text-slate-900 dark:text-white">
@@ -311,13 +314,13 @@ export const BookingConfirmationPage: React.FC = () => {
                 className="flex-1"
               >
                 <Button variant="secondary" className="w-full" leftIcon={<Navigation className="w-4 h-4" />}>
-                  Cómo llegar (GPS)
+                  {t('confirm.directions')}
                 </Button>
               </a>
 
               <Link to="/my-reservations" className="flex-1">
                 <Button variant="primary" className="w-full" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Ver mis reservas
+                  {t('confirm.myBookings')}
                 </Button>
               </Link>
             </div>

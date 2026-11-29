@@ -24,6 +24,8 @@ import {
   Leaf
 } from 'lucide-react';
 import { Parking, ParkingSpace } from '../types';
+import { useI18n } from '../i18n/core';
+import { paymentLabel } from '../i18n/payment';
 import { parkingService } from '../services/parkingService';
 import { reservationService } from '../services/reservationService';
 import { useFavorites } from '../context/FavoritesContext';
@@ -70,6 +72,7 @@ export const ParkingDetailPage: React.FC = () => {
   // Solo quien tiene la credencial verificada por un admin puede elegir plazas accesibles
   const hasPermit = Boolean(user?.roles?.includes('disabled'));
   const { toast, success, error } = useToast();
+  const { t } = useI18n();
 
   const [parking, setParking] = useState<Parking | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -132,14 +135,14 @@ export const ParkingDetailPage: React.FC = () => {
         setSelectedImage(data.image_url);
         setEstimatedPrice(Number(data.price_per_hour) * 3);
       } catch (err: any) {
-        error('No se pudo encontrar el estacionamiento.');
+        error(t('booking.notFound'));
         navigate('/search');
       } finally {
         setLoading(false);
       }
     };
     fetchDetail();
-  }, [id, navigate]);
+  }, [id, navigate, t]);
 
   // Sync accessible request if user permit changes
   useEffect(() => {
@@ -153,7 +156,7 @@ export const ParkingDetailPage: React.FC = () => {
     if (!parking) return;
     setValidationError(null);
     if (startTime >= endTime) {
-      setValidationError('La hora de salida debe ser posterior a la de entrada.');
+      setValidationError(t('booking.exitAfterEntry'));
       return;
     }
 
@@ -178,18 +181,18 @@ export const ParkingDetailPage: React.FC = () => {
       if (selectedSpaceId) {
         const currentSpace = spaces.find((s: any) => s.id === selectedSpaceId);
         if (currentSpace && (currentSpace.is_locked_by_other || currentSpace.status === 'locked_by_other')) {
-          toast('La plaza seleccionada fue tomada por otro usuario. Por favor elige otra.', 'warning');
+          toast(t('booking.takenPickOther'), 'warning');
           setSelectedSpaceId(undefined);
           setActiveLockId(null);
           setLockExpiresAt(null);
         }
       }
     } catch (err: any) {
-      setValidationError(err.message || 'Error al comprobar disponibilidad');
+      setValidationError(err.message || t('booking.availError'));
     } finally {
       setIsChecking(false);
     }
-  }, [parking, date, startTime, endTime, sessionId, user?.id, selectedSpaceId, toast]);
+  }, [parking, date, startTime, endTime, sessionId, user?.id, selectedSpaceId, toast, t]);
 
   // Sincronización en tiempo real vía Supabase
   const { broadcastLockChange } = useSpaceLocksRealtime({
@@ -221,7 +224,7 @@ export const ParkingDetailPage: React.FC = () => {
       setLockSecondsLeft(diff);
 
       if (diff === 0) {
-        toast('El tiempo de 5 minutos para completar la reserva ha expirado. La plaza fue liberada.', 'error');
+        toast(t('booking.expired5'), 'error');
         setActiveLockId(null);
         setLockExpiresAt(null);
         setSelectedSpaceId(undefined);
@@ -233,7 +236,7 @@ export const ParkingDetailPage: React.FC = () => {
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
     return () => clearInterval(interval);
-  }, [lockExpiresAt, activeLockId, broadcastLockChange, checkSlots, toast]);
+  }, [lockExpiresAt, activeLockId, broadcastLockChange, checkSlots, toast, t]);
 
   // Liberar bloqueo al abandonar la página
   useEffect(() => {
@@ -294,7 +297,7 @@ export const ParkingDetailPage: React.FC = () => {
       checkSlots();
       toast(res.message, 'info');
     } catch (err: any) {
-      toast(err.message || 'No se pudo seleccionar la plaza.', 'error');
+      toast(err.message || t('booking.selectFail'), 'error');
       checkSlots();
     } finally {
       setIsLocking(false);
@@ -314,7 +317,7 @@ export const ParkingDetailPage: React.FC = () => {
       setLockExpiresAt(null);
       setSelectedSpaceId(undefined);
       broadcastLockChange();
-      toast('Plaza liberada exitosamente.', 'info');
+      toast(t('booking.released'), 'info');
       checkSlots();
     } catch {
       setActiveLockId(null);
@@ -327,7 +330,7 @@ export const ParkingDetailPage: React.FC = () => {
     e.preventDefault();
 
     if (!isAuthenticated) {
-      toast('Debes iniciar sesión para realizar una reserva', 'info');
+      toast(t('booking.loginToBook'), 'info');
       navigate('/login');
       return;
     }
@@ -335,7 +338,7 @@ export const ParkingDetailPage: React.FC = () => {
     if (!parking || validationError) return;
 
     if (!selectedSpaceId) {
-      toast('Por favor selecciona una plaza antes de continuar.', 'warning');
+      toast(t('booking.pickFirst'), 'warning');
       return;
     }
 
@@ -398,14 +401,14 @@ export const ParkingDetailPage: React.FC = () => {
       });
 
       if (paymentStatus === 'paid') {
-        success('¡Pago acreditado y reserva confirmada!');
+        success(t('booking.paidOk'));
       } else {
-        success('¡Reserva confirmada con éxito! Abonás en garita al ingresar.');
+        success(t('booking.cashOkDetail'));
       }
 
       navigate(`/booking/confirmation/${res.reservation.id}`, { state: { reservation: res.reservation } });
     } catch (err: any) {
-      error(err.message || 'No se pudo completar la reserva.');
+      error(err.message || t('booking.bookFail'));
     } finally {
       setIsSubmitting(false);
     }
@@ -452,7 +455,7 @@ export const ParkingDetailPage: React.FC = () => {
               }`}
             >
               <Heart className={`w-4 h-4 ${favorited ? 'fill-rose-500' : ''}`} />
-              <span>{favorited ? 'Guardado' : 'Guardar en Favoritos'}</span>
+              <span>{favorited ? t('booking.saved') : t('booking.save')}</span>
             </button>
           </div>
         </div>
@@ -468,8 +471,8 @@ export const ParkingDetailPage: React.FC = () => {
                 <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                   <Clock className="w-3.5 h-3.5" />
                   {parking.is_24_hours
-                    ? 'Abierto 24 Horas'
-                    : `${parking.opening_time ? parking.opening_time.slice(0, 5) : '08:00'} a ${parking.closing_time ? parking.closing_time.slice(0, 5) : '22:00'} hs`}
+                    ? t('booking.open24')
+                    : t('booking.hoursRange', { from: parking.opening_time ? parking.opening_time.slice(0, 5) : '08:00', to: parking.closing_time ? parking.closing_time.slice(0, 5) : '22:00' })}
                 </span>
               </div>
 
@@ -486,7 +489,7 @@ export const ParkingDetailPage: React.FC = () => {
             {/* Rating & Capacity */}
             <div className="flex items-center gap-4 shrink-0">
               <div className="text-right">
-                <a href="#resenas" className="hover:opacity-80 transition-opacity" title="Ver reseñas"><RatingStars rating={parking.rating} reviewsCount={parking.reviews_count} size="md" /></a>
+                <a href="#resenas" className="hover:opacity-80 transition-opacity" title={t('booking.seeReviews')}><RatingStars rating={parking.rating} reviewsCount={parking.reviews_count} size="md" /></a>
                 <span className="text-xs text-slate-500 dark:text-slate-400 block mt-1">
                   Capacidad: <strong className="text-slate-900 dark:text-white">{parking.capacity}</strong> plazas
                 </span>
@@ -529,9 +532,9 @@ export const ParkingDetailPage: React.FC = () => {
             
             {/* Description */}
             <div className="pk-card pk-reveal rounded-3xl p-6 sm:p-8">
-              <h3 className="pk-title text-lg mb-3">Descripción del Estacionamiento</h3>
+              <h3 className="pk-title text-lg mb-3">{t('booking.descTitle')}</h3>
               <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-                {parking.description || 'Estacionamiento moderno con vigilancia y excelente ubicación céntrica.'}
+                {parking.description || t('booking.descDefault')}
               </p>
 
               {parking.phone && (
@@ -544,14 +547,14 @@ export const ParkingDetailPage: React.FC = () => {
 
             {/* Amenities & Services */}
             <div className="pk-card pk-reveal rounded-3xl p-6 sm:p-8">
-              <h3 className="pk-title text-lg mb-4">Servicios e Instalaciones</h3>
+              <h3 className="pk-title text-lg mb-4">{t('booking.amenities')}</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {parking.is_covered && (
                   <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
                     <span className="pk-icon-tile sm"><Warehouse className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">Techado</h5>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Protección clima</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">{t('booking.covered')}</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{t('booking.coveredD')}</span>
                     </div>
                   </div>
                 )}
@@ -559,8 +562,8 @@ export const ParkingDetailPage: React.FC = () => {
                   <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
                     <span className="pk-icon-tile sm"><ShieldCheck className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">CCTV 24hs</h5>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Monitoreo activo</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">{t('booking.cctv')}</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{t('booking.cctvD')}</span>
                     </div>
                   </div>
                 )}
@@ -568,8 +571,8 @@ export const ParkingDetailPage: React.FC = () => {
                   <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
                     <span className="pk-icon-tile sm"><Zap className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">Carga EV</h5>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Autos eléctricos</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">{t('booking.ev')}</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{t('booking.evD')}</span>
                     </div>
                   </div>
                 )}
@@ -577,8 +580,8 @@ export const ParkingDetailPage: React.FC = () => {
                   <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
                     <span className="pk-icon-tile sm"><Accessibility className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">Accesible</h5>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Rampa y plazas bajas</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">{t('booking.accessible')}</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{t('booking.accessibleD')}</span>
                     </div>
                   </div>
                 )}
@@ -586,8 +589,8 @@ export const ParkingDetailPage: React.FC = () => {
                   <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
                     <span className="pk-icon-tile sm"><Droplets className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">Lavadero</h5>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Servicio opcional</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">{t('booking.wash')}</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{t('booking.washD')}</span>
                     </div>
                   </div>
                 )}
@@ -596,7 +599,7 @@ export const ParkingDetailPage: React.FC = () => {
 
             {/* Location Map */}
             <div className="pk-card pk-reveal rounded-3xl p-6 sm:p-8">
-              <h3 className="pk-title text-lg mb-3">Ubicación Geográfica</h3>
+              <h3 className="pk-title text-lg mb-3">{t('booking.location')}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">{parking.address}, {parking.city}</p>
               <div className="h-72 rounded-2xl overflow-hidden">
                 <LeafletMap
@@ -623,14 +626,14 @@ export const ParkingDetailPage: React.FC = () => {
               {/* Header */}
               <div className="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-parkia-line-dark mb-5">
                 <div>
-                  <span className="text-xs text-slate-400 font-medium block">Tarifa Oficial</span>
+                  <span className="text-xs text-slate-400 font-medium block">{t('booking.officialRate')}</span>
                   <span className="text-2xl font-black text-slate-900 dark:text-white">
                     ${Number(parking.price_per_hour).toLocaleString('es-AR')}
-                    <span className="text-xs text-slate-500 font-normal"> / hora</span>
+                    <span className="text-xs text-slate-500 font-normal"> {t('booking.perHour')}</span>
                   </span>
                 </div>
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                  {parking.available_spaces} lugares libres
+                  {t('misc.freeSpots', { n: parking.available_spaces })}
                 </span>
               </div>
 
@@ -664,12 +667,12 @@ export const ParkingDetailPage: React.FC = () => {
                         className="text-[11px] font-bold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Unlock className="w-3 h-3" />
-                        Liberar plaza
+                        {t('booking.release')}
                       </button>
                     </div>
                     {lockSecondsLeft <= 60 && (
                       <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 mt-1">
-                        Atención: Quedan menos de 60 segundos para confirmar antes de que la plaza vuelva a estar disponible.
+                        {t('booking.hurry')}
                       </p>
                     )}
                   </div>
@@ -679,14 +682,14 @@ export const ParkingDetailPage: React.FC = () => {
                 <div className="p-3 bg-brand-50 dark:bg-brand-950/40 rounded-2xl border border-brand-100 dark:border-brand-900/60 flex items-start gap-2.5 text-xs text-brand-900 dark:text-brand-200">
                   <Info className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0 mt-0.5" />
                   <div>
-                    Al seleccionar una plaza disponible, queda protegida exclusivamente para vos durante 5 minutos en tiempo real.
+                    {t('booking.lockInfoDetail')}
                   </div>
                 </div>
 
                 <div>
                   <label htmlFor="detail-booking-date" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                     <Calendar className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
-                    Fecha de Entrada
+                    {t('booking.entryDate')}
                   </label>
                   <input
                     id="detail-booking-date"
@@ -703,7 +706,7 @@ export const ParkingDetailPage: React.FC = () => {
                   <div>
                     <label htmlFor="detail-booking-start" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                       <Clock className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
-                      Entrada
+                      {t('booking.entry')}
                     </label>
                     <input
                       id="detail-booking-start"
@@ -717,7 +720,7 @@ export const ParkingDetailPage: React.FC = () => {
                   <div>
                     <label htmlFor="detail-booking-end" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                       <Clock className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
-                      Salida
+                      {t('booking.exit')}
                     </label>
                     <input
                       id="detail-booking-end"
@@ -743,11 +746,11 @@ export const ParkingDetailPage: React.FC = () => {
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
                       <span className="flex items-center gap-1">
                         <Layers className="w-3.5 h-3.5 text-[var(--pk-acc)]" aria-hidden="true" />
-                        Plaza asignada
+                        {t('booking.assigned')}
                       </span>
                       {isLocking && (
                         <span className="text-[10px] text-[var(--pk-acc)] animate-pulse font-bold">
-                          Protegiendo plaza...
+                          {t('booking.protecting')}
                         </span>
                       )}
                     </label>
@@ -756,7 +759,7 @@ export const ParkingDetailPage: React.FC = () => {
                       selectedId={selectedSpaceId}
                       onSelect={handleSelectSpace}
                       onSelectLocked={() => {
-                        toast('Esta plaza acaba de ser seleccionada por otro usuario. Elegí otra plaza disponible.', 'warning');
+                        toast(t('booking.justTaken'), 'warning');
                       }}
                       hasPermit={hasPermit}
                       gridClassName="grid-cols-4 sm:grid-cols-5"
@@ -770,7 +773,7 @@ export const ParkingDetailPage: React.FC = () => {
                   <div>
                     <label htmlFor="detail-booking-plate" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1">
                       <Car className="w-3.5 h-3.5 text-[var(--pk-acc)]" aria-hidden="true" />
-                      Patente
+                      {t('booking.plate')}
                     </label>
                     <input
                       id="detail-booking-plate"
@@ -784,14 +787,14 @@ export const ParkingDetailPage: React.FC = () => {
                   </div>
                   <div>
                     <label htmlFor="detail-booking-model" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                      Vehículo
+                      {t('booking.vehicle')}
                     </label>
                     <input
                       id="detail-booking-model"
                       type="text"
                       value={vehicleModel}
                       onChange={(e) => setVehicleModel(e.target.value)}
-                      placeholder="Ej: Toyota Corolla"
+                      placeholder={t('booking.modelPh')}
                       className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[40px]"
                     />
                   </div>
@@ -815,8 +818,8 @@ export const ParkingDetailPage: React.FC = () => {
                 {/* Pricing Summary */}
                 <div className="p-4 bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-2xl text-slate-900 dark:text-white space-y-2 mt-4 shadow-lg">
                   <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span>Duración ({durationHours.toFixed(1)} hs):</span>
-                    <strong className="text-slate-900 dark:text-white font-medium">{selectedMethod}</strong>
+                    <span>{t('booking.durationParen', { h: durationHours.toFixed(1) })}</span>
+                    <strong className="text-slate-900 dark:text-white font-medium">{paymentLabel(selectedMethod, t)}</strong>
                   </div>
 
                   {/* Park for Good: Descuento 10% Green Points (F3) */}
@@ -825,14 +828,14 @@ export const ParkingDetailPage: React.FC = () => {
                       <div className="flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-300">
                         <span className="flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
-                          Descuento Green Points ({greenPointsInfo.discount_percent}%)
+                          {t('booking.gpDiscount', { p: greenPointsInfo.discount_percent })}
                         </span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-black">
                           -${Number(greenPointsInfo.discount_amount).toLocaleString('es-AR')}
                         </span>
                       </div>
                       <p className="text-[10px] text-emerald-800/80 dark:text-emerald-200/80">
-                        Canje de 100 puntos • Absorbido por PARKIA (el dueño cobra su 85% sobre el precio completo)
+                        {t('booking.gpAbsorbed')}
                       </p>
                     </div>
                   )}
@@ -840,7 +843,7 @@ export const ParkingDetailPage: React.FC = () => {
                   <div className="flex justify-between items-center text-sm border-t border-slate-800 dark:border-parkia-line-dark pt-2">
                     <div>
                       <span className="font-semibold block">
-                        {selectedMethod === 'Efectivo' ? 'Abonás en garita:' : 'Total a pagar:'}
+                        {selectedMethod === 'Efectivo' ? t('booking.payAtGate') : t('booking.totalToPay')}
                       </span>
                       {greenPointsInfo?.eligible && (
                         <span className="text-xs text-slate-500 dark:text-slate-400 line-through">
@@ -861,12 +864,12 @@ export const ParkingDetailPage: React.FC = () => {
                   disabled={!!validationError}
                   className="w-full py-3.5 font-bold text-base shadow-lg shadow-emerald-600/25"
                 >
-                  {selectedMethod === 'Efectivo' ? 'Confirmar Reserva' : 'Pagar y Reservar'}
+                  {selectedMethod === 'Efectivo' ? t('booking.confirm') : t('booking.payAndBook')}
                 </Button>
 
                 <p className="text-center text-[11px] text-slate-500 dark:text-slate-400 font-medium inline-flex items-center justify-center gap-1.5 w-full">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Cancelación gratuita • Confirmación instantánea</span>
+                  <span>{t('booking.freeCancelInstant')}</span>
                 </p>
               </form>
             </div>

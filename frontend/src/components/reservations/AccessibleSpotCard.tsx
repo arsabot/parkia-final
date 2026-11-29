@@ -1,5 +1,6 @@
 import React from 'react';
 import { Accessibility } from 'lucide-react';
+import { useI18n } from '../../i18n/core';
 
 interface AccessibleSpotCardProps {
   checked: boolean;
@@ -12,6 +13,7 @@ export const AccessibleSpotCard: React.FC<AccessibleSpotCardProps> = ({
   onChange,
   hasPermit,
 }) => {
+  const { t } = useI18n();
   return (
     <div
       onClick={() => onChange(!checked)}
@@ -35,16 +37,16 @@ export const AccessibleSpotCard: React.FC<AccessibleSpotCardProps> = ({
             onClick={(e) => e.stopPropagation()}
           />
           <span className="text-sm font-bold text-slate-900 dark:text-white">
-            Necesito un cajón accesible
+            {t('space.needAcc')}
           </span>
           {hasPermit && (
             <span className="text-[10px] font-extrabold uppercase bg-blue-200/80 dark:bg-blue-900/60 text-blue-900 dark:text-blue-200 px-1.5 py-0.5 rounded">
-              CUD Verificado
+              {t('space.cudOk')}
             </span>
           )}
         </div>
         <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-          Te reservamos un cajón más ancho, cerca de la salida y sin escaleras. Mostrá tu credencial al llegar: no te pedimos documentos en la app.
+          {t('space.accInfo')}
         </p>
       </div>
     </div>

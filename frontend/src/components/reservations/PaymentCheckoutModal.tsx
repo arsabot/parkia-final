@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useI18n } from '../../i18n/core';
 import { 
   CreditCard, 
   CheckCircle2, 
@@ -41,6 +42,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   lockExpiresAt,
   onPaymentSuccess,
 }) => {
+  const { t } = useI18n();
   const [processing, setProcessing] = useState(false);
   const [step, setStep] = useState<'checkout' | 'processing' | 'success'>('checkout');
   const [copiedAlias, setCopiedAlias] = useState(false);
@@ -100,7 +102,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   const handleProcessPayment = async () => {
     if (processing) return;
     if (timeLeft <= 0) {
-      alert('El tiempo para completar la reserva ha expirado. Por favor, vuelve a seleccionar una plaza disponible.');
+      alert(t('pay.expired'));
       onClose();
       return;
     }
@@ -154,7 +156,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
             {method === 'Tarjeta Débito/Crédito' && (
               <span className="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-black text-xs uppercase tracking-wider flex items-center gap-1.5">
                 <CreditCard className="w-3.5 h-3.5" />
-                Tarjeta Débito / Crédito
+                {t('pay.cardBadge')}
               </span>
             )}
             {method === 'MODO / Ualá' && (
@@ -166,10 +168,10 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
             {method === 'Efectivo' && (
               <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-black text-xs uppercase tracking-wider flex items-center gap-1.5">
                 <Banknote className="w-3.5 h-3.5" />
-                Pago en Garita / Rapipago
+                {t('pay.cashBadge')}
               </span>
             )}
-            <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">• Checkout Seguro</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">{t('pay.secure')}</span>
           </div>
 
           <div className="flex items-center gap-1 text-xs font-mono font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800">
@@ -184,12 +186,12 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
         {/* Order Summary Strip */}
         <div className="p-4 bg-slate-100/90 dark:bg-parkia-page-dark rounded-2xl border border-slate-200 dark:border-parkia-line-dark flex items-center justify-between">
           <div>
-            <span className="text-xs text-slate-500 dark:text-slate-400 block">Estacionamiento</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 block">{t('pay.parking')}</span>
             <strong className="text-sm text-slate-900 dark:text-white font-extrabold">{parkingName}</strong>
-            <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">{durationHours.toFixed(1)} horas de estadía</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">{t('pay.hoursStay', { h: durationHours.toFixed(1) })}</span>
           </div>
           <div className="text-right">
-            <span className="text-xs text-slate-500 dark:text-slate-400 block">Total a pagar</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 block">{t('pay.totalToPay')}</span>
             <span className="text-2xl font-black text-slate-900 dark:text-white">
               ${amount.toLocaleString('es-AR')}
             </span>
@@ -209,8 +211,8 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   MP
                 </div>
                 <div>
-                  <h4 className="font-extrabold text-sm leading-tight">Checkout Oficial Mercado Pago</h4>
-                  <p className="text-[11px] text-white/80">Acreditación instantánea y comprobante digital</p>
+                  <h4 className="font-extrabold text-sm leading-tight">{t('pay.mpOfficial')}</h4>
+                  <p className="text-[11px] text-white/80">{t('pay.mpInstant')}</p>
                 </div>
               </div>
               <ShieldCheck className="w-5 h-5 text-white/90 shrink-0" />
@@ -219,7 +221,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
             {/* Payment Sub-options Selector */}
             <div className="space-y-2">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Seleccioná cómo querés pagar con Mercado Pago:
+                {t('pay.mpChoose')}
               </label>
 
               {/* Option 1: Dinero en cuenta */}
@@ -239,15 +241,15 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   </div>
                   <div>
                     <strong className="text-sm text-slate-900 dark:text-white block font-bold">
-                      Dinero en cuenta Mercado Pago
+                      {t('pay.mpMoney')}
                     </strong>
                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Saldo disponible: <strong className="text-emerald-600 dark:text-emerald-400">$185.400</strong> (Débito inmediato)
+                      {t('pay.balance')} <strong className="text-emerald-600 dark:text-emerald-400">$185.400</strong> {t('pay.instantDebit')}
                     </span>
                   </div>
                 </div>
                 <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
-                  Inmediato
+                  {t('pay.immediate')}
                 </span>
               </div>
 
@@ -271,7 +273,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                       Visa Débito **** 4242
                     </strong>
                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Tarjeta vinculada a tu cuenta de Mercado Pago
+                      {t('pay.linkedCard')}
                     </span>
                   </div>
                 </div>
@@ -295,10 +297,10 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   </div>
                   <div>
                     <strong className="text-sm text-slate-900 dark:text-white block font-bold">
-                      Escanear QR con la app de Mercado Pago
+                      {t('pay.scanQr')}
                     </strong>
                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Abrí la app en tu celular y escaneá en pantalla
+                      {t('pay.openApp')}
                     </span>
                   </div>
                 </div>
@@ -317,10 +319,10 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   />
                 </div>
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  Escaneá para abonar ${amount.toLocaleString('es-AR')}
+                  {t('pay.scanToPay', { amount: '$' + amount.toLocaleString('es-AR') })}
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Acepta dinero en cuenta y tarjetas desde Mercado Pago
+                  {t('pay.mpAccepts')}
                 </span>
               </div>
             )}
@@ -344,11 +346,11 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               </div>
               <div className="flex justify-between items-end text-xs">
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase">Titular</span>
-                  <span className="font-bold tracking-wider">{cardName || 'NOMBRE Y APELLIDO'}</span>
+                  <span className="text-[10px] text-slate-400 block uppercase">{t('pay.holder')}</span>
+                  <span className="font-bold tracking-wider">{cardName || t('pay.namePh')}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] text-slate-400 block uppercase">Vence</span>
+                  <span className="text-[10px] text-slate-400 block uppercase">{t('pay.expires')}</span>
                   <span className="font-mono font-bold">{cardExpiry || 'MM/AA'}</span>
                 </div>
               </div>
@@ -369,7 +371,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Número de Tarjeta
+                  {t('pay.cardNumber')}
                 </label>
                 <input
                   type="text"
@@ -382,13 +384,13 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Nombre y Apellido del Titular
+                  {t('pay.holderName')}
                 </label>
                 <input
                   type="text"
                   value={cardName}
                   onChange={(e) => setCardName(e.target.value.toUpperCase())}
-                  placeholder="COMO FIGURA EN LA TARJETA"
+                  placeholder={t('pay.asOnCard')}
                   className="w-full text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white uppercase focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
@@ -396,7 +398,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                    Vencimiento
+                    {t('pay.expiry')}
                   </label>
                   <input
                     type="text"
@@ -408,7 +410,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                    Código de Seguridad (CVV)
+                    {t('pay.cvv')}
                   </label>
                   <input
                     type="password"
@@ -430,19 +432,19 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
         {method === 'MODO / Ualá' && step === 'checkout' && (
           <div className="space-y-4">
             <div className="p-4 bg-teal-50 dark:bg-teal-950/40 rounded-2xl border border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-200 text-xs">
-              <strong>Transferencia Inmediata Interoperable:</strong> Transferí desde cualquier billetera bancaria o MODO / Ualá al alias oficial de PARKIA.
+              <strong>{t('pay.transferTitle')}</strong> {t('pay.transferText')}
             </div>
 
             <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-parkia-line-dark space-y-3">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-parkia-line-dark">
-                <span className="text-xs text-slate-500 dark:text-slate-400">Alias CBU / CVU:</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{t('pay.alias')}</span>
                 <div className="flex items-center gap-2">
                   <span className="font-mono font-bold text-slate-900 dark:text-white text-sm">parkia.oficial.mp</span>
                   <button
                     type="button"
                     onClick={handleCopyAlias}
                     className="p-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 transition-colors"
-                    title="Copiar alias"
+                    title={t('pay.copyAlias')}
                   >
                     {copiedAlias ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
@@ -450,7 +452,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               </div>
 
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-parkia-line-dark">
-                <span className="text-xs text-slate-500 dark:text-slate-400">Titular de Cuenta:</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{t('pay.accountHolder')}</span>
                 <span className="font-bold text-slate-900 dark:text-white text-xs">PARKIA ARGENTINA S.A.</span>
               </div>
 
@@ -468,21 +470,21 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
         {method === 'Efectivo' && step === 'checkout' && (
           <div className="space-y-4">
             <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200 text-xs leading-relaxed">
-              <strong>Pago Presencial Garantizado:</strong> Tu plaza queda reservada con garantía de disponibilidad. Al llegar a la garita del estacionamiento, mostrás tu código QR y abonás en efectivo los <strong>${amount.toLocaleString('es-AR')}</strong> directamente al operador o en Rapipago / Pago Fácil.
+              <strong>{t('pay.cashTitle')}</strong> {t('pay.cashText', { amount: '$' + amount.toLocaleString('es-AR') })}
             </div>
 
             <div className="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-parkia-line-dark text-xs space-y-2">
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Sin recargos ni comisiones extra</span>
+                <span>{t('pay.noFees')}</span>
               </div>
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Ticket fiscal y comprobante entregado en garita</span>
+                <span>{t('pay.receipt')}</span>
               </div>
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Cancelación gratuita hasta el momento del ingreso</span>
+                <span>{t('pay.freeCancel')}</span>
               </div>
             </div>
           </div>
@@ -495,10 +497,10 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
           <div className="py-8 flex flex-col items-center justify-center text-center space-y-3 animate-fade-in">
             <div className="w-14 h-14 rounded-full border-4 border-slate-200 border-t-[#009EE3] animate-spin" />
             <h4 className="pk-title text-base">
-              {method === 'Mercado Pago' ? 'Conectando con Mercado Pago...' : 'Procesando pago seguro...'}
+              {method === 'Mercado Pago' ? t('pay.connectingMp') : t('pay.processing')}
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Validando transacción y asignando tu cochera en tiempo real...
+              {t('pay.validating')}
             </p>
           </div>
         )}
@@ -509,10 +511,10 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               <Check className="w-8 h-8" />
             </div>
             <h4 className="pk-title text-lg">
-              {method === 'Efectivo' ? '¡Reserva Confirmada!' : '¡Pago Aprobado con Éxito!'}
+              {method === 'Efectivo' ? t('pay.bookedOk') : t('pay.paidOk')}
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
-              Tu pase digital QR ya fue generado y enviado a tu cuenta.
+              {t('pay.qrSent')}
             </p>
           </div>
         )}
@@ -526,7 +528,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               onClick={onClose}
               className="flex-1"
             >
-              Volver
+              {t('pay.back')}
             </Button>
             <Button
               type="button"
@@ -535,8 +537,8 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               disabled={processing}
               className="flex-1 bg-[#A3E635] hover:bg-[#92D425] text-slate-950 font-extrabold border-none shadow-md shadow-lime-500/20"
             >
-              {method === 'Mercado Pago' ? `Pagar $${amount.toLocaleString('es-AR')} con MP` : (
-                method === 'Efectivo' ? 'Confirmar Reserva' : `Pagar $${amount.toLocaleString('es-AR')}`
+              {method === 'Mercado Pago' ? t('pay.payWithMp', { amount: '$' + amount.toLocaleString('es-AR') }) : (
+                method === 'Efectivo' ? t('pay.confirm') : t('pay.payAmount', { amount: '$' + amount.toLocaleString('es-AR') })
               )}
             </Button>
           </div>

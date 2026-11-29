@@ -803,8 +803,8 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "14px" }}>
-            <Link to="/register" className="pkc-cta" style={{ background: "var(--acc,#A3E635)", color: "var(--on-acc,#05080F)", fontWeight: 800, fontSize: "18px", textDecoration: "none", padding: "18px 30px", borderRadius: "14px", boxShadow: "0 10px 34px rgba(var(--acc-rgb,163,230,53),.35)" }}>Sumar mi estacionamiento</Link>
-            <Link to="/admin" style={{ border: "1.5px solid rgba(var(--fg-rgb,255,255,255),.2)", color: "var(--tx,#FFFFFF)", fontWeight: 700, fontSize: "18px", textDecoration: "none", padding: "17px 28px", borderRadius: "14px" }}>Ir al panel de administración</Link>
+            <Link to="/register" className="pkc-cta" style={{ background: "var(--acc,#A3E635)", color: "var(--on-acc,#05080F)", fontWeight: 800, fontSize: "18px", textDecoration: "none", padding: "18px 30px", borderRadius: "14px", boxShadow: "0 10px 34px rgba(var(--acc-rgb,163,230,53),.35)" }}>{t('landing.ownersCta')}</Link>
+            <Link to="/admin" style={{ border: "1.5px solid rgba(var(--fg-rgb,255,255,255),.2)", color: "var(--tx,#FFFFFF)", fontWeight: 700, fontSize: "18px", textDecoration: "none", padding: "17px 28px", borderRadius: "14px" }}>{t('landing.ownersAdmin')}</Link>
           </div>
         </div>
       </section>

@@ -8,21 +8,23 @@ import { useToast } from '../../context/ToastContext';
 import { publicReviewerName, reviewService } from '../../services/reviewService';
 import type { Review, ReviewEligibility } from '../../types';
 import './parkingReviews.css';
+import { useI18n, type TKey } from '../../i18n/core';
 
-const LABELS = ['', 'Muy malo', 'Malo', 'Regular', 'Muy bueno', 'Excelente'];
+const LABELS: TKey[] = ['rev.l1', 'rev.l1', 'rev.l2', 'rev.l3', 'rev.l4', 'rev.l5'];
 
 const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = ({ value, onChange }) => {
+  const { t } = useI18n();
   const [hover, setHover] = useState(0);
   const shown = hover || value;
   return (
-    <div className="pkr-picker" role="radiogroup" aria-label="Puntaje" onMouseLeave={() => setHover(0)}>
+    <div className="pkr-picker" role="radiogroup" aria-label={t('rev.score')} onMouseLeave={() => setHover(0)}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
           role="radio"
           aria-checked={value === n}
-          aria-label={`${n} ${n === 1 ? 'estrella' : 'estrellas'}: ${LABELS[n]}`}
+          aria-label={n === 1 ? t('rev.starAriaOne', { label: t(LABELS[n]) }) : t('rev.starAria', { n, label: t(LABELS[n]) })}
           className={n <= shown ? 'on' : ''}
           onMouseEnter={() => setHover(n)}
           onClick={() => onChange(n)}
@@ -30,7 +32,7 @@ const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = (
           <Star size={30} />
         </button>
       ))}
-      <span className="pkr-picker-l">{shown ? LABELS[shown] : 'Elegí de 1 a 5 estrellas'}</span>
+      <span className="pkr-picker-l">{shown ? t(LABELS[shown]) : t('rev.pick')}</span>
     </div>
   );
 };
@@ -43,9 +45,9 @@ const Stars: React.FC<{ n: number; size?: number }> = ({ n, size = 16 }) => (
   </span>
 );
 
-const when = (iso: string) => {
+const when = (iso: string, locale: string) => {
   const d = new Date((iso || '').replace(' ', 'T'));
-  return isNaN(d.getTime()) ? '' : d.toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return isNaN(d.getTime()) ? '' : d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
 interface Props {
@@ -56,6 +58,7 @@ interface Props {
 export const ParkingReviews: React.FC<Props> = ({ parkingId, onRatingChange }) => {
   const { isAuthenticated, user } = useAuth();
   const { success, error } = useToast();
+  const { t, locale } = useI18n();
   const location = useLocation();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
@@ -107,22 +110,22 @@ export const ParkingReviews: React.FC<Props> = ({ parkingId, onRatingChange }) =
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rating) return error('Elegí un puntaje de 1 a 5 estrellas.');
-    if (comment.trim().length < 10) return error('Contanos un poco más: al menos 10 caracteres.');
+    if (!rating) return error(t('rev.errScore'));
+    if (comment.trim().length < 10) return error(t('rev.errShort'));
     setSending(true);
     try {
       const mine = elig?.my_review;
       const saved = mine
         ? await reviewService.updateReview(mine.id, { rating, comment: comment.trim() })
         : await reviewService.createReview({ parking: parkingId, rating, comment: comment.trim() });
-      success(mine ? '¡Actualizaste tu reseña!' : '¡Gracias por tu reseña! Ya se ve en la calificación.');
+      success(mine ? t('rev.updated') : t('rev.thanks'));
       setEditing(false);
-      setElig({ can_review: false, reason: 'Ya dejaste tu reseña. Podés editarla cuando quieras.', my_review: saved });
+      setElig({ can_review: false, reason: t('rev.already'), my_review: saved });
       const list = await load();
       const avg = list.length ? list.reduce((a, r) => a + r.rating, 0) / list.length : 0;
       onRatingChange?.(Math.round(avg * 10) / 10, list.length);
     } catch (err) {
-      error(err instanceof Error ? err.message : 'No se pudo guardar la reseña.');
+      error(err instanceof Error ? err.message : t('rev.saveFail'));
     } finally {
       setSending(false);
     }
@@ -137,8 +140,8 @@ export const ParkingReviews: React.FC<Props> = ({ parkingId, onRatingChange }) =
       <header className="pkr-head">
         <span className="pk-icon-tile"><MessageSquareText size={22} /></span>
         <div>
-          <h3>Reseñas</h3>
-          <p>Opiniones reales: solo reseñan quienes completaron una reserva acá.</p>
+          <h3>{t('rev.title')}</h3>
+          <p>{t('rev.sub')}</p>
         </div>
       </header>
 
@@ -146,7 +149,7 @@ export const ParkingReviews: React.FC<Props> = ({ parkingId, onRatingChange }) =
         <div className="pkr-avg">
           <strong>{stats.count ? stats.avg.toFixed(1) : '—'}</strong>
           <Stars n={stats.avg} size={20} />
-          <small>{stats.count} {stats.count === 1 ? 'reseña' : 'reseñas'}</small>
+          <small>{stats.count === 1 ? t('rev.one') : t('rev.many', { n: stats.count })}</small>
         </div>
         <div className="pkr-dist">
           {stats.dist.map(({ n, c }) => (
@@ -163,12 +166,12 @@ export const ParkingReviews: React.FC<Props> = ({ parkingId, onRatingChange }) =
       {/* Escribir o editar la propia reseña */}
       {!isAuthenticated ? (
         <div className="pkr-note">
-          <Link to="/login" state={{ from: location }} className="pk-btn-ghost">Iniciá sesión</Link>
-          <span>para dejar tu reseña si ya estacionaste acá.</span>
+          <Link to="/login" state={{ from: location }} className="pk-btn-ghost">{t('rev.login')}</Link>
+          <span>{t('rev.loginTail')}</span>
         </div>
       ) : formOpen ? (
         <form className="pkr-form pk-in" onSubmit={submit}>
-          <b>{elig?.my_review ? 'Editá tu reseña' : '¿Qué te pareció este estacionamiento?'}</b>
+          <b>{elig?.my_review ? t('rev.editYours') : t('rev.question')}</b>
           <StarPicker value={rating} onChange={setRating} />
           <textarea
             className="pk-input"
@@ -176,21 +179,21 @@ export const ParkingReviews: React.FC<Props> = ({ parkingId, onRatingChange }) =
             maxLength={1000}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="Contá cómo fue tu experiencia: acceso, seguridad, limpieza, atención…"
+            placeholder={t('rev.placeholder')}
             aria-label="Tu comentario"
           />
           <div className="pkr-form-foot">
             <small>{comment.trim().length}/1000</small>
             {editing && (
-              <button type="button" className="pk-btn-ghost" onClick={() => setEditing(false)}>Cancelar</button>
+              <button type="button" className="pk-btn-ghost" onClick={() => setEditing(false)}>{t('rev.cancel')}</button>
             )}
-            <button type="submit" className="pk-btn" disabled={sending}>{sending ? 'Publicando…' : elig?.my_review ? 'Guardar cambios' : 'Publicar reseña'}</button>
+            <button type="submit" className="pk-btn" disabled={sending}>{sending ? t('rev.publishing') : elig?.my_review ? t('rev.saveChanges') : t('rev.publish')}</button>
           </div>
         </form>
       ) : elig?.my_review ? (
         <div className="pkr-note mine">
-          <span>Ya dejaste tu reseña ({elig.my_review.rating}★).</span>
-          <button type="button" className="pk-btn-ghost" onClick={startEdit}><PencilLine size={16} /> Editar</button>
+          <span>{t('rev.yours', { r: elig.my_review.rating })}</span>
+          <button type="button" className="pk-btn-ghost" onClick={startEdit}><PencilLine size={16} /> {t('rev.edit')}</button>
         </div>
       ) : elig ? (
         <div className="pkr-note"><span>{elig.reason}</span></div>
@@ -198,9 +201,9 @@ export const ParkingReviews: React.FC<Props> = ({ parkingId, onRatingChange }) =
 
       {/* Lista */}
       {loading ? (
-        <p className="pkr-empty">Cargando reseñas…</p>
+        <p className="pkr-empty">{t('rev.loading')}</p>
       ) : reviews.length === 0 ? (
-        <p className="pkr-empty">Todavía no hay reseñas. ¡Completá una reserva y sé la primera persona en opinar!</p>
+        <p className="pkr-empty">{t('rev.empty')}</p>
       ) : (
         <ul className="pkr-list">
           {shown.map((r) => (
@@ -208,8 +211,8 @@ export const ParkingReviews: React.FC<Props> = ({ parkingId, onRatingChange }) =
               <span className="pkr-av" aria-hidden="true">{(r.user_name || 'P').trim()[0]?.toUpperCase()}</span>
               <div>
                 <div className="pkr-li-head">
-                  <b>{publicReviewerName(r.user_name)}{r.user === user?.id && <em> · Vos</em>}</b>
-                  <small>{when(r.created_at)}</small>
+                  <b>{publicReviewerName(r.user_name)}{r.user === user?.id && <em>{t('rev.you')}</em>}</b>
+                  <small>{when(r.created_at, locale)}</small>
                 </div>
                 <Stars n={r.rating} size={15} />
                 <p>{r.comment}</p>
@@ -220,7 +223,7 @@ export const ParkingReviews: React.FC<Props> = ({ parkingId, onRatingChange }) =
       )}
       {reviews.length > 4 && (
         <button type="button" className="pk-btn-ghost pkr-more" onClick={() => setShowAll((v) => !v)}>
-          {showAll ? 'Ver menos' : `Ver las ${reviews.length} reseñas`}
+          {showAll ? t('rev.less') : t('rev.all', { n: reviews.length })}
         </button>
       )}
     </section>
