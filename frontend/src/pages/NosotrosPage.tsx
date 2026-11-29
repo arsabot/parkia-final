@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RoadSvg } from './nosotros/RoadSvg';
+import { PARTNERS } from '../data/partners';
 import './nosotros/nosotros.css';
 import './contacto/contacto.css';
 
@@ -43,7 +44,7 @@ const VALUES: Value[] = [
   { titulo: 'Simplicidad', texto: 'Creemos que estacionar no debería ser complicado. Buscamos simplificar cada paso para que encontrar un lugar sea rápido y sin vueltas.', foto: '/nosotros/valores/simplicidad.jpg', pos: '80% 40%' },
   { titulo: 'Inclusión', texto: 'Queremos construir una plataforma para todos: conductores, estacionamientos grandes y pequeños, y personas con distintas necesidades de accesibilidad.', foto: '/nosotros/valores/inclusion.jpg', pos: '88% 30%', azul: true },
   { titulo: 'Confianza', texto: 'La transparencia es fundamental. Trabajamos para que cada persona conozca los precios, horarios y disponibilidad antes de reservar.', foto: '/nosotros/valores/confianza.jpg', pos: '45% 40%', azul: true },
-  { titulo: 'Compromiso con el ambiente', texto: 'Creemos que la tecnología también puede ayudar a construir ciudades más sustentables, reduciendo recorridos innecesarios y promoviendo acciones positivas.', foto: '/nosotros/valores/ambiente.jpg', pos: '60% 50%' },
+  { titulo: 'Compromiso', texto: 'Creemos que la tecnología también puede ayudar a construir ciudades más sustentables, reduciendo recorridos innecesarios y promoviendo acciones positivas.', foto: '/nosotros/valores/ambiente.jpg', pos: '60% 50%' },
   { titulo: 'Trabajo en equipo', texto: 'Creemos en el valor de las ideas compartidas. Escuchamos, colaboramos y aprendemos juntos para construir mejores soluciones.', foto: '/nosotros/valores/equipo.jpg', pos: '50% 40%' },
 ];
 
@@ -183,10 +184,16 @@ export const NosotrosPage: React.FC = () => {
 
       {/* ---------- Equipo ---------- */}
       <section id="equipo" className="pkn-team">
-        <div className="pkn-twrap">
-          <div className="pkn-tcol pkn-rv">
+        <figure className="pkn-photo pkn-rv">
+          <img src="/nosotros/equipo.jpg" alt="El equipo de PARKIA con sus certificados de Fundación Pescar" loading="lazy" />
+          <span className="pkn-photo-tint" aria-hidden="true" />
+          <figcaption>
             <Pill href="#equipo">El equipo</Pill>
             <h2 className="pkn-h2">Nuestros <span>Parkers</span></h2>
+          </figcaption>
+        </figure>
+        <div className="pkn-twrap">
+          <div className="pkn-tcol pkn-rv">
             <p className="pkn-tlead">Detrás de PARKIA, hay un equipo unido por el compromiso de aprender, crear y transformar.</p>
             <div className="pkn-tt" role="tablist" aria-label="Sobre el equipo">
               {TEAM_TABS.map((label, i) => (
@@ -247,6 +254,20 @@ export const NosotrosPage: React.FC = () => {
               })}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ---------- Nos acompañan ---------- */}
+      <section className="pkn-partners" aria-labelledby="pkn-partners-t">
+        <div className="pkn-pwrap pkn-rv">
+          <h2 id="pkn-partners-t" className="pkn-h2">Nos <span>acompañan</span></h2>
+          <ul className="pkn-plogos">
+            {PARTNERS.map((p) => (
+              <li key={p.name} title={p.name}>
+                <img src={p.logo} alt={p.name} loading="lazy" />
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
