@@ -83,7 +83,7 @@ export const BookingConfirmationPage: React.FC = () => {
 
   if (loading || !reservation) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-parkia-page-dark">
+      <div className="pk-bg min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 dark:border-brand-400"></div>
       </div>
     );
@@ -98,7 +98,7 @@ export const BookingConfirmationPage: React.FC = () => {
   )}`;
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-parkia-page-dark py-12 px-4 sm:px-6 lg:px-8 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-12 px-4 sm:px-6 lg:px-8 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-xl mx-auto space-y-6 animate-fade-in">
         
         {/* Top Success Banner */}
@@ -106,7 +106,7 @@ export const BookingConfirmationPage: React.FC = () => {
           <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/20 animate-scale-in">
             <CheckCircle2 className="w-10 h-10" />
           </div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h1 className="pk-title text-3xl sm:text-4xl">
             {isPaid ? '¡Pago y Reserva Confirmados!' : '¡Reserva Confirmada!'}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm">
@@ -119,7 +119,7 @@ export const BookingConfirmationPage: React.FC = () => {
         </div>
 
         {/* Digital Boarding Pass / Ticket Card */}
-        <div className="bg-white dark:bg-parkia-card-dark rounded-3xl shadow-xl border border-slate-200 dark:border-parkia-line-dark overflow-hidden relative transition-colors">
+        <div className="pk-card rounded-3xl shadow-xl overflow-hidden relative transition-colors">
           
           {/* Top Header of Ticket */}
           <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-brand-950 text-white p-6 sm:p-7">
@@ -175,9 +175,9 @@ export const BookingConfirmationPage: React.FC = () => {
 
           {/* Perforated Divider Visual */}
           <div className="relative flex items-center justify-between px-4 -my-3 z-10">
-            <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-parkia-page-dark -ml-7 shadow-inner" />
+            <div className="w-6 h-6 rounded-full bg-[var(--pk-bg0)] -ml-7 shadow-inner" />
             <div className="flex-1 border-t-2 border-dashed border-slate-200 dark:border-parkia-line-dark mx-2" />
-            <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-parkia-page-dark -mr-7 shadow-inner" />
+            <div className="w-6 h-6 rounded-full bg-[var(--pk-bg0)] -mr-7 shadow-inner" />
           </div>
 
           {/* Ticket Details Body */}

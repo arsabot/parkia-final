@@ -13,8 +13,9 @@
 }
 
 .pk-glow-card {
-  --pk-card-acc: #a3e635;
-  --pk-card-acc-rgb: 163, 230, 53;
+  /* Acento de la landing: azul en modo claro, lima en modo oscuro (styles/pk-theme.css) */
+  --pk-card-acc: var(--pk-acc);
+  --pk-card-acc-rgb: var(--pk-acc-rgb);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -44,7 +45,7 @@
     rgba(var(--pk-card-acc-rgb), 0.1) 0deg 290deg,
     rgba(var(--pk-card-acc-rgb), 0.4) 320deg,
     rgba(var(--pk-card-acc-rgb), 0.9) 342deg,
-    #f7fee7 352deg,
+    var(--pk-acc-hi) 352deg,
     rgba(var(--pk-card-acc-rgb), 0.9) 356deg,
     rgba(var(--pk-card-acc-rgb), 0.1) 360deg
   );
@@ -58,12 +59,8 @@
   position: absolute;
   inset: 2px;
   border-radius: 22px;
-  background: #ffffff;
+  background: linear-gradient(160deg, var(--pk-card), var(--pk-card2));
   z-index: -1;
-}
-
-.dark .pk-glow-card::after {
-  background: #111a2e;
 }
 
 .pk-glow-card:focus-within::before {
@@ -100,7 +97,7 @@
 }
 
 .pk-auth-light-bg {
-  background-color: #f8fafc;
+  background-color: var(--pk-bg0);
   background-image: url('../assets/auth-background-light.png');
 }
 
@@ -120,21 +117,17 @@
 }
 
 .pk-auth-light-bg .pk-auth-intro h1 {
-  color: #0f172a;
+  color: var(--pk-tx);
 }
 
 .pk-auth-light-bg .pk-auth-intro p,
 .pk-auth-light-bg .pk-auth-intro-brandline > span {
-  color: #475569;
-}
-
-.dark .pk-auth-light-bg .pk-auth-intro h1 {
-  color: #f8fafc;
+  color: var(--pk-tx3);
 }
 
 .dark .pk-auth-light-bg .pk-auth-intro p,
 .dark .pk-auth-light-bg .pk-auth-intro-brandline > span {
-  color: #a8b3c7;
+  color: var(--pk-tx2);
 }
 
 .pk-auth-bg::before {
@@ -221,11 +214,7 @@
 }
 
 .pk-auth-light-bg .pk-auth-intro-brandline > .pk-auth-intro-brand {
-  color: #38bdf8;
-}
-
-.dark .pk-auth-light-bg .pk-auth-intro-brandline > .pk-auth-intro-brand {
-  color: #a3e635;
+  color: var(--pk-acc);
 }
 
 @media (min-width: 768px) {

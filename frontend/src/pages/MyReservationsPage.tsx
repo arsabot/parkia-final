@@ -114,15 +114,15 @@ export const MyReservationsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-10 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-10 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         {/* Header */}
-        <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <div className="pk-load">
+          <h1 className="pk-title text-3xl sm:text-4xl">
             Mis Reservas
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-2">
             Gestiona tus plazas de estacionamiento reservadas y revisa tu historial.
           </p>
         </div>
@@ -253,8 +253,8 @@ export const MyReservationsPage: React.FC = () => {
             onClick={() => setActiveTab('active')}
             className={`px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'active'
-                ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--pk-acc)] text-[var(--pk-on-acc)] shadow-md shadow-brand-500/25'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-[var(--pk-acc)]'
             }`}
           >
             Activas ({activeReservations.length})
@@ -263,8 +263,8 @@ export const MyReservationsPage: React.FC = () => {
             onClick={() => setActiveTab('past')}
             className={`px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'past'
-                ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--pk-acc)] text-[var(--pk-on-acc)] shadow-md shadow-brand-500/25'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-[var(--pk-acc)]'
             }`}
           >
             Historial ({pastReservations.length})
@@ -274,8 +274,8 @@ export const MyReservationsPage: React.FC = () => {
         {/* List of Reservations */}
         {loading ? (
           <div className="space-y-4">
-            <div className="h-32 bg-white dark:bg-parkia-card-dark rounded-3xl animate-pulse" />
-            <div className="h-32 bg-white dark:bg-parkia-card-dark rounded-3xl animate-pulse" />
+            <div className="pk-card h-32 rounded-3xl animate-pulse" />
+            <div className="pk-card h-32 rounded-3xl animate-pulse" />
           </div>
         ) : displayedList.length === 0 ? (
           <EmptyState
@@ -286,13 +286,13 @@ export const MyReservationsPage: React.FC = () => {
             onAction={() => navigate('/search')}
           />
         ) : (
-          <div className="space-y-4">
+          <div className="pk-reveal space-y-4">
             {displayedList
               .slice((reservationsPage - 1) * reservationsPageSize, reservationsPage * reservationsPageSize)
               .map((res) => (
               <div
                 key={res.id}
-                className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row justify-between gap-5"
+                className="pk-card pk-card-hover rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row justify-between gap-5"
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -388,10 +388,10 @@ export const MyReservationsPage: React.FC = () => {
 
                     <button
                       onClick={() => setSelectedForQr(res)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-navy-900 hover:text-brand-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-navy-900 dark:text-white hover:text-[var(--pk-acc)] dark:hover:text-[var(--pk-acc)] bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
                       title="Ver código QR"
                     >
-                      <QrCode className="w-3.5 h-3.5 text-teal-600" />
+                      <QrCode className="w-3.5 h-3.5 text-teal-600 dark:text-[var(--pk-acc)]" />
                       QR
                     </button>
 
@@ -408,7 +408,7 @@ export const MyReservationsPage: React.FC = () => {
                     {res.status === 'confirmed' && (
                       <button
                         onClick={() => setSelectedForCancel(res)}
-                        className="text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors cursor-pointer"
+                        className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 transition-colors cursor-pointer"
                       >
                         Cancelar
                       </button>

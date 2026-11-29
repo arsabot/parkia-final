@@ -23,7 +23,7 @@ export const KPICard: React.FC<KPICardProps> = ({
 }) => {
   const variantStyles = {
     brand: { 
-      iconBg: 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 border-brand-100 dark:border-brand-800/40', 
+      iconBg: 'bg-[rgba(var(--pk-acc-rgb),0.12)] text-[var(--pk-acc)] border-[rgba(var(--pk-acc-rgb),0.2)]', 
       borderHover: 'hover:border-brand-300 dark:hover:border-brand-500/50' 
     },
     emerald: { 
@@ -43,7 +43,7 @@ export const KPICard: React.FC<KPICardProps> = ({
   const current = variantStyles[variant];
 
   return (
-    <div className={`bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm hover:shadow-md transition-all ${current.borderHover}`}>
+    <div className={`pk-card pk-card-hover rounded-3xl p-6 ${current.borderHover}`}>
       <div className="flex items-center justify-between mb-4">
         <span className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">{title}</span>
         <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border ${current.iconBg} shadow-inner`}>
@@ -52,7 +52,7 @@ export const KPICard: React.FC<KPICardProps> = ({
       </div>
 
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-3xl font-black text-navy-900 dark:text-white tracking-tight">{value}</h3>
+        <h3 className="pk-title text-3xl">{value}</h3>
         {trend && (
           <span
             className={`text-xs font-bold px-2 py-0.5 rounded-md ${

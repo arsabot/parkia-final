@@ -119,6 +119,21 @@ Y para desplegar actualizaciones del frontend:
 cd frontend && npm run deploy
 ```
 
+---
+
+## 🗄️ Supabase (parkia.pages.dev): aplicar las mejoras de noviembre 2026
+
+La versión publicada en [parkia.pages.dev](https://parkia.pages.dev) usa Supabase en lugar de Django. Para que tenga Green Points, Park for Good, reseñas reales y las métricas de la landing, hay que actualizar la base **una sola vez**:
+
+1. En tu proyecto de Supabase, entrá a **SQL Editor** → **New query**.
+2. Pegá todo el contenido de `supabase/migrations/20261128_mejoras_parkia.sql` y hacé clic en **Run**. Es idempotente: si lo corrés dos veces no duplica datos.
+3. Volvé a publicar el frontend:
+   ```bash
+   cd frontend && npm run deploy
+   ```
+
+> Si vas a crear la base desde cero, alcanza con correr `supabase/schema_and_seed.sql`: ya incluye estas mejoras al final. Más detalle en [`supabase/README.md`](./supabase/README.md).
+
 
 ---
 

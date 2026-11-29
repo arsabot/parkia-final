@@ -57,15 +57,15 @@ export const AdminDashboardPage: React.FC = () => {
 
   if (loading || !data) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-8 text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-32 bg-white dark:bg-parkia-card-dark rounded-3xl animate-pulse" />
+                <div key={i} className="pk-card h-32 rounded-3xl animate-pulse" />
               ))}
             </div>
-            <div className="h-80 bg-white dark:bg-parkia-card-dark rounded-3xl animate-pulse" />
+            <div className="pk-card h-80 rounded-3xl animate-pulse" />
           </div>
         </div>
       </div>
@@ -79,15 +79,15 @@ export const AdminDashboardPage: React.FC = () => {
   const todayOwnerNetRevenue = kpis.today_owner_net_revenue ?? Math.round(Number(kpis.today_revenue) * 0.85);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-8 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Top greeting */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <div className="pk-load mb-8">
+          <h1 className="pk-title text-3xl sm:text-4xl">
             Panel de Control y Estadísticas
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-2">
             Supervisión en tiempo real de ocupación, reservas e ingresos de los estacionamientos.
           </p>
         </div>
@@ -217,10 +217,10 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               
               {/* Chart 1: Daily Trend */}
-              <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm transition-colors">
+              <div className="pk-card pk-reveal rounded-3xl p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h3 className="font-bold text-slate-900 dark:text-white text-base">Reservas por Día</h3>
+                    <h3 className="pk-title text-base">Reservas por Día</h3>
                     <p className="text-xs text-slate-400">Evolución de los últimos 7 días</p>
                   </div>
                   <span className="text-xs font-bold text-brand-600 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/60 px-2.5 py-1 rounded-lg border border-brand-200 dark:border-brand-800/40">
@@ -228,7 +228,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="h-64 w-full">
+                <div className="pk-chart h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={charts.reservations_by_day} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                       <defs>
@@ -242,11 +242,12 @@ export const AdminDashboardPage: React.FC = () => {
                       <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#0f172a',
+                          backgroundColor: 'var(--pk-card)',
                           borderRadius: '12px',
-                          border: 'none',
-                          color: '#fff',
+                          border: '1px solid var(--pk-line)',
+                          color: 'var(--pk-tx)',
                           fontSize: '12px',
+                          boxShadow: '0 10px 30px rgba(var(--pk-sh-rgb), 0.25)',
                         }}
                       />
                       <Area type="monotone" dataKey="reservations" stroke="#4f46e5" strokeWidth={3} fillOpacity={1} fill="url(#colorRes)" name="Reservas" />
@@ -256,10 +257,10 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               {/* Chart 2: Peak Hours Occupancy */}
-              <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm transition-colors">
+              <div className="pk-card pk-reveal rounded-3xl p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h3 className="font-bold text-slate-900 dark:text-white text-base">Demanda por Franja Horaria</h3>
+                    <h3 className="pk-title text-base">Demanda por Franja Horaria</h3>
                     <p className="text-xs text-slate-400">Ocupación estimada según hora del día</p>
                   </div>
                   <span className="text-xs font-bold text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-lg border border-amber-200 dark:border-amber-800/40">
@@ -267,7 +268,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="h-64 w-full">
+                <div className="pk-chart h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={charts.occupancy_by_hour} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" opacity={0.25} />
@@ -275,11 +276,12 @@ export const AdminDashboardPage: React.FC = () => {
                       <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#0f172a',
+                          backgroundColor: 'var(--pk-card)',
                           borderRadius: '12px',
-                          border: 'none',
-                          color: '#fff',
+                          border: '1px solid var(--pk-line)',
+                          color: 'var(--pk-tx)',
                           fontSize: '12px',
+                          boxShadow: '0 10px 30px rgba(var(--pk-sh-rgb), 0.25)',
                         }}
                       />
                       <Bar dataKey="occupancy" fill="#6366f1" radius={[6, 6, 0, 0]} name="Ocupación %" />
@@ -294,8 +296,8 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               
               {/* Top Performing Garages (2 cols) */}
-              <div className="xl:col-span-2 bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm transition-colors">
-                <h3 className="font-bold text-slate-900 dark:text-white text-base mb-4">Estacionamientos con Mayor Demanda</h3>
+              <div className="pk-card pk-reveal xl:col-span-2 rounded-3xl p-6">
+                <h3 className="pk-title text-base mb-4">Estacionamientos con Mayor Demanda</h3>
                 <div className="space-y-3">
                   {charts.top_parkings.map((p) => (
                     <div
@@ -327,13 +329,13 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               {/* Status Distribution Pie Chart (1 col) */}
-              <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm flex flex-col justify-between transition-colors">
+              <div className="pk-card pk-reveal rounded-3xl p-6 flex flex-col justify-between">
                 <div>
-                  <h3 className="font-bold text-slate-900 dark:text-white text-base mb-2">Estado de Reservas</h3>
+                  <h3 className="pk-title text-base mb-2">Estado de Reservas</h3>
                   <p className="text-xs text-slate-400 mb-4">Proporción según estado actual</p>
                 </div>
 
-                <div className="h-52 w-full">
+                <div className="pk-chart h-52 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
@@ -352,11 +354,12 @@ export const AdminDashboardPage: React.FC = () => {
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#0f172a',
+                          backgroundColor: 'var(--pk-card)',
                           borderRadius: '12px',
-                          border: 'none',
-                          color: '#fff',
+                          border: '1px solid var(--pk-line)',
+                          color: 'var(--pk-tx)',
                           fontSize: '12px',
+                          boxShadow: '0 10px 30px rgba(var(--pk-sh-rgb), 0.25)',
                         }}
                       />
                     </PieChart>
@@ -376,9 +379,9 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {/* Recent Reservations: Cards on <lg, Table on >=lg */}
-            <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm transition-colors">
+            <div className="pk-card pk-reveal rounded-3xl p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-slate-900 dark:text-white text-base">Últimas Reservas Registradas</h3>
+                <h3 className="pk-title text-base">Últimas Reservas Registradas</h3>
                 <span className="text-xs text-slate-400">Total: {recent_reservations.length}</span>
               </div>
 

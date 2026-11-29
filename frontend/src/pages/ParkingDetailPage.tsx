@@ -430,14 +430,14 @@ export const ParkingDetailPage: React.FC = () => {
   const favorited = isFavorite(parking.id);
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
+    <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Back Link */}
         <div className="mb-6 flex items-center justify-between">
           <Link
             to="/search"
-            className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-brand-600 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-[var(--pk-acc)] dark:hover:text-[var(--pk-acc)] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Volver a la búsqueda
           </Link>
@@ -447,8 +447,8 @@ export const ParkingDetailPage: React.FC = () => {
               onClick={() => toggleFavorite(parking.id)}
               className={`p-2.5 rounded-2xl border transition-all flex items-center gap-2 text-xs font-bold ${
                 favorited
-                  ? 'bg-rose-50 border-rose-200 text-rose-600'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                  ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400'
+                  : 'bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10'
               }`}
             >
               <Heart className={`w-4 h-4 ${favorited ? 'fill-rose-500' : ''}`} />
@@ -458,14 +458,14 @@ export const ParkingDetailPage: React.FC = () => {
         </div>
 
         {/* Top Header Information */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-sm mb-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+        <div className="pk-card pk-load rounded-3xl p-6 sm:p-8 mb-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-parkia-line-dark">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-brand-50 text-brand-700 border border-brand-200">
+                <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[rgba(var(--pk-acc-rgb),0.1)] text-[var(--pk-acc)] border border-[rgba(var(--pk-acc-rgb),0.3)]">
                   {parking.city}
                 </span>
-                <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                   <Clock className="w-3.5 h-3.5" />
                   {parking.is_24_hours
                     ? 'Abierto 24 Horas'
@@ -473,12 +473,12 @@ export const ParkingDetailPage: React.FC = () => {
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="pk-title text-2xl sm:text-4xl">
                 {parking.name}
               </h1>
 
-              <p className="text-slate-500 text-sm mt-1.5 flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-brand-600 shrink-0" />
+              <p className="text-slate-500 dark:text-slate-400 text-sm mt-2 flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-[var(--pk-acc)] shrink-0" />
                 {parking.address}
               </p>
             </div>
@@ -487,8 +487,8 @@ export const ParkingDetailPage: React.FC = () => {
             <div className="flex items-center gap-4 shrink-0">
               <div className="text-right">
                 <a href="#resenas" className="hover:opacity-80 transition-opacity" title="Ver reseñas"><RatingStars rating={parking.rating} reviewsCount={parking.reviews_count} size="md" /></a>
-                <span className="text-xs text-slate-400 block mt-1">
-                  Capacidad: <strong>{parking.capacity}</strong> plazas
+                <span className="text-xs text-slate-500 dark:text-slate-400 block mt-1">
+                  Capacidad: <strong className="text-slate-900 dark:text-white">{parking.capacity}</strong> plazas
                 </span>
               </div>
             </div>
@@ -496,7 +496,7 @@ export const ParkingDetailPage: React.FC = () => {
 
           {/* Photo Gallery */}
           <div className="pt-6">
-            <div className="w-full h-80 sm:h-[420px] rounded-2xl overflow-hidden bg-slate-100 mb-3">
+            <div className="w-full h-80 sm:h-[420px] rounded-2xl overflow-hidden bg-slate-100 dark:bg-white/5 mb-3">
               <img
                 src={selectedImage}
                 alt={parking.name}
@@ -510,7 +510,7 @@ export const ParkingDetailPage: React.FC = () => {
                     key={idx}
                     onClick={() => setSelectedImage(img)}
                     className={`w-24 h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${
-                      selectedImage === img ? 'border-brand-600 scale-105 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'
+                      selectedImage === img ? 'border-[var(--pk-acc)] scale-105 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img src={img} alt="" className="w-full h-full object-cover" />
@@ -528,66 +528,66 @@ export const ParkingDetailPage: React.FC = () => {
           <div className="lg:col-span-7 xl:col-span-8 space-y-8">
             
             {/* Description */}
-            <div className="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-sm">
-              <h3 className="text-lg font-bold text-slate-900 mb-3">Descripción del Estacionamiento</h3>
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+            <div className="pk-card pk-reveal rounded-3xl p-6 sm:p-8">
+              <h3 className="pk-title text-lg mb-3">Descripción del Estacionamiento</h3>
+              <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
                 {parking.description || 'Estacionamiento moderno con vigilancia y excelente ubicación céntrica.'}
               </p>
 
               {parking.phone && (
-                <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-slate-700">
-                  <Phone className="w-4 h-4 text-brand-600" />
+                <div className="mt-4 pt-4 border-t border-slate-100 dark:border-parkia-line-dark flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <Phone className="w-4 h-4 text-[var(--pk-acc)]" />
                   <span>Contacto directo: {parking.phone}</span>
                 </div>
               )}
             </div>
 
             {/* Amenities & Services */}
-            <div className="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-sm">
-              <h3 className="text-lg font-bold text-slate-900 mb-4">Servicios e Instalaciones</h3>
+            <div className="pk-card pk-reveal rounded-3xl p-6 sm:p-8">
+              <h3 className="pk-title text-lg mb-4">Servicios e Instalaciones</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {parking.is_covered && (
-                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/70 flex items-center gap-3">
-                    <Warehouse className="w-5 h-5 text-blue-600" />
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
+                    <span className="pk-icon-tile sm"><Warehouse className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900">Techado</h5>
-                      <span className="text-[10px] text-slate-500">Protección clima</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">Techado</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Protección clima</span>
                     </div>
                   </div>
                 )}
                 {parking.has_security && (
-                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/70 flex items-center gap-3">
-                    <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
+                    <span className="pk-icon-tile sm"><ShieldCheck className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900">CCTV 24hs</h5>
-                      <span className="text-[10px] text-slate-500">Monitoreo activo</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">CCTV 24hs</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Monitoreo activo</span>
                     </div>
                   </div>
                 )}
                 {parking.has_ev_charging && (
-                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/70 flex items-center gap-3">
-                    <Zap className="w-5 h-5 text-amber-600" />
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
+                    <span className="pk-icon-tile sm"><Zap className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900">Carga EV</h5>
-                      <span className="text-[10px] text-slate-500">Autos eléctricos</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">Carga EV</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Autos eléctricos</span>
                     </div>
                   </div>
                 )}
                 {parking.has_disabled_access && (
-                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/70 flex items-center gap-3">
-                    <Accessibility className="w-5 h-5 text-purple-600" />
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
+                    <span className="pk-icon-tile sm"><Accessibility className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900">Accesible</h5>
-                      <span className="text-[10px] text-slate-500">Rampa y plazas bajas</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">Accesible</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Rampa y plazas bajas</span>
                     </div>
                   </div>
                 )}
                 {parking.has_car_wash && (
-                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/70 flex items-center gap-3">
-                    <Droplets className="w-5 h-5 text-cyan-600" />
+                  <div className="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
+                    <span className="pk-icon-tile sm"><Droplets className="w-5 h-5" /></span>
                     <div>
-                      <h5 className="text-xs font-bold text-slate-900">Lavadero</h5>
-                      <span className="text-[10px] text-slate-500">Servicio opcional</span>
+                      <h5 className="text-xs font-bold text-slate-900 dark:text-white">Lavadero</h5>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Servicio opcional</span>
                     </div>
                   </div>
                 )}
@@ -595,9 +595,9 @@ export const ParkingDetailPage: React.FC = () => {
             </div>
 
             {/* Location Map */}
-            <div className="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-sm">
-              <h3 className="text-lg font-bold text-slate-900 mb-3">Ubicación Geográfica</h3>
-              <p className="text-xs text-slate-500 mb-4">{parking.address}, {parking.city}</p>
+            <div className="pk-card pk-reveal rounded-3xl p-6 sm:p-8">
+              <h3 className="pk-title text-lg mb-3">Ubicación Geográfica</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">{parking.address}, {parking.city}</p>
               <div className="h-72 rounded-2xl overflow-hidden">
                 <LeafletMap
                   parkings={[parking]}
@@ -618,7 +618,7 @@ export const ParkingDetailPage: React.FC = () => {
 
           {/* Right Column: Sticky Booking Card Form */}
           <div className="lg:col-span-5 xl:col-span-4">
-            <div className="sticky top-28 bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-200 dark:border-parkia-line-dark p-6 sm:p-7 shadow-xl shadow-slate-900/5 transition-colors">
+            <div className="pk-card sticky top-28 rounded-3xl p-6 sm:p-7 shadow-xl shadow-slate-900/5 transition-colors">
               
               {/* Header */}
               <div className="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-parkia-line-dark mb-5">
@@ -685,7 +685,7 @@ export const ParkingDetailPage: React.FC = () => {
 
                 <div>
                   <label htmlFor="detail-booking-date" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                    <Calendar className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
                     Fecha de Entrada
                   </label>
                   <input
@@ -695,14 +695,14 @@ export const ParkingDetailPage: React.FC = () => {
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     required
-                    className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[44px]"
+                    className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[44px]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="detail-booking-start" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                      <Clock className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
                       Entrada
                     </label>
                     <input
@@ -711,12 +711,12 @@ export const ParkingDetailPage: React.FC = () => {
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
                       required
-                      className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[44px]"
+                      className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[44px]"
                     />
                   </div>
                   <div>
                     <label htmlFor="detail-booking-end" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                      <Clock className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
                       Salida
                     </label>
                     <input
@@ -725,7 +725,7 @@ export const ParkingDetailPage: React.FC = () => {
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
                       required
-                      className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[44px]"
+                      className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[44px]"
                     />
                   </div>
                 </div>
@@ -742,11 +742,11 @@ export const ParkingDetailPage: React.FC = () => {
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
                       <span className="flex items-center gap-1">
-                        <Layers className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                        <Layers className="w-3.5 h-3.5 text-[var(--pk-acc)]" aria-hidden="true" />
                         Plaza asignada
                       </span>
                       {isLocking && (
-                        <span className="text-[10px] text-teal-600 dark:text-teal-400 animate-pulse font-bold">
+                        <span className="text-[10px] text-[var(--pk-acc)] animate-pulse font-bold">
                           Protegiendo plaza...
                         </span>
                       )}
@@ -769,7 +769,7 @@ export const ParkingDetailPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
                     <label htmlFor="detail-booking-plate" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1">
-                      <Car className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                      <Car className="w-3.5 h-3.5 text-[var(--pk-acc)]" aria-hidden="true" />
                       Patente
                     </label>
                     <input
@@ -779,7 +779,7 @@ export const ParkingDetailPage: React.FC = () => {
                       onChange={(e) => setVehiclePlate(e.target.value)}
                       required
                       placeholder="AA 123 BB"
-                      className="w-full uppercase font-mono tracking-widest bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[40px]"
+                      className="w-full uppercase font-mono tracking-widest bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[40px]"
                     />
                   </div>
                   <div>
@@ -792,7 +792,7 @@ export const ParkingDetailPage: React.FC = () => {
                       value={vehicleModel}
                       onChange={(e) => setVehicleModel(e.target.value)}
                       placeholder="Ej: Toyota Corolla"
-                      className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[40px]"
+                      className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[40px]"
                     />
                   </div>
                 </div>

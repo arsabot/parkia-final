@@ -335,7 +335,7 @@ export const AdminGatePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-8 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main Operations Area */}
@@ -345,14 +345,14 @@ export const AdminGatePage: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-widest">
+                  <span className="pk-eyebrow text-xs">
                     Módulo de Operación y Garita
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
                     {isSuperAdmin ? 'Super Admin' : 'Panel de Dueño'}
                   </span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white tracking-tight">
+                <h1 className="pk-title text-2xl sm:text-3xl">
                   Control de Accesos, Cámara QR & Caja
                 </h1>
                 <p className="text-slate-500 dark:text-slate-400 text-sm">
@@ -409,7 +409,7 @@ export const AdminGatePage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               
               {/* Autos actualmente dentro */}
-              <div className="bg-white dark:bg-parkia-card-dark p-5 rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm flex items-center justify-between transition-colors">
+              <div className="pk-card p-5 rounded-3xl flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Vehículos Adentro</span>
                   <span className="text-2xl font-black text-navy-900 dark:text-white mt-1 block">
@@ -419,13 +419,13 @@ export const AdminGatePage: React.FC = () => {
                     <ArrowDownRight className="w-3.5 h-3.5" /> En estadía activa
                   </span>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                <div className="pk-icon-tile">
                   <Car className="w-6 h-6" />
                 </div>
               </div>
 
               {/* Egresos completados */}
-              <div className="bg-white dark:bg-parkia-card-dark p-5 rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm flex items-center justify-between transition-colors">
+              <div className="pk-card p-5 rounded-3xl flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Egresos Registrados</span>
                   <span className="text-2xl font-black text-navy-900 dark:text-white mt-1 block">
@@ -441,7 +441,7 @@ export const AdminGatePage: React.FC = () => {
               </div>
 
               {/* Recaudación Total en Caja */}
-              <div className="bg-white dark:bg-parkia-card-dark p-5 rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm flex items-center justify-between transition-colors">
+              <div className="pk-card p-5 rounded-3xl flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Recaudación Bruta</span>
                   <span className="text-2xl font-black text-navy-900 dark:text-white mt-1 block">
@@ -461,7 +461,7 @@ export const AdminGatePage: React.FC = () => {
               </div>
 
               {/* Reservas Pendientes de Ingreso */}
-              <div className="bg-white dark:bg-parkia-card-dark p-5 rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm flex items-center justify-between transition-colors">
+              <div className="pk-card p-5 rounded-3xl flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Por Ingresar (Hoy)</span>
                   <span className="text-2xl font-black text-navy-900 dark:text-white mt-1 block">
@@ -898,7 +898,7 @@ export const AdminGatePage: React.FC = () => {
             </div>
 
             {/* Active Stays & Movements Table */}
-            <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm overflow-hidden transition-colors">
+            <div className="pk-card rounded-3xl overflow-hidden">
               <div className="p-6 border-b border-slate-100 dark:border-parkia-line-dark flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="font-extrabold text-navy-900 dark:text-white text-lg">

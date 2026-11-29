@@ -68,7 +68,7 @@ export const ForgotPasswordPage: React.FC = () => {
 
           <div className="pk-glow-card p-6 sm:p-8">
             <div className="pk-auth-heading text-center">
-              <h2 className="text-2xl font-extrabold text-navy-900 dark:text-white tracking-tight">
+              <h2 className="pk-title text-2xl">
                 Recuperar Contraseña
               </h2>
               <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
@@ -131,7 +131,7 @@ export const ForgotPasswordPage: React.FC = () => {
               </div>
 
               <div>
-                <h3 className="text-xl font-bold text-navy-900 dark:text-white">¡Correo Enviado!</h3>
+                <h3 className="pk-title text-xl">¡Correo Enviado!</h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                   Si la cuenta <strong className="text-slate-800 dark:text-slate-200">{email}</strong> existe en PARKIA, recibirás un correo con el enlace para restablecer tu contraseña.
                 </p>
@@ -146,7 +146,7 @@ export const ForgotPasswordPage: React.FC = () => {
               {devResetUrl && (
                 <div className="p-4 bg-brand-50/80 dark:bg-brand-950/30 rounded-2xl border border-brand-200/80 dark:border-brand-800/60 text-left space-y-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-brand-900 dark:text-brand-200">
-                    <Terminal className="w-4 h-4 text-brand-600" />
+                    <Terminal className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                     <span>Modo Desarrollo / Pruebas Locales</span>
                   </div>
                   <p className="text-xs text-brand-700 dark:text-brand-300">
@@ -155,7 +155,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleOpenDevUrl}
-                    className="w-full mt-1 inline-flex items-center justify-center gap-2 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm"
+                    className="w-full mt-1 inline-flex items-center justify-center gap-2 px-3 py-2 bg-[var(--pk-acc)] hover:opacity-90 text-[var(--pk-on-acc)] text-xs font-bold rounded-xl transition-all shadow-sm"
                   >
                     <span>Ir a Cambiar Contraseña Ahora</span>
                     <ExternalLink className="w-3.5 h-3.5" />

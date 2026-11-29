@@ -158,7 +158,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               </span>
             )}
             {method === 'MODO / Ualá' && (
-              <span className="px-2.5 py-1 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 font-black text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <span className="px-2.5 py-1 rounded-lg bg-[rgba(var(--pk-acc-rgb),0.12)] text-[var(--pk-acc)] font-black text-xs uppercase tracking-wider flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5" />
                 MODO • Ualá
               </span>
@@ -359,7 +359,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               <button
                 type="button"
                 onClick={handleAutofillCard}
-                className="text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer"
+                className="text-xs font-bold text-[var(--pk-acc)] hover:underline cursor-pointer"
               >
                 + Usar tarjeta de prueba (Demo)
               </button>
@@ -494,7 +494,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
         {step === 'processing' && (
           <div className="py-8 flex flex-col items-center justify-center text-center space-y-3 animate-fade-in">
             <div className="w-14 h-14 rounded-full border-4 border-slate-200 border-t-[#009EE3] animate-spin" />
-            <h4 className="text-base font-extrabold text-slate-900 dark:text-white">
+            <h4 className="pk-title text-base">
               {method === 'Mercado Pago' ? 'Conectando con Mercado Pago...' : 'Procesando pago seguro...'}
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -508,7 +508,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
             <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
               <Check className="w-8 h-8" />
             </div>
-            <h4 className="text-lg font-black text-slate-900 dark:text-white">
+            <h4 className="pk-title text-lg">
               {method === 'Efectivo' ? '¡Reserva Confirmada!' : '¡Pago Aprobado con Éxito!'}
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">

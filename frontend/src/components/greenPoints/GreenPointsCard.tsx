@@ -32,7 +32,7 @@ export const GreenPointsCard: React.FC<GreenPointsCardProps> = ({
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-200 dark:border-parkia-line-dark p-6 animate-pulse space-y-4">
+      <div className="pk-card rounded-3xl p-6 animate-pulse space-y-4">
         <div className="h-6 w-48 bg-slate-200 dark:bg-slate-700 rounded-lg" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="h-24 bg-slate-100 dark:bg-slate-800 rounded-2xl" />
@@ -67,7 +67,7 @@ export const GreenPointsCard: React.FC<GreenPointsCardProps> = ({
             <Sparkles className="w-3.5 h-3.5" />
             Park for Good
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+          <h2 className="pk-title text-xl sm:text-2xl text-white flex items-center gap-2">
             Tus Green Points e Impacto
           </h2>
           <p className="text-xs text-slate-300 max-w-xl">

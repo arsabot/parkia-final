@@ -1,5 +1,6 @@
 @import './styles/parkia-colores.css';
 @import './styles/pk-theme.css';
+@import './styles/pk-pages.css';
 
 @tailwind base;
 @tailwind components;

@@ -5,6 +5,7 @@ import { authService } from '../services/authService';
 import { useToast } from '../context/ToastContext';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
+import '../styles/auth-card.css';
 
 export const ResetPasswordPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -92,7 +93,7 @@ export const ResetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="pk-bg min-h-[calc(100vh-5rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8 animate-fade-in">
         
         {/* Header */}
@@ -104,30 +105,30 @@ export const ResetPasswordPage: React.FC = () => {
               className="w-14 h-14 object-contain drop-shadow-md group-hover:scale-105 transition-transform"
             />
           </Link>
-          <h2 className="text-3xl font-extrabold text-navy-900 tracking-tight">
+          <h2 className="pk-title text-3xl">
             Nueva Contraseña
           </h2>
-          <p className="text-slate-500 text-sm mt-2">
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-2">
             Ingresa y confirma tu nueva clave de acceso para PARKIA.
           </p>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-xl shadow-slate-200/50">
+        <div className="pk-glow-card p-6 sm:p-8">
           {validating ? (
             <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-600"></div>
-              <p className="text-xs text-slate-500 font-medium">Verificando enlace de seguridad...</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Verificando enlace de seguridad...</p>
             </div>
           ) : isSuccess ? (
             <div className="text-center space-y-6 animate-fade-in">
-              <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto ring-8 ring-emerald-50/50">
+              <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto ring-8 ring-emerald-50/50 dark:ring-emerald-500/10">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
               <div>
-                <h3 className="text-xl font-bold text-navy-900">¡Contraseña Actualizada!</h3>
-                <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+                <h3 className="pk-title text-xl">¡Contraseña Actualizada!</h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                   Tu contraseña ha sido restablecida exitosamente. Ya puedes iniciar sesión con tus nuevas credenciales.
                 </p>
               </div>
@@ -144,13 +145,13 @@ export const ResetPasswordPage: React.FC = () => {
             </div>
           ) : tokenValid === false ? (
             <div className="text-center space-y-6 animate-fade-in">
-              <div className="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto ring-8 ring-rose-50/50">
+              <div className="w-16 h-16 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-full flex items-center justify-center mx-auto ring-8 ring-rose-50/50 dark:ring-rose-500/10">
                 <AlertCircle className="w-8 h-8" />
               </div>
 
               <div>
-                <h3 className="text-xl font-bold text-navy-900">Enlace Inválido o Expirado</h3>
-                <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+                <h3 className="pk-title text-xl">Enlace Inválido o Expirado</h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                   {errorMessage || 'El enlace para restablecer tu contraseña no es válido o ya ha sido utilizado.'}
                 </p>
               </div>
@@ -167,7 +168,7 @@ export const ResetPasswordPage: React.FC = () => {
 
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-600 hover:text-brand-600 transition-colors py-2"
+                  className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors py-2"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Volver a Iniciar Sesión
@@ -177,7 +178,7 @@ export const ResetPasswordPage: React.FC = () => {
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               {userEmail && (
-                <div className="p-3 bg-brand-50/70 border border-brand-200/60 rounded-2xl text-xs text-brand-900 mb-2">
+                <div className="p-3 bg-brand-50/70 dark:bg-brand-950/40 border border-brand-200/60 dark:border-brand-900/60 rounded-2xl text-xs text-brand-900 dark:text-brand-200 mb-2">
                   Restableciendo contraseña para: <strong>{userEmail}</strong>
                 </div>
               )}
@@ -221,10 +222,10 @@ export const ResetPasswordPage: React.FC = () => {
                 Guardar Nueva Contraseña
               </Button>
 
-              <div className="text-center pt-4 border-t border-slate-100">
+              <div className="text-center pt-4 border-t border-slate-100 dark:border-parkia-line-dark">
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-brand-600 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Cancelar y Volver al Login

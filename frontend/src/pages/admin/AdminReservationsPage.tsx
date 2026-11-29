@@ -89,13 +89,13 @@ export const AdminReservationsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-8 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="pk-title text-3xl sm:text-4xl">
               Historial y Control de Reservas
             </h1>
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
@@ -116,7 +116,7 @@ export const AdminReservationsPage: React.FC = () => {
         <div className="space-y-6">
             
             {/* Filter controls */}
-            <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-5 shadow-sm space-y-4 transition-colors">
+            <div className="pk-card rounded-3xl p-5 space-y-4">
               <form onSubmit={handleSearchSubmit} className="flex gap-2">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -174,7 +174,7 @@ export const AdminReservationsPage: React.FC = () => {
             </div>
 
             {/* Tablet Portrait & Mobile Cards List (<lg) */}
-            <div className="lg:hidden divide-y divide-slate-100 dark:divide-parkia-line-dark bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm overflow-hidden transition-colors">
+            <div className="pk-card lg:hidden divide-y divide-slate-100 dark:divide-parkia-line-dark rounded-3xl overflow-hidden">
               {loading ? (
                 <div className="py-12 text-center text-slate-400 text-sm">
                   Cargando reservas...
@@ -251,7 +251,7 @@ export const AdminReservationsPage: React.FC = () => {
             </div>
 
             {/* Desktop Table (>=lg) */}
-            <div className="hidden lg:block bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm overflow-hidden transition-colors">
+            <div className="pk-card hidden lg:block rounded-3xl overflow-hidden">
               <div className="overflow-x-auto w-full">
                 <table className="w-full min-w-[850px] text-left text-xs">
                   <thead className="border-b border-slate-100 dark:border-parkia-line-dark text-slate-400 dark:text-slate-400 font-bold uppercase tracking-wider bg-slate-50/50 dark:bg-parkia-navy/60">

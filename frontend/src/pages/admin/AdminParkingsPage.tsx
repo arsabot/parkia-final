@@ -202,7 +202,7 @@ export const AdminParkingsPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-8 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
@@ -212,11 +212,11 @@ export const AdminParkingsPage: React.FC = () => {
               <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800/50">
                 Super Admin • Ariel
               </span>
-              <span className="text-xs font-bold text-slate-400">
+              <span className="pk-eyebrow text-xs">
                 Gestión Central de la Plataforma
               </span>
             </div>
-            <h1 className="text-3xl font-extrabold text-navy-900 dark:text-white tracking-tight">
+            <h1 className="pk-title text-3xl sm:text-4xl">
               Alta y Baja de Estacionamientos
             </h1>
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
@@ -246,7 +246,7 @@ export const AdminParkingsPage: React.FC = () => {
             />
 
             {/* Tablet Portrait & Mobile Cards List (<lg) */}
-            <div className="lg:hidden divide-y divide-slate-100 dark:divide-parkia-line-dark bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm overflow-hidden transition-colors">
+            <div className="pk-card lg:hidden divide-y divide-slate-100 dark:divide-parkia-line-dark rounded-3xl overflow-hidden">
               {paginatedParkings.map((p) => (
                 <div key={p.id} className="p-4 sm:p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
@@ -330,7 +330,7 @@ export const AdminParkingsPage: React.FC = () => {
             </div>
 
             {/* Desktop Table (>=lg) */}
-            <div className="hidden lg:block bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm overflow-hidden transition-colors">
+            <div className="pk-card hidden lg:block rounded-3xl overflow-hidden">
               <div className="overflow-x-auto w-full">
                 <table className="w-full min-w-[920px] text-left text-xs">
                   <thead className="border-b border-slate-100 dark:border-parkia-line-dark text-slate-400 dark:text-slate-400 font-bold uppercase tracking-wider bg-slate-50/50 dark:bg-parkia-navy/60">
@@ -469,7 +469,7 @@ export const AdminParkingsPage: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section 1: General Info */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 mb-3 flex items-center gap-1.5">
               <Car className="w-4 h-4" aria-hidden="true" />
               <span>Información General del Garaje</span>
             </h4>
@@ -529,8 +529,8 @@ export const AdminParkingsPage: React.FC = () => {
           </div>
 
           {/* Section 2: Pricing & Capacity */}
-          <div className="pt-4 border-t border-slate-100">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5">
+          <div className="pt-4 border-t border-slate-100 dark:border-parkia-line-dark">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 mb-3 flex items-center gap-1.5">
               <DollarSign className="w-4 h-4" aria-hidden="true" />
               <span>Tarifas y Capacidad</span>
             </h4>
@@ -564,8 +564,8 @@ export const AdminParkingsPage: React.FC = () => {
           </div>
 
           {/* Section 3: Coordinates & Schedule */}
-          <div className="pt-4 border-t border-slate-100">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-600 mb-3 flex items-center gap-1.5">
+          <div className="pt-4 border-t border-slate-100 dark:border-parkia-line-dark">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 mb-3 flex items-center gap-1.5">
               <Clock className="w-4 h-4" aria-hidden="true" />
               <span>Coordenadas GPS y Horarios</span>
             </h4>
@@ -607,8 +607,8 @@ export const AdminParkingsPage: React.FC = () => {
           </div>
 
           {/* Section 4: Amenities toggles */}
-          <div className="pt-4 border-t border-slate-100">
-            <span className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
+          <div className="pt-4 border-t border-slate-100 dark:border-parkia-line-dark">
+            <span className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2.5">
               Comodidades, Servicios y Estado
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
@@ -624,8 +624,8 @@ export const AdminParkingsPage: React.FC = () => {
                   key={item.key} 
                   className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer select-none transition-all ${
                     (formData as any)[item.key]
-                      ? 'bg-emerald-50/80 border-emerald-300 text-emerald-900 font-bold'
-                      : 'bg-slate-50 border-slate-200 text-slate-600 font-medium hover:bg-slate-100'
+                      ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 font-bold'
+                      : 'bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-100 dark:hover:bg-white/10'
                   }`}
                 >
                   <input
@@ -642,7 +642,7 @@ export const AdminParkingsPage: React.FC = () => {
 
           {/* Section 5: Description */}
           <div className="pt-2">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
               Descripción Adicional
             </label>
             <textarea
@@ -650,11 +650,11 @@ export const AdminParkingsPage: React.FC = () => {
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Indicaciones para llegar, altura máxima de vehículos, etc."
-              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white dark:focus:bg-parkia-page-dark transition-all"
             />
           </div>
 
-          <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
+          <div className="flex items-center gap-3 pt-4 border-t border-slate-100 dark:border-parkia-line-dark">
             <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)} className="flex-1">
               Cancelar
             </Button>
@@ -673,7 +673,7 @@ export const AdminParkingsPage: React.FC = () => {
           title="Confirmar eliminación"
         >
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               ¿Estás seguro de que deseas eliminar <strong>{deleteCandidate.name}</strong>? Se borrarán todos sus espacios asociados y reservas históricas.
             </p>
             <div className="flex items-center gap-3 pt-2">

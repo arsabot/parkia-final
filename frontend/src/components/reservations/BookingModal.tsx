@@ -443,7 +443,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           <div className="space-y-3">
             <div>
               <label htmlFor="booking-modal-date" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <Calendar className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
                 Fecha de Reserva
               </label>
               <input
@@ -453,14 +453,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
-                className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
+                className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[42px]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="booking-modal-start" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <Clock className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
                   Hora Entrada
                 </label>
                 <input
@@ -469,12 +469,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
                   required
-                  className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
+                  className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[42px]"
                 />
               </div>
               <div>
                 <label htmlFor="booking-modal-end" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <Clock className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
                   Hora Salida
                 </label>
                 <input
@@ -483,7 +483,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
                   required
-                  className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
+                  className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[42px]"
                 />
               </div>
             </div>
@@ -501,11 +501,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <Layers className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
                   Elegir Plaza / Espacio
                 </span>
                 {isLocking && (
-                  <span className="text-[10px] text-teal-600 dark:text-teal-400 animate-pulse font-bold">
+                  <span className="text-[10px] text-[var(--pk-acc)] animate-pulse font-bold">
                     Protegiendo plaza...
                   </span>
                 )}
@@ -526,7 +526,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-parkia-line-dark">
             <div>
               <label htmlFor="booking-modal-plate" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <Car className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <Car className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
                 Patente / Matrícula
               </label>
               <input
@@ -536,7 +536,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 value={vehiclePlate}
                 onChange={(e) => setVehiclePlate(e.target.value)}
                 required
-                className="w-full uppercase font-mono tracking-widest bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
+                className="w-full uppercase font-mono tracking-widest bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[42px]"
               />
             </div>
             <div>
@@ -549,7 +549,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 placeholder="Ej: Toyota Corolla"
                 value={vehicleModel}
                 onChange={(e) => setVehicleModel(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
+                className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[42px]"
               />
             </div>
           </div>

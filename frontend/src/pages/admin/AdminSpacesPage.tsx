@@ -132,7 +132,7 @@ export const AdminSpacesPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-8 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
@@ -146,11 +146,11 @@ export const AdminSpacesPage: React.FC = () => {
               }`}>
                 {isOwner ? 'Panel Dueño de Garaje' : 'Super Administrador'}
               </span>
-              <span className="text-xs font-bold text-slate-400">
+              <span className="pk-eyebrow text-xs">
                 Monitoreo de Ocupación en Tiempo Real
               </span>
             </div>
-            <h1 className="text-3xl font-extrabold text-navy-900 dark:text-white tracking-tight">
+            <h1 className="pk-title text-3xl sm:text-4xl">
               Gestión de Plazas Vacantes
             </h1>
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
@@ -173,7 +173,7 @@ export const AdminSpacesPage: React.FC = () => {
         <div className="space-y-6">
             
             {/* Garage Selector & Vacancy Counters */}
-            <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
+            <div className="pk-card rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="w-full sm:w-auto flex-1">
                 <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                   {isOwner && parkings.length <= 1 ? 'Garaje Asignado' : 'Estacionamiento Seleccionado'}
@@ -260,7 +260,7 @@ export const AdminSpacesPage: React.FC = () => {
             </div>
 
             {/* Interactive Grid of Spaces */}
-            <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 sm:p-8 shadow-sm transition-colors">
+            <div className="pk-card rounded-3xl p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
                 <div>
                   <h3 className="font-bold text-slate-900 dark:text-white text-lg">

@@ -108,7 +108,7 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
         <div>
           {/* Top meta: Location & Distance */}
           <div className="flex items-start justify-between gap-2 mb-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-cyan-400">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400">
               <MapPin className="w-3.5 h-3.5 shrink-0" />
               <span className="line-clamp-1">{parking.city}</span>
             </div>

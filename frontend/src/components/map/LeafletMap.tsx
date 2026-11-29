@@ -122,8 +122,8 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         {userCoords && (
           <Marker position={[userCoords.lat, userCoords.lng]} icon={userIcon}>
             <Popup>
-              <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5 p-1">
-                <Navigation className="w-3.5 h-3.5 text-blue-600" />
+              <div className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 p-1">
+                <Navigation className="w-3.5 h-3.5 text-[var(--pk-acc)]" />
                 {userLabel ?? 'Tu ubicación actual'}
               </div>
             </Popup>
@@ -158,10 +158,10 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
                   <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mb-2">{p.address}</p>
 
                   <div className="flex items-center justify-between text-xs font-semibold mb-3">
-                    <span className="text-brand-600 font-bold text-sm">
+                    <span className="text-brand-600 dark:text-brand-400 font-bold text-sm">
                       ${Number(p.price_per_hour).toLocaleString('es-AR')}/h
                     </span>
-                    <span className="flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
+                    <span className="flex items-center gap-1 text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-md">
                       <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                       {p.rating}
                     </span>
@@ -173,7 +173,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
                     </span>
                     <Link
                       to={`/parking/${p.id}`}
-                      className="inline-flex items-center gap-1 font-bold text-brand-600 hover:text-brand-700"
+                      className="inline-flex items-center gap-1 font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
                     >
                       Ver detalle <ArrowRight className="w-3 h-3" />
                     </Link>

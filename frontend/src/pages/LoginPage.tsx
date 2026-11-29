@@ -141,7 +141,7 @@ export const LoginPage: React.FC = () => {
           </Link>
           <div className="pk-glow-card p-6 sm:p-8">
             <div className="pk-auth-heading text-center">
-              <h2 className="text-2xl font-extrabold text-navy-900 dark:text-white tracking-tight">
+              <h2 className="pk-title text-2xl">
                 Iniciar Sesión
               </h2>
               <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
