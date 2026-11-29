@@ -127,15 +127,6 @@ export const MyReservationsPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Park for Good / Green Points Impact Card (F2 & BF1) */}
-        <div id="green-points" className="scroll-mt-28">
-          <GreenPointsCard
-            summary={greenPointsSummary}
-            loading={summaryLoading}
-            onOpenInfoModal={() => setIsParkForGoodModalOpen(true)}
-          />
-        </div>
-
         {/* Featured Card: Next Reservation */}
         {nextReservation && (
           <div className="bg-gradient-to-tr from-slate-950 via-slate-900 to-brand-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
@@ -244,6 +235,17 @@ export const MyReservationsPage: React.FC = () => {
                 Cancelar reserva
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Green Points: franja compacta (el detalle está en Mi perfil) */}
+        {!isAdmin && (
+          <div id="green-points" className="scroll-mt-28">
+            <GreenPointsCard
+              summary={greenPointsSummary}
+              loading={summaryLoading}
+              onOpenInfoModal={() => setIsParkForGoodModalOpen(true)}
+            />
           </div>
         )}
 
