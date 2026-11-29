@@ -16,6 +16,7 @@ import { ParkingDetailPage } from './pages/ParkingDetailPage';
 import { BookingConfirmationPage } from './pages/BookingConfirmationPage';
 import { MyReservationsPage } from './pages/MyReservationsPage';
 import { FavoritesPage } from './pages/FavoritesPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
@@ -179,6 +180,14 @@ export const App: React.FC = () => {
                   element={
                     <ProtectedRoute>
                       <FavoritesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/perfil"
+                  element={
+                    <ProtectedRoute>
+                      <ProfilePage />
                     </ProtectedRoute>
                   }
                 />

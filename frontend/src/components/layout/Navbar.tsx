@@ -20,6 +20,7 @@ import {
   Mail,
   ScanLine,
   Sparkles,
+  UserRound,
   Users,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -169,7 +170,7 @@ export const Navbar: React.FC = () => {
   const initial = user?.first_name ? user.first_name[0] : user?.email ? user.email[0].toUpperCase() : 'U';
 
   const gpChip = isDriver && (
-    <Link to="/my-reservations#green-points" className="pkx-gp" title="Tus Green Points">
+    <Link to="/perfil" className="pkx-gp" title="Tus Green Points y tu nivel">
       <Leaf aria-hidden="true" />
       <span className="pkx-gp-n">{summary ? summary.balance : '—'}</span>
       <span className="pkx-gp-l">pts</span>
@@ -206,9 +207,9 @@ export const Navbar: React.FC = () => {
           { to: '/admin/reservations', label: 'Caja e historial', icon: CalendarCheck },
         ]
       : [
+          { to: '/perfil', label: 'Mi perfil', icon: UserRound },
           { to: '/my-reservations', label: 'Mis reservas', icon: CalendarCheck },
           { to: '/favorites', label: 'Mis favoritos', icon: Bookmark },
-          { to: '/my-reservations#green-points', label: 'Mis Green Points', icon: Leaf },
         ];
 
   return (
