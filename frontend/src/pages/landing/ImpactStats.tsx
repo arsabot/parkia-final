@@ -3,9 +3,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { statsService } from '../../services/statsService';
 import type { PublicStats } from '../../types';
+import { useI18n } from '../../i18n/core';
 
-const fmt = (n: number, decimals = 0) =>
-  n.toLocaleString('es-AR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+const fmt = (n: number, decimals = 0, locale = 'es-AR') =>
+  n.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
 function useCountUp(target: number, run: boolean, ms = 1800) {
   const [val, setVal] = useState(0);
@@ -40,13 +41,14 @@ type CardProps = { icon: keyof typeof ICONS; value: number; decimals?: number; s
 
 const StatCard: React.FC<CardProps> = ({ icon, value, decimals = 0, suffix = '', title, sub, run, delay }) => {
   const v = useCountUp(value, run);
+  const { locale } = useI18n();
   return (
     <div className={`pk-stat ${run ? 'in' : ''}`} style={{ transitionDelay: `${delay}s` }}>
       <span className="pk-stat-ic" aria-hidden="true">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICONS[icon]}</svg>
       </span>
       <strong className="pk-stat-n">
-        {fmt(v, decimals)}
+        {fmt(v, decimals, locale)}
         {suffix && <span>{suffix}</span>}
       </strong>
       <b className="pk-stat-t">{title}</b>
@@ -57,6 +59,8 @@ const StatCard: React.FC<CardProps> = ({ icon, value, decimals = 0, suffix = '',
 
 export const ImpactStats: React.FC = () => {
   const [stats, setStats] = useState<PublicStats | null>(null);
+  const { t, locale } = useI18n();
+  const num = (n: number) => fmt(n, 0, locale);
   const [failed, setFailed] = useState(false);
   const [run, setRun] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -100,9 +104,9 @@ export const ImpactStats: React.FC = () => {
   return (
     <div className="pk-impact" ref={ref}>
       <div className="pk-impact-head">
-        <span className="pk-eyebrow-l">PARKIA EN NÚMEROS</span>
-        <h3>Lo que ya logramos juntos</h3>
-        <p>Datos reales de la plataforma, calculados en vivo con cada reserva.</p>
+        <span className="pk-eyebrow-l">{t('stats.eyebrow')}</span>
+        <h3>{t('stats.title')}</h3>
+        <p>{t('stats.sub')}</p>
       </div>
       <div className="pk-impact-grid">
         <StatCard
@@ -111,23 +115,23 @@ export const ImpactStats: React.FC = () => {
           delay={0}
           value={s?.percent_users_with_reservation ?? 0}
           suffix="%"
-          title="de los usuarios registrados ya reservó"
-          sub={s ? `${fmt(s.registered_users)} conductores registrados` : 'Cargando…'}
+          title={t('stats.usersTitle')}
+          sub={s ? t('stats.usersSub', { n: num(s.registered_users) }) : t('common.loading')}
         />
         <StatCard
           icon="parking"
           run={run && !!s}
           delay={0.1}
           value={s?.parkings ?? 0}
-          title="Estacionamientos registrados"
-          sub={s ? (s.spaces ? `${fmt(s.spaces)} plazas en CABA` : 'En CABA') : 'Cargando…'}
+          title={t('stats.parkingsTitle')}
+          sub={s ? (s.spaces ? t('stats.spacesSub', { n: num(s.spaces) }) : t('stats.inCaba')) : t('common.loading')}
         />
         <StatCard
           icon="check"
           run={run && !!s}
           delay={0.2}
           value={s?.completed_reservations ?? 0}
-          title="Reservas completadas"
+          title={t('stats.bookingsTitle')}
         />
         <StatCard
           icon="route"
@@ -135,8 +139,8 @@ export const ImpactStats: React.FC = () => {
           delay={0.3}
           value={s?.km_avoided ?? 0}
           suffix=" km"
-          title="Recorridos evitados"
-          sub={s ? `≈ ${fmt(s.km_per_reservation)} km menos de vueltas por reserva` : 'Cargando…'}
+          title={t('stats.kmTitle')}
+          sub={s ? t('stats.kmSub', { n: num(s.km_per_reservation) }) : t('common.loading')}
         />
         <StatCard
           icon="leaf"
@@ -145,8 +149,8 @@ export const ImpactStats: React.FC = () => {
           value={s ? (co2Tons ? s.co2_avoided_kg / 1000 : s.co2_avoided_kg) : 0}
           decimals={co2Tons ? 1 : 0}
           suffix={co2Tons ? ' t' : ' kg'}
-          title="de CO₂ evitado"
-          sub={s ? `≈ ${fmt(s.co2_kg_per_reservation)} kg menos por reserva` : 'Cargando…'}
+          title={t('stats.co2Title')}
+          sub={s ? t('stats.co2Sub', { n: num(s.co2_kg_per_reservation) }) : t('common.loading')}
         />
       </div>
     </div>

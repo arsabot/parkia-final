@@ -2,25 +2,23 @@
 // abre el chat de ParkIA con esa pregunta (evento parkia:open-chat).
 import React, { useEffect, useState } from 'react';
 import { openParkIAChat } from '../../components/help/FaqAccordion';
+import { useI18n, type TKey } from '../../i18n/core';
 
-const QUESTIONS = [
-  '¿Dónde estaciono cerca del Obelisco hasta las 23?',
-  'Cochera techada en Palermo por 2 horas',
-  'Lugar accesible cerca del Hospital Italiano',
-];
+const QUESTIONS: TKey[] = ['aiHero.q1', 'aiHero.q2', 'aiHero.q3'];
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const ParkIAHeroCard: React.FC = () => {
+  const { t } = useI18n();
   const [still] = useState(reducedMotion);
   const [qi, setQi] = useState(0);
-  const [typed, setTyped] = useState(still ? QUESTIONS[0].length : 0);
-  const question = QUESTIONS[qi];
+  const [typed, setTyped] = useState(still ? 999 : 0);
+  const question = t(QUESTIONS[qi]);
 
   useEffect(() => {
     if (still) return;
     const done = typed >= question.length;
-    const t = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       if (!done) {
         setTyped(typed + 1);
       } else {
@@ -28,7 +26,7 @@ export const ParkIAHeroCard: React.FC = () => {
         setTyped(0);
       }
     }, done ? 2600 : 45);
-    return () => window.clearTimeout(t);
+    return () => window.clearTimeout(timer);
   }, [typed, qi, question, still]);
 
   return (
@@ -41,8 +39,8 @@ export const ParkIAHeroCard: React.FC = () => {
         {question.slice(0, typed)}
         <i className="pk-ai-hero-caret" />
       </p>
-      <button type="button" className="pk-ai-hero-btn" onClick={() => openParkIAChat(question)} aria-label={`Preguntarle a ParkIA: ${question}`}>
-        Probar
+      <button type="button" className="pk-ai-hero-btn" onClick={() => openParkIAChat(question)} aria-label={t('aiHero.ask', { q: question })}>
+        {t('aiHero.try')}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </button>
     </div>

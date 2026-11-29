@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { publicReviewerName, reviewService } from '../../services/reviewService';
 import type { Review } from '../../types';
+import { useI18n } from '../../i18n/core';
 
 // Se usan solo si la base todavía no tiene reseñas.
 const FALLBACK: Review[] = [
@@ -13,25 +14,29 @@ const FALLBACK: Review[] = [
   { id: -4, user: 0, user_name: 'Valeria Gómez', user_email: '', parking: 0, parking_name: 'PARKIA Puerto Madero Dock 4', rating: 5, comment: 'Por fin puedo filtrar plazas accesibles y reservarlas con mi CUD. Súper inclusivo.', created_at: '' },
 ];
 
-const Stars: React.FC<{ n: number }> = ({ n }) => (
-  <span className="pk-rev-stars" aria-label={`${n} de 5 estrellas`}>
+const Stars: React.FC<{ n: number }> = ({ n }) => {
+  const { t } = useI18n();
+  return (
+  <span className="pk-rev-stars" aria-label={t('reviews.stars', { n })}>
     {[1, 2, 3, 4, 5].map((i) => (
       <svg key={i} width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className={i <= n ? 'on' : ''}>
         <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" />
       </svg>
     ))}
   </span>
-);
+  );
+};
 
-const when = (iso: string) => {
+const when = (iso: string, locale: string) => {
   if (!iso) return '';
   const d = new Date(iso.replace(' ', 'T'));
   if (isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+  return d.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
 };
 
 export const ReviewsCarousel: React.FC = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
+  const { t, locale } = useI18n();
   const [paused, setPaused] = useState(false);
   const track = useRef<HTMLDivElement>(null);
 
@@ -75,22 +80,22 @@ export const ReviewsCarousel: React.FC = () => {
     <div id="resenas" className="pk-revs" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="pk-revs-head">
         <div>
-          <span className="pk-eyebrow-l">RESEÑAS DE CONDUCTORES</span>
-          <h3>Lo que dicen quienes ya estacionan con PARKIA</h3>
+          <span className="pk-eyebrow-l">{t('reviews.eyebrow')}</span>
+          <h3>{t('reviews.title')}</h3>
           <p>
-            <Stars n={Math.round(avg)} /> <b>{avg.toFixed(1)}</b> de promedio · Solo opinan quienes completaron una reserva
+            <Stars n={Math.round(avg)} /> <b>{avg.toFixed(1)}</b> {t('reviews.avg')}
           </p>
         </div>
         <div className="pk-revs-nav">
-          <button type="button" onClick={() => step(-1)} aria-label="Reseña anterior">
+          <button type="button" onClick={() => step(-1)} aria-label={t('reviews.prev')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
           </button>
-          <button type="button" onClick={() => step(1)} aria-label="Reseña siguiente">
+          <button type="button" onClick={() => step(1)} aria-label={t('reviews.next')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
           </button>
         </div>
       </div>
-      <div className="pk-revs-track" ref={track} role="list" aria-label="Reseñas de usuarios">
+      <div className="pk-revs-track" ref={track} role="list" aria-label={t('reviews.list')}>
         {reviews.map((r) => (
           <article key={r.id} className="pk-rev" role="listitem">
             <Stars n={r.rating} />
@@ -105,7 +110,7 @@ export const ReviewsCarousel: React.FC = () => {
                   <small>{r.parking_name}</small>
                 )}
               </span>
-              {when(r.created_at) && <small className="pk-rev-d">{when(r.created_at)}</small>}
+              {when(r.created_at, locale) && <small className="pk-rev-d">{when(r.created_at, locale)}</small>}
             </footer>
           </article>
         ))}

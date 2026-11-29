@@ -144,7 +144,7 @@ export function createParkingScene(cv, opts) {
     T = i; drawGround(); gt.needsUpdate = true; buildLime(); recolorLeds();
     fill.position.x = B[T].cx; sg.position.x = B[T].cx; lbl.position.x = B[T].cx; drawLbl();
     curve = mkCurve(); route.geometry.dispose(); route.geometry = ribbon(0.035); routeGlow.geometry.dispose(); routeGlow.geometry = ribbon(0.26);
-    if (opts.getChipCode()) opts.getChipCode().textContent = 'Plaza B' + pad(T);
+    if (opts.getChipCode()) opts.getChipCode().textContent = ((opts.getSpotWord && opts.getSpotWord()) || 'Plaza') + ' B' + pad(T);
     t0 = performance.now();
     cancelAnimationFrame(state.raf);
     state.raf = requestAnimationFrame(tick);

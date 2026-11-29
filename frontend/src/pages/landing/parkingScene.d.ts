@@ -3,6 +3,8 @@ export interface ParkingSceneOptions {
   getChip: () => HTMLElement | null;
   /** Texto del cartel ("Plaza B07"). */
   getChipCode: () => HTMLElement | null;
+  /** Palabra del cartel ("Plaza" / "Spot") según el idioma. */
+  getSpotWord?: () => string;
   /** Momento (performance.now()) hasta el que se resaltan las plazas accesibles. */
   getAccUntil: () => number;
 }
