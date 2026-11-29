@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logoIcon from '../../assets/landing/parkia-icono.png';
 import { PAY_LOGOS } from '../../pages/landing/payLogos';
+import { PARTNERS } from '../../data/partners';
 import { openParkIAChat } from '../help/FaqAccordion';
 import './layout.css';
 
@@ -192,6 +193,17 @@ export const Footer: React.FC = () => {
             </ul>
           </section>
         </div>
+
+        <section className="pkx-ftr-partners" aria-label="Nos acompañan">
+          <h4>Nos acompañan</h4>
+          <ul>
+            {PARTNERS.map((p) => (
+              <li key={p.name} title={p.name}>
+                <img src={p.logo} alt={p.name} loading="lazy" />
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <div className="pkx-ftr-bottom">
           <span>© 2026 PARKIA. Todos los derechos reservados.</span>
