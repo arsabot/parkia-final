@@ -86,6 +86,7 @@ export const GreenPointsSection: React.FC = () => {
             <div className="pk-gp-mini">
               <span><b>{summary.co2_saved_kg.toLocaleString(locale)} kg</b> {t('gp.co2')}</span>
               <span><b>{summary.km_saved.toLocaleString(locale)} km</b> {t('gp.noCircling')}</span>
+              <span><b>{(summary.fuel_saved_l ?? summary.completed_direct_trips * 0.5).toLocaleString(locale)} L</b> {t('gp.fuel')}</span>
             </div>
           )}
           <div className="pk-gp-causes">

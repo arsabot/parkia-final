@@ -296,6 +296,8 @@ export interface GreenPointsSummary {
   redemption_threshold: number;
   km_saved: number;
   co2_saved_kg: number;
+  /** Litros de nafta evitados. Puede faltar si el backend no se actualizó. */
+  fuel_saved_l?: number;
   completed_direct_trips: number;
   history: GreenPointsTransaction[];
   causes: CausesSummary;
@@ -314,6 +316,9 @@ export interface PublicStats {
   co2_avoided_kg: number;
   km_per_reservation: number;
   co2_kg_per_reservation: number;
+  /** Litros de nafta evitados (0,5 L por reserva completada). Puede faltar si el backend no se actualizó. */
+  fuel_avoided_l?: number;
+  fuel_l_per_reservation?: number;
 }
 
 export interface ReviewEligibility {

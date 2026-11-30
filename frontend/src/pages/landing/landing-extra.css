@@ -11,7 +11,7 @@
 .pk-impact-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
 .pk-impact-head h3, .pk-revs-head h3 { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; color: var(--tx, #FFFFFF); }
 .pk-impact-head p, .pk-revs-head p { margin: 0; font-size: 17px; color: var(--tx2, #9AA6BA); }
-.pk-impact-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.pk-impact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .pk-stat {
   position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
   padding: 28px 18px 24px; border-radius: 20px;
@@ -162,7 +162,6 @@
   .pk-revs-nav { display: none; }
   .pk-stat-n { font-size: 34px; }
   .pk-impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .pk-impact-grid > :last-child { grid-column: 1 / -1; }
   .pk-stat { padding: 22px 12px 18px; gap: 6px; }
   .pk-stat-ic { width: 48px; height: 48px; margin-bottom: 4px; }
   .pk-stat-t { font-size: 14.5px; }

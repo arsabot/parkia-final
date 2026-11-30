@@ -568,7 +568,7 @@ export function ChatWidget() {
     const chipsFor = (q: string) => [...more.filter((x) => x !== q), 'Menú'];
     if (kind === 'saldo') {
       return bot(
-        `Tenés <b>${s.balance} Green Points</b>.<div class="card"><div class="row"><b>${s.balance} / ${s.redemption_threshold} pts</b><b>${s.has_discount_available ? '¡10% OFF listo!' : `Faltan ${s.points_to_next_discount}`}</b></div>${bar}<span>Impacto: ${s.co2_saved_kg.toLocaleString('es-AR')} kg de CO₂ y ${s.km_saved.toLocaleString('es-AR')} km de vueltas evitados.</span></div>`,
+        `Tenés <b>${s.balance} Green Points</b>.<div class="card"><div class="row"><b>${s.balance} / ${s.redemption_threshold} pts</b><b>${s.has_discount_available ? '¡10% OFF listo!' : `Faltan ${s.points_to_next_discount}`}</b></div>${bar}<span>Impacto: ${s.km_saved.toLocaleString('es-AR')} km de vueltas, ${(s.fuel_saved_l ?? s.completed_direct_trips * 0.5).toLocaleString('es-AR')} L de nafta y ${s.co2_saved_kg.toLocaleString('es-AR')} kg de CO₂ evitados.</span></div>`,
         chipsFor('¿Cuántos puntos tengo?'),
       );
     }

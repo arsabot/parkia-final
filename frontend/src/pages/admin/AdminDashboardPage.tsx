@@ -27,6 +27,7 @@ import {
   Legend
 } from 'recharts';
 import { KPICard } from '../../components/admin/KPICard';
+import { ImpactRow } from '../../components/admin/ImpactRow';
 import { Badge } from '../../components/common/Badge';
 import { Pagination } from '../../components/common/Pagination';
 import { adminService } from '../../services/adminService';
@@ -73,10 +74,13 @@ export const AdminDashboardPage: React.FC = () => {
   }
 
   const { kpis, charts, recent_reservations } = data;
-  const platformCommission = kpis.platform_commission ?? Math.round(Number(kpis.total_revenue) * 0.15);
-  const ownerNetRevenue = kpis.owner_net_revenue ?? Math.round(Number(kpis.total_revenue) * 0.85);
-  const todayPlatformCommission = kpis.today_platform_commission ?? Math.round(Number(kpis.today_revenue) * 0.15);
-  const todayOwnerNetRevenue = kpis.today_owner_net_revenue ?? Math.round(Number(kpis.today_revenue) * 0.85);
+  // Comisión PARKIA 20% / dueño 80% (el backend manda el porcentaje vigente).
+  const commissionPct = kpis.commission_rate_percentage ?? 20;
+  const ownerPct = 100 - commissionPct;
+  const platformCommission = kpis.platform_commission ?? Math.round((Number(kpis.total_revenue) * commissionPct) / 100);
+  const ownerNetRevenue = kpis.owner_net_revenue ?? Math.round((Number(kpis.total_revenue) * ownerPct) / 100);
+  const todayPlatformCommission = kpis.today_platform_commission ?? Math.round((Number(kpis.today_revenue) * commissionPct) / 100);
+  const todayOwnerNetRevenue = kpis.today_owner_net_revenue ?? Math.round((Number(kpis.today_revenue) * ownerPct) / 100);
 
   return (
     <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
@@ -132,7 +136,7 @@ export const AdminDashboardPage: React.FC = () => {
               />
             </div>
 
-            {/* Liquidación Financiera y Modelo de Negocio (15% Comisión Parkia / 85% Neto Dueño) */}
+            {/* Liquidación Financiera y Modelo de Negocio (20% Comisión Parkia / 80% Neto Dueño) */}
             <div className="bg-gradient-to-br from-white via-white to-brand-50 dark:from-slate-900 dark:via-slate-950 dark:to-brand-950 rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-parkia-line-dark shadow-xl text-slate-900 dark:text-white">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-5 border-b border-slate-200 dark:border-white/10 mb-6">
                 <div>
@@ -141,7 +145,7 @@ export const AdminDashboardPage: React.FC = () => {
                       {isOwner ? 'Liquidación del Garaje' : 'Modelo de Negocio PARKIA'}
                     </span>
                     <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                      Tasa Estándar: 15% Comisión Plataforma • 85% Liquidación Dueño
+                      Tasa Estándar: {commissionPct}% Comisión Plataforma • {ownerPct}% Liquidación Dueño
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1.5">
@@ -175,7 +179,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <div className="p-4 rounded-2xl bg-brand-500/10 border border-brand-500/20">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-brand-700 dark:text-brand-300 font-bold">
-                      {isOwner ? 'Comisión de Servicio PARKIA (15%)' : 'Ganancia Super Admin (15%)'}
+                      {isOwner ? `Comisión de Servicio PARKIA (${commissionPct}%)` : `Ganancia Super Admin (${commissionPct}%)`}
                     </span>
                     <span className="text-[10px] uppercase font-extrabold bg-brand-500/20 text-brand-700 dark:text-brand-300 px-2 py-0.5 rounded">
                       {isOwner ? 'Deducido' : 'Ganancia PARKIA'}
@@ -195,7 +199,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-emerald-700 dark:text-emerald-300 font-bold">
-                      {isOwner ? 'Tu Ganancia Neta (85%)' : 'Total a Liquidar a Dueños (85%)'}
+                      {isOwner ? `Tu Ganancia Neta (${ownerPct}%)` : `Total a Liquidar a Dueños (${ownerPct}%)`}
                     </span>
                     <span className="text-[10px] uppercase font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded">
                       {isOwner ? 'A Cobrar' : 'Para Garajes'}
@@ -212,6 +216,9 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {/* Impacto de Park for Good (solo Super Admin: son datos de toda la plataforma) */}
+            {!isOwner && <ImpactRow />}
 
             {/* Recharts: Row 1 - Daily Evolution & Peak Hours */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

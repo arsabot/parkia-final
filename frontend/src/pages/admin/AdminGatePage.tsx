@@ -449,9 +449,9 @@ export const AdminGatePage: React.FC = () => {
                   </span>
                   <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
                     {isOwner ? (
-                      <span>Neto Garaje (85%): <strong>${Math.round(totalMoneyCollected * 0.85).toLocaleString('es-AR')}</strong></span>
+                      <span>Neto Garaje (80%): <strong>${Math.round(totalMoneyCollected * 0.8).toLocaleString('es-AR')}</strong></span>
                     ) : (
-                      <span>Comisión PARKIA (15%): <strong>${Math.round(totalMoneyCollected * 0.15).toLocaleString('es-AR')}</strong></span>
+                      <span>Comisión PARKIA (20%): <strong>${Math.round(totalMoneyCollected * 0.2).toLocaleString('es-AR')}</strong></span>
                     )}
                   </span>
                 </div>

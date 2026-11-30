@@ -42,7 +42,7 @@ const TERMS: Section[] = [
     p: [
       'Cada reserva validada con check-in y finalizada suma 10 Green Points. Con 100 puntos se aplica automáticamente un 10% de descuento en la siguiente reserva. Los puntos no tienen valor monetario, no se transfieren ni se canjean por dinero.',
       'Si una reserva que sumó puntos se cancela o se reembolsa, esos puntos se descuentan. Si se cancela una reserva con descuento, los 100 puntos se devuelven.',
-      'PARKIA destina el 5% de su comisión a cada una de las causas de Park for Good (Ambiente e Inclusión). Las organizaciones mencionadas son candidatas y no existe todavía un acuerdo formal.',
+      'PARKIA cobra una comisión del 20% de cada reserva y el estacionamiento recibe el 80%. PARKIA destina el 5% de su comisión a Park for Good: 2,5% para Ambiente (árboles nativos) y 2,5% para Inclusión (accesibilidad). Las organizaciones mencionadas son candidatas y no existe todavía un acuerdo formal.',
     ],
   },
   {

@@ -242,7 +242,7 @@ const DriverSummary: React.FC = () => {
           <div className={`mt-2 space-y-5 pt-4 text-sm ${divider}`}>
             {trips > 0 && (
               <p className="text-[var(--pk-tx2)] tabular-nums">
-                Tu impacto: {num(summary.co2_saved_kg)} kg de CO₂ y {num(summary.km_saved)} km evitados en {num(trips)}{' '}
+                Tu impacto: {num(summary.km_saved)} km, {num(summary.fuel_saved_l ?? trips * 0.5)} L de nafta y {num(summary.co2_saved_kg)} kg de CO₂ evitados en {num(trips)}{' '}
                 {trips === 1 ? 'llegada directa' : 'llegadas directas'}.
               </p>
             )}

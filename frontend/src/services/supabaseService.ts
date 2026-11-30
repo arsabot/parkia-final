@@ -1839,8 +1839,9 @@ export const supabaseAdmin = {
     const totalSpaces = spaces.length || 1;
     const occupancyRate = Math.round((occupiedSpaces / totalSpaces) * 100);
 
-    const COMMISSION_RATE = 0.15;
-    const OWNER_RATE = 0.85;
+    // Comisión PARKIA 20% / dueño 80% (igual que Django y la columna commission_amount).
+    const COMMISSION_RATE = 0.2;
+    const OWNER_RATE = 0.8;
     const platformCommission = Math.round(totalRevenue * COMMISSION_RATE);
     const ownerNetRevenue = Math.round(totalRevenue * OWNER_RATE);
     const todayPlatformCommission = Math.round(todayRevenue * COMMISSION_RATE);
@@ -1857,7 +1858,7 @@ export const supabaseAdmin = {
         occupancy_rate: occupancyRate,
         total_revenue: totalRevenue,
         today_revenue: todayRevenue,
-        commission_rate_percentage: 15,
+        commission_rate_percentage: 20,
         platform_commission: platformCommission,
         owner_net_revenue: ownerNetRevenue,
         today_platform_commission: todayPlatformCommission,

@@ -75,7 +75,7 @@ export const GreenPointsCard: React.FC<GreenPointsCardProps> = ({ summary, loadi
         )}
         <p className="text-[var(--pk-tx3)] tabular-nums">
           {trips > 0
-            ? `${num(summary?.co2_saved_kg ?? 0)} kg de CO₂ y ${num(summary?.km_saved ?? 0)} km evitados`
+            ? `${num(summary?.km_saved ?? 0)} km, ${num(summary?.fuel_saved_l ?? trips * 0.5)} L de nafta y ${num(summary?.co2_saved_kg ?? 0)} kg de CO₂ evitados`
             : 'Sumás 10 por cada llegada directa'}
         </p>
       </div>

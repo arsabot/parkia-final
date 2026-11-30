@@ -34,6 +34,7 @@ const ICONS = {
   check: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4" /></>,
   route: <><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></>,
   parking: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 17V7h4a3 3 0 0 1 0 6H9" /></>,
+  fuel: <><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17M3 22h12M6 8h6" /><path d="M15 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8.5L19 5.5" /></>,
   leaf: <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10zM2 21c0-3 1.85-5.36 5.08-6" />,
 };
 
@@ -100,6 +101,7 @@ export const ImpactStats: React.FC = () => {
 
   const s = stats;
   const co2Tons = s ? s.co2_avoided_kg >= 1000 : false;
+  const fuel = s ? (s.fuel_avoided_l ?? s.completed_reservations * 0.5) : 0;
 
   return (
     <div className="pk-impact" ref={ref}>
@@ -141,6 +143,16 @@ export const ImpactStats: React.FC = () => {
           suffix=" km"
           title={t('stats.kmTitle')}
           sub={s ? t('stats.kmSub', { n: num(s.km_per_reservation) }) : t('common.loading')}
+        />
+        <StatCard
+          icon="fuel"
+          run={run && !!s}
+          delay={0.35}
+          value={fuel}
+          decimals={Number.isInteger(fuel) ? 0 : 1}
+          suffix=" L"
+          title={t('stats.fuelTitle')}
+          sub={s ? t('stats.fuelSub', { n: fmt(s.fuel_l_per_reservation ?? 0.5, 1, locale) }) : t('common.loading')}
         />
         <StatCard
           icon="leaf"

@@ -173,7 +173,7 @@ export const FAQS: Faq[] = [
     id: 'que-es-park-for-good',
     cat: 'green-points',
     q: '¿Qué es Park for Good?',
-    a: 'Es el programa de impacto de PARKIA. Premia que evites dar vueltas buscando lugar (con Green Points) y destina el <b>5% de la comisión de PARKIA a cada una de dos causas</b>: <b>Ambiente</b> (plantación de árboles nativos de Argentina) e <b>Inclusión</b> (accesibilidad universal para personas con discapacidad). Al usuario no se le cobra de más y el estacionamiento conserva su 85%.',
+    a: 'Es el programa de impacto de PARKIA. Premia que evites dar vueltas buscando lugar (con Green Points) y destina el <b>5% de la comisión de PARKIA</b> a dos causas, <b>2,5% para cada una</b>: <b>Ambiente</b> (plantación de árboles nativos de Argentina) e <b>Inclusión</b> (accesibilidad universal para personas con discapacidad). Al usuario no se le cobra de más y el estacionamiento conserva su 80%.',
     keywords: 'park for good causas donacion ong ambiente inclusion',
   },
   {
@@ -201,7 +201,7 @@ export const FAQS: Faq[] = [
     id: 'calculo-co2',
     cat: 'green-points',
     q: '¿Cómo se calcula el CO₂ que ahorro?',
-    a: 'Usamos un valor de referencia para CABA: buscar lugar lleva en promedio <b>20 minutos</b>, que equivalen a unos <b>5 km</b> recorridos y <b>1 kg de CO₂</b> emitido (datos de Clarín e iProfesional). Por cada reserva validada sumamos 5 km y 1 kg de CO₂ evitados. Son estimaciones, no mediciones de tu vehículo.',
+    a: 'Usamos un valor de referencia para CABA: buscar lugar lleva en promedio <b>20 minutos</b> (según iProfesional), que equivalen a unos <b>5 km</b> de vueltas, que gastan <b>0,5 L de nafta</b> y emiten <b>1 kg de CO₂</b>. Por cada reserva validada sumamos 5 km, 0,5 L de nafta y 1 kg de CO₂ evitados. Son estimaciones, no mediciones de tu vehículo.',
     keywords: 'co2 carbono emisiones km kilometros calculo',
   },
   {
