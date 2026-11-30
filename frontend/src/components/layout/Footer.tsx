@@ -4,7 +4,10 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { PAY_LOGOS } from '../../pages/landing/payLogos';
-import { PARTNERS } from '../../data/partners';
+import visaSvg from '../../assets/pay/visa.svg';
+import mastercardSvg from '../../assets/pay/mastercard.svg';
+import ualaSvg from '../../assets/pay/uala.svg';
+import pagofacilSvg from '../../assets/pay/pagofacil.svg';
 import { openParkIAChat } from '../help/FaqAccordion';
 import { useI18n, type TKey } from '../../i18n/core';
 import './layout.css';
@@ -51,29 +54,28 @@ const COLUMNS: Array<{ title: TKey; links: FooterLink[] }> = [
   },
 ];
 
-// Redes: las ocultas quedan listas para cuando existan las cuentas (completar href y pasar hidden a false).
-const SOCIALS: Array<{ label: string; href: string; hidden: boolean; icon: React.ReactNode }> = [
+// Redes, en este orden. Las que todavía no tienen cuenta (sin href) muestran "Próximamente" y no llevan a ningún lado.
+const SOCIALS: Array<{ label: string; href?: string; icon: React.ReactNode }> = [
   {
     label: 'Instagram',
     href: 'https://www.instagram.com/parkia.app',
-    hidden: false,
     icon: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" /></>,
   },
-  { label: 'Facebook', href: '', hidden: true, icon: <path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H7v3h2v9h3v-9h2.5l.5-3h-3V6.8c0-.5.4-.8.8-.8H15z" /> },
-  { label: 'X', href: '', hidden: true, icon: <path d="M4 4l16 16M20 4 4 20" /> },
-  { label: 'LinkedIn', href: '', hidden: true, icon: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></> },
+  { label: 'Facebook', icon: <path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H7v3h2v9h3v-9h2.5l.5-3h-3V6.8c0-.5.4-.8.8-.8H15z" /> },
+  { label: 'X', icon: <><path d="M4 4h4.6L20 20h-4.6z" /><path d="M20 4l-6.9 7.7M4 20l6.9-7.7" /></> },
+  { label: 'LinkedIn', icon: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></> },
 ];
 
-// Los mismos medios que ofrece el checkout (PaymentMethodSelector).
-const PAYMENTS: Array<{ alt: string; src?: string; h?: number; dark?: boolean }> = [
-  { alt: 'Mercado Pago', src: PAY_LOGOS.mp, h: 18 },
-  { alt: 'MODO', src: PAY_LOGOS.modo, h: 12 },
-  { alt: 'Ualá', src: PAY_LOGOS.uala, h: 14 },
-  { alt: 'Visa', src: PAY_LOGOS.visa, h: 14 },
-  { alt: 'Mastercard', src: PAY_LOGOS.mc, h: 22 },
-  { alt: 'Rapipago', src: PAY_LOGOS.rapi, h: 14, dark: true }, // logo blanco: va sobre su azul
-  { alt: 'Pago Fácil', src: PAY_LOGOS.pf, h: 24 },
-  { alt: 'Transferencia' },
+// Los mismos medios que ofrece el checkout, como íconos chicos (h = alto en px para que se vean parejos).
+// Visa, Mastercard, Ualá y Pago Fácil son SVG; Mercado Pago, MODO y Rapipago, PNG de 220 px de alto.
+const PAYMENTS: Array<{ name: string; src: string; h: number; cls?: string }> = [
+  { name: 'Mercado Pago', src: PAY_LOGOS.mp, h: 20 },
+  { name: 'MODO', src: PAY_LOGOS.modo, h: 14 },
+  { name: 'Ualá', src: ualaSvg, h: 22 },
+  { name: 'Visa', src: visaSvg, h: 14 },
+  { name: 'Mastercard', src: mastercardSvg, h: 22 },
+  { name: 'Rapipago', src: PAY_LOGOS.rapi, h: 16, cls: 'rapi' }, // logo blanco: en modo claro se pinta azul
+  { name: 'Pago Fácil', src: pagofacilSvg, h: 24 },
 ];
 
 const MOBILE_QUERY = '(max-width: 640px)';
@@ -116,20 +118,22 @@ export const Footer: React.FC = () => {
         <div className="pkx-ftr-grid">
           <div className="pkx-ftr-brand">
             <BrandLogo className="pkx-ftr-logo" />
+            <div className="pkx-ftr-social">
+              {SOCIALS.map((s) => {
+                const svg = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{s.icon}</svg>;
+                return s.href ? (
+                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={t('footer.socialAria', { name: s.label })} title={s.label}>{svg}</a>
+                ) : (
+                  <span key={s.label} className="soon" role="img" tabIndex={0} aria-label={`${s.label}: ${t('footer.soon')}`} data-tip={t('footer.soon')}>{svg}</span>
+                );
+              })}
+            </div>
             <p>{t('footer.about')}</p>
-            <span className="pkx-ftr-live"><i />{t('footer.live')}</span>
-            <p className="pkx-ftr-project">{t('footer.project')}</p>
-            <span className="pkx-ftr-city">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+            <p className="pkx-ftr-small">{t('footer.project')}</p>
+            <span className="pkx-ftr-city pkx-ftr-small">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
               {t('footer.city')}
             </span>
-            <div className="pkx-ftr-social">
-              {SOCIALS.filter((s) => !s.hidden).map((s) => (
-                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={t('footer.socialAria', { name: s.label })} title={s.label}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{s.icon}</svg>
-                </a>
-              ))}
-            </div>
           </div>
           {COLUMNS.map((col) => {
             const id = `pkx-ftr-${col.title.toLowerCase().replace(/\W+/g, '-')}`;
@@ -160,42 +164,12 @@ export const Footer: React.FC = () => {
           })}
         </div>
 
-        <div className="pkx-ftr-extra">
-          <section className="pkx-ftr-guar" aria-label={t('footer.guarantee')}>
-            <h4>{t('footer.guarantee')}</h4>
-            <ul>
-              <li>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z" /></svg>
-                {t('footer.g1')}
-              </li>
-              <li>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg>
-                {t('footer.g2')}
-              </li>
-              <li>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>
-                {t('footer.g3')}
-              </li>
-            </ul>
-          </section>
-          <section className="pkx-ftr-pay" aria-label={t('footer.payments')}>
-            <h4>{t('footer.payments')}</h4>
-            <ul>
-              {PAYMENTS.map((p) => (
-                <li key={p.alt} title={p.src ? p.alt : t('footer.transfer')} className={p.dark ? 'dark' : undefined}>
-                  {p.src ? <img src={p.src} alt={p.alt} style={{ height: p.h }} loading="lazy" /> : <span>{t('footer.transfer')}</span>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        <section className="pkx-ftr-partners" aria-label={t('footer.partners')}>
-          <h4>{t('footer.partners')}</h4>
+        <section className="pkx-ftr-pay" aria-label={t('footer.payments')}>
+          <h4>{t('footer.payments')}</h4>
           <ul>
-            {PARTNERS.map((p) => (
-              <li key={p.name} title={p.name}>
-                <img src={p.logo} alt={p.name} loading="lazy" />
+            {PAYMENTS.map((p) => (
+              <li key={p.name} className={p.cls} title={p.name}>
+                <img src={p.src} alt={p.name} aria-label={p.name} style={{ height: p.h }} loading="lazy" />
               </li>
             ))}
           </ul>

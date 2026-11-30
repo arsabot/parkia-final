@@ -271,23 +271,31 @@ html.dark .pkx-ftr { background: #03050A; border-top-color: rgba(255, 255, 255, 
   background: linear-gradient(90deg, transparent, rgba(var(--acc-rgb), .55), transparent);
 }
 .pkx-ftr-in { max-width: 1280px; margin: 0 auto; padding: 64px 24px 28px; }
-.pkx-ftr-grid { display: grid; grid-template-columns: minmax(240px, 1.5fr) repeat(4, minmax(150px, 1fr)); gap: 40px; }
-.pkx-ftr-brand { display: flex; flex-direction: column; gap: 14px; }
+.pkx-ftr-grid { display: grid; grid-template-columns: auto repeat(4, minmax(140px, 1fr)); gap: 36px; }
+.pkx-ftr-brand { display: flex; flex-direction: column; gap: 12px; }
 .pkx-ftr-logo { --pk-brand-fs: 32px; align-self: flex-start; }
 .pkx-ftr-logo img { width: 52px; height: 52px; }
-.pkx-ftr-brand p { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--tx2); max-width: 330px; }
-.pkx-ftr-brand p.pkx-ftr-project { font-size: 14px; color: var(--tx3); }
-.pkx-ftr-live { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 600; color: var(--acc); }
-.pkx-ftr-live i { width: 8px; height: 8px; border-radius: 99px; background: var(--acc); box-shadow: 0 0 10px var(--acc); }
-.pkx-ftr-city { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2); }
+.pkx-ftr-brand p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--tx2); white-space: nowrap; }
+.pkx-ftr-brand .pkx-ftr-small { font-size: 13px; line-height: 1.5; color: var(--tx3); }
+.pkx-ftr-city { display: flex; align-items: center; gap: 6px; margin-top: -4px; }
 .pkx-ftr-city svg { flex-shrink: 0; stroke: var(--acc); }
-.pkx-ftr-social { display: flex; gap: 10px; margin-top: 2px; }
-.pkx-ftr-social a {
-  width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+/* Redes: todas con el mismo estilo; las que no tienen cuenta muestran "Próximamente". */
+.pkx-ftr-social { display: flex; gap: 10px; margin: 6px 0 4px; }
+.pkx-ftr-social a, .pkx-ftr-social .soon {
+  position: relative; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
   color: var(--acc); background: rgba(var(--acc-rgb), .1); border: 1px solid rgba(var(--acc-rgb), .35);
   transition: transform .2s, box-shadow .2s, background .2s;
 }
 .pkx-ftr-social a:hover, .pkx-ftr-social a:focus-visible { transform: translateY(-2px); background: rgba(var(--acc-rgb), .18); box-shadow: 0 0 18px rgba(var(--acc-rgb), .35); }
+.pkx-ftr-social .soon { cursor: default; outline: none; }
+.pkx-ftr-social .soon:focus-visible { box-shadow: 0 0 0 2px var(--acc); }
+.pkx-ftr-social .soon::after {
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 4px;
+  padding: 5px 9px; border-radius: 8px; white-space: nowrap; pointer-events: none;
+  font-size: 12px; font-weight: 700; color: var(--pk-bg0, #fff); background: var(--tx);
+  opacity: 0; transition: opacity .15s, translate .15s;
+}
+.pkx-ftr-social .soon:hover::after, .pkx-ftr-social .soon:focus-visible::after { opacity: 1; translate: -50% 0; }
 .pkx-ftr-col { display: flex; flex-direction: column; }
 .pkx-ftr-col h4 { margin: 0 0 18px; font-size: 16px; font-weight: 800; color: var(--tx); }
 .pkx-ftr-col h4 button {
@@ -313,34 +321,18 @@ html.dark .pkx-ftr { background: #03050A; border-top-color: rgba(255, 255, 255, 
 .pkx-ftr-links a:hover, .pkx-ftr-links a:focus-visible, .pkx-ftr-links button:hover, .pkx-ftr-links button:focus-visible { color: var(--tx); transform: translateX(2px); }
 .pkx-ftr-links a:hover::after, .pkx-ftr-links a:focus-visible::after, .pkx-ftr-links button:hover::after, .pkx-ftr-links button:focus-visible::after { transform: scaleX(1); }
 
-/* Garantía y medios de pago: una fila más del footer, sin caja aparte. */
-.pkx-ftr-extra {
-  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px;
-  margin-top: 44px; padding-top: 28px; border-top: 1px solid rgba(var(--fg-rgb), .08);
+/* Medios de pago: íconos chicos en una fila, sin tarjetas. Claro: a color. Oscuro: gris claro y a color con el mouse. */
+.pkx-ftr-pay {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px;
+  margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(var(--fg-rgb), .08);
 }
-.pkx-ftr-extra h4 { margin: 0 0 14px; font-size: 16px; font-weight: 800; color: var(--tx); }
-.pkx-ftr-extra ul { list-style: none; margin: 0; padding: 0; }
-.pkx-ftr-guar ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.pkx-ftr-guar li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.5; color: var(--tx2); }
-.pkx-ftr-guar svg { flex-shrink: 0; stroke: var(--acc); }
-.pkx-ftr-pay ul { display: flex; flex-wrap: wrap; gap: 8px; }
-.pkx-ftr-pay li {
-  height: 36px; min-width: 52px; padding: 0 10px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  background: #FFFFFF; border: 1px solid var(--pk-line);
-}
-html.dark .pkx-ftr-pay li { border-color: transparent; }
-.pkx-ftr-pay li.dark { background: #1D3A8A; border-color: transparent; }
-.pkx-ftr-pay img { display: block; width: auto; max-width: 84px; object-fit: contain; }
-.pkx-ftr-pay li span { font-size: 12.5px; font-weight: 800; color: #0B1220; }
-
-/* Nos acompañan (versión chica) */
-.pkx-ftr-partners { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 32px; }
-.pkx-ftr-partners h4 { margin: 0; font-size: 16px; font-weight: 800; color: var(--tx); }
-.pkx-ftr-partners ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.pkx-ftr-partners li { height: 44px; width: 96px; padding: 6px 10px; border-radius: 10px; display: grid; place-items: center; background: #FFFFFF; border: 1px solid var(--pk-line); }
-html.dark .pkx-ftr-partners li { border-color: transparent; }
-.pkx-ftr-partners img { display: block; max-width: 100%; max-height: 32px; object-fit: contain; }
+.pkx-ftr-pay h4 { margin: 0; font-size: 15px; font-weight: 800; color: var(--tx); }
+.pkx-ftr-pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.pkx-ftr-pay li { display: flex; align-items: center; height: 26px; }
+.pkx-ftr-pay img { display: block; width: auto; transition: filter .2s, opacity .2s; }
+.pkx-ftr-pay li.rapi img { filter: brightness(0) saturate(100%) invert(17%) sepia(62%) saturate(2700%) hue-rotate(219deg) brightness(88%); }
+html.dark .pkx-ftr-pay img, html.dark .pkx-ftr-pay li.rapi img { filter: grayscale(1) brightness(0) invert(.84); }
+html.dark .pkx-ftr-pay li:hover img { filter: none; }
 
 .pkx-ftr-bottom {
   margin-top: 32px; padding-top: 22px;
@@ -351,10 +343,10 @@ html.dark .pkx-ftr-partners li { border-color: transparent; }
 .pkx-ftr-bottom nav { display: flex; flex-wrap: wrap; gap: 22px; }
 .pkx-ftr-bottom a { color: var(--tx3); text-decoration: none; transition: color .2s; }
 .pkx-ftr-bottom a:hover { color: var(--tx); }
-@media (max-width: 1080px) {
-  .pkx-ftr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1200px) {
+  .pkx-ftr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pkx-ftr-brand { grid-column: 1 / -1; }
-  .pkx-ftr-extra { grid-template-columns: 1fr; gap: 28px; }
+  .pkx-ftr-brand p { white-space: normal; }
 }
 @media (max-width: 640px) {
   .pkx-ftr-in { padding: 44px 20px 24px; }
@@ -365,11 +357,9 @@ html.dark .pkx-ftr-partners li { border-color: transparent; }
   .pkx-ftr-col:last-child { border-bottom: 1px solid rgba(var(--fg-rgb), .08); }
   .pkx-ftr-col h4 { margin: 0; }
   .pkx-ftr-col.open .pkx-ftr-links { padding-bottom: 18px; }
-  .pkx-ftr-guar ul { grid-template-columns: 1fr; gap: 12px; }
-  .pkx-ftr-extra { margin-top: 28px; padding-top: 0; border-top: 0; }
-  .pkx-ftr-partners { flex-direction: column; align-items: flex-start; }
-  .pkx-ftr-partners li { width: 84px; }
+  .pkx-ftr-pay { margin-top: 28px; flex-direction: column; align-items: flex-start; }
+  .pkx-ftr-pay ul { gap: 12px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pkx-ftr-col h4 button svg, .pkx-ftr-links a, .pkx-ftr-links button, .pkx-ftr-social a { transition: none; }
+  .pkx-ftr-col h4 button svg, .pkx-ftr-links a, .pkx-ftr-links button, .pkx-ftr-social a, .pkx-ftr-social .soon, .pkx-ftr-social .soon::after { transition: none; }
 }
