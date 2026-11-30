@@ -70,6 +70,7 @@ export const en: DeepStrings<Dict> = {
     toLight: "Switch to light mode",
     toDark: "Switch to dark mode",
     homeAria: "PARKIA, home",
+    tagline: "Park in 3 steps",
   },
   footer: {
     drivers: "Drivers",
@@ -93,7 +94,6 @@ export const en: DeepStrings<Dict> = {
     terms: "Terms & Conditions",
     privacy: "Privacy Policy",
     claims: "Complaints",
-    tagline: "Park in 3 steps",
     about: "The leading platform to find, compare and book parking spots in real time before you leave.",
     live: "Instant booking confirmation",
     project: "PARKIA is an educational project developed within Fundación Pescar.",

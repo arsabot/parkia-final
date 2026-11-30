@@ -2,7 +2,7 @@
 // Sigue el tema: claro con acento azul y oscuro con acento lima. En celular las columnas son desplegables.
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import logoIcon from '../../assets/landing/parkia-icono.png';
+import { BrandLogo } from './BrandLogo';
 import { PAY_LOGOS } from '../../pages/landing/payLogos';
 import { PARTNERS } from '../../data/partners';
 import { openParkIAChat } from '../help/FaqAccordion';
@@ -115,13 +115,7 @@ export const Footer: React.FC = () => {
       <div className="pkx-ftr-in">
         <div className="pkx-ftr-grid">
           <div className="pkx-ftr-brand">
-            <Link to="/" className="pkx-ftr-logo" aria-label={t('nav.homeAria')}>
-              <img src={logoIcon} alt="" />
-              <span className="pkx-ftr-name">
-                <b>PARKIA</b>
-                <small>{t('footer.tagline')}</small>
-              </span>
-            </Link>
+            <BrandLogo className="pkx-ftr-logo" />
             <p>{t('footer.about')}</p>
             <span className="pkx-ftr-live"><i />{t('footer.live')}</span>
             <p className="pkx-ftr-project">{t('footer.project')}</p>

@@ -66,6 +66,7 @@ export const es = {
     toLight: "Cambiar a modo claro",
     toDark: "Cambiar a modo oscuro",
     homeAria: "PARKIA, inicio",
+    tagline: "Estacioná en 3 pasos",
   },
   footer: {
     drivers: "Conductores",
@@ -89,7 +90,6 @@ export const es = {
     terms: "Términos y Condiciones",
     privacy: "Política de Privacidad",
     claims: "Reclamos",
-    tagline: "Estacioná en 3 pasos",
     about: "La plataforma líder para encontrar, comparar y reservar lugares de estacionamiento en tiempo real antes de salir.",
     live: "Reserva confirmada al instante",
     project: "PARKIA es un proyecto educativo desarrollado en el marco de Fundación Pescar.",

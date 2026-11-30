@@ -31,7 +31,7 @@ import { LanguageSwitch } from '../common/LanguageSwitch';
 import { useI18n, type TKey } from '../../i18n/core';
 import { clearGreenPoints, useGreenPoints } from '../../hooks/useGreenPoints';
 import type { UserRole } from '../../types';
-import logoIcon from '../../assets/landing/parkia-icono.png';
+import { BrandLogo } from './BrandLogo';
 import './layout.css';
 
 const MORE_LINKS: Array<{ to: string; label: TKey; desc: TKey; icon: typeof Users }> = [
@@ -220,10 +220,7 @@ export const Navbar: React.FC = () => {
   return (
     <header className="pkx-hdr">
       <div className="pkx-hdr-in">
-        <Link to="/" className="pkx-brand" aria-label={t('nav.homeAria')}>
-          <img src={logoIcon} alt="" width={42} height={42} />
-          <span>PARKIA</span>
-        </Link>
+        <BrandLogo className="pkx-brand" />
 
         {/* Navegación de escritorio */}
         {showAdminNav ? (
