@@ -19,6 +19,10 @@ TWO_WHEEL_PARKINGS = {
     'PARKIA Congreso': (4, 4),
 }
 
+# Garajes nuevos que todavía no tienen reseñas: no se les siembran reservas pasadas ni reseñas
+# (la tarjeta muestra "Sin reseñas aún").
+NO_REVIEWS = {'Caballito Parking Center'}
+
 
 class Command(BaseCommand):
     help = 'Puebla la base de datos con datos realistas para PARKIA (Estacionamientos, Plazas, Usuarios, Reservas y Reseñas)'
@@ -402,6 +406,31 @@ class Command(BaseCommand):
                 'gallery': [
                     'https://images.unsplash.com/photo-1590674899484-d5640e854abe?w=800&auto=format&fit=crop&q=80'
                 ]
+            },
+            {
+                'name': 'Caballito Parking Center',
+                'address': 'Riglos 336, Caballito',
+                'city': 'Buenos Aires',
+                'latitude': -34.62219,
+                'longitude': -58.43644,
+                'description': 'Estacionamiento techado en Caballito, abierto las 24 horas, con plaza accesible para personas con discapacidad.',
+                'phone': '011 3506-9772',
+                'price_per_hour': 3900.00,
+                'price_per_day': 22000.00,
+                'opening_time': '00:00:00',
+                'closing_time': '23:59:59',
+                'is_24_hours': True,
+                'capacity': 12,
+                'is_covered': True,
+                'has_security': False,
+                'has_ev_charging': False,
+                'has_disabled_access': True,
+                'has_car_wash': False,
+                'has_valet': False,
+                'image_url': 'https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?w=800&auto=format&fit=crop&q=80',
+                'gallery': [
+                    'https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?w=800&auto=format&fit=crop&q=80'
+                ]
             }
         ]
 
@@ -547,7 +576,8 @@ class Command(BaseCommand):
             res.check_in_time = at(res.date, res.start_time, random.randint(0, 9))
             res.check_out_time = at(res.date, res.end_time, -random.randint(0, 9))
 
-        for p in created_parkings:
+        with_history = [p for p in created_parkings if p.name not in NO_REVIEWS]
+        for p in with_history:
             # Ya sembrado en una corrida anterior: no se duplica.
             if Reservation.objects.filter(parking=p, date__lt=today, vehicle_model='Toyota Corolla').count() >= 5:
                 continue
@@ -590,7 +620,7 @@ class Command(BaseCommand):
             res.save(update_fields=['user'])
         missing = 7 - min(7, demo_seeded.count())
         for i in range(missing):
-            p = created_parkings[i % len(created_parkings)]
+            p = with_history[i % len(with_history)]
             d = today - timedelta(days=2 + i * 2)
             res = Reservation(
                 booking_code=generate_booking_code(),
@@ -643,7 +673,7 @@ class Command(BaseCommand):
             'EcoPark Recoleta Village': 'Me encantó que sea eco: lavado sin agua y cargadores. Muy recomendable.',
             'PARKIA Congreso': 'Ideal para trámites en el centro. Llegué directo y salí en dos minutos.',
         }
-        for p in created_parkings:
+        for p in with_history:
             authors = list(
                 User.objects.filter(reservations__parking=p, reservations__status=Reservation.Status.COMPLETED).distinct()
             )
