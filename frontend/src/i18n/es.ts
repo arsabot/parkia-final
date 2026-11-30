@@ -241,11 +241,7 @@ export const es = {
     stars: "{n} de 5 estrellas",
   },
   aiHero: {
-    q1: "¿Dónde estaciono cerca del Obelisco hasta las 23?",
-    q2: "Cochera techada en Palermo por 2 horas",
-    q3: "Lugar accesible cerca del Hospital Italiano",
-    try: "Probar",
-    ask: "Preguntarle a ParkIA: {q}",
+    cta: "¿No sabés cuál elegir? Preguntale a ParkIA",
   },
   search: {
     whereTo: "¿A dónde vas?",

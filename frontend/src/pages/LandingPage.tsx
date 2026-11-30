@@ -557,7 +557,7 @@ export const LandingPage: React.FC = () => {
             </label>
             <button type="submit" className="pkc-cta" style={{ flex: "0 0 auto", background: "var(--acc,#A3E635)", color: "var(--on-acc,#05080F)", border: "0", borderRadius: "12px", padding: "17px 28px", fontFamily: "inherit", fontSize: "18px", fontWeight: 800, cursor: "pointer", boxShadow: "0 8px 30px rgba(var(--acc-rgb,163,230,53),0.45)" }}>{t('landing.searchBtn')}</button>
           </form>
-          <div className="pk-anim" style={{ width: "100%", maxWidth: "720px", minWidth: "0", display: "flex", animation: "pkRise 0.9s 0.32s cubic-bezier(.2,.7,.2,1) both" }}>
+          <div className="pk-anim" style={{ width: "100%", maxWidth: "720px", minWidth: "0", display: "flex", justifyContent: "center", animation: "pkRise 0.9s 0.32s cubic-bezier(.2,.7,.2,1) both" }}>
             <ParkIAHeroCard />
           </div>
         </div>

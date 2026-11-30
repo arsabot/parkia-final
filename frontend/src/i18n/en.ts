@@ -245,11 +245,7 @@ export const en: DeepStrings<Dict> = {
     stars: "{n} out of 5 stars",
   },
   aiHero: {
-    q1: "Where can I park near the Obelisco until 11 pm?",
-    q2: "Covered parking in Palermo for 2 hours",
-    q3: "Accessible spot near Hospital Italiano",
-    try: "Try it",
-    ask: "Ask ParkIA: {q}",
+    cta: "Not sure which one? Ask ParkIA",
   },
   search: {
     whereTo: "Where are you going?",
