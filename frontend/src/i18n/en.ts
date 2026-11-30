@@ -247,6 +247,9 @@ export const en: DeepStrings<Dict> = {
   aiHero: {
     cta: "Not sure which one? Ask ParkIA",
   },
+  partners: {
+    title: "Supported by",
+  },
   search: {
     whereTo: "Where are you going?",
     useLocation: "Use my current location",

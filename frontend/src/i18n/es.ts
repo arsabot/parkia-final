@@ -243,6 +243,9 @@ export const es = {
   aiHero: {
     cta: "¿No sabés cuál elegir? Preguntale a ParkIA",
   },
+  partners: {
+    title: "Nos acompañan",
+  },
   search: {
     whereTo: "¿A dónde vas?",
     useLocation: "Usar mi ubicación actual",

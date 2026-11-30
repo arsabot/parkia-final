@@ -172,3 +172,4 @@
   .pk-stat { opacity: 1; transform: none; transition: none; }
 }
 .pk-root.pk-light .pk-gp-cta, .pk-root.pk-light .pk-gp-steps li > span { color: #FFFFFF !important; }
+.pk-root .pk-mq { background: var(--bg0, #05080F); }

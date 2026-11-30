@@ -14,6 +14,7 @@ import { useI18n, type TKey } from '../i18n/core';
 import { ImpactStats } from './landing/ImpactStats';
 import { ReviewsCarousel } from './landing/ReviewsCarousel';
 import { GreenPointsSection } from './landing/GreenPointsSection';
+import { PartnersMarquee } from '../components/common/PartnersMarquee';
 import './landing/landing.css';
 import './landing/landing-extra.css';
 
@@ -809,7 +810,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-
+      <PartnersMarquee className="pk-sec" />
 
       {selectedBookingParking && (
         <BookingModal isOpen={!!selectedBookingParking} onClose={() => setSelectedBookingParking(null)} parking={selectedBookingParking} />

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RoadSvg } from './nosotros/RoadSvg';
-import { PARTNERS } from '../data/partners';
+import { PartnersMarquee } from '../components/common/PartnersMarquee';
 import './nosotros/nosotros.css';
 import './contacto/contacto.css';
 
@@ -258,18 +258,7 @@ export const NosotrosPage: React.FC = () => {
       </section>
 
       {/* ---------- Nos acompañan ---------- */}
-      <section className="pkn-partners" aria-labelledby="pkn-partners-t">
-        <div className="pkn-pwrap pkn-rv">
-          <h2 id="pkn-partners-t" className="pkn-h2">Nos <span>acompañan</span></h2>
-          <ul className="pkn-plogos">
-            {PARTNERS.map((p) => (
-              <li key={p.name} title={p.name}>
-                <img src={p.logo} alt={p.name} loading="lazy" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <PartnersMarquee className="pkn-partners" />
 
       {/* ---------- Aviso corto que lleva a Contacto ---------- */}
       <section className="pkc-cta" aria-labelledby="pkc-cta-t">
