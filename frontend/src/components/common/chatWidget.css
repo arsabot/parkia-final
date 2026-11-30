@@ -321,3 +321,6 @@ html:not(.dark) #pk-root .ai-warn { color: #92400E; background: #FEF3C7; border-
 html:not(.dark) #pk-root .st-ok{color:#047857}
 html:not(.dark) #pk-root .st-pending{color:#B45309}
 html:not(.dark) #pk-root .st-cancel{color:#B91C1C}
+
+/* Con el menú del celular abierto, el botón y el globito del chat se ocultan para no tapar "Ingresar"/"Registrate". */
+html:has(.pkx-mobile) #pk-root:not(.open) #pk-fab,html:has(.pkx-mobile) #pk-root .pk-tip{opacity:0;pointer-events:none;visibility:hidden}

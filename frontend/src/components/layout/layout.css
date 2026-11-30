@@ -178,9 +178,13 @@ html.dark .pkx-gp { color: #4ADE80; }
 .pkx-burger {
   display: inline-flex; align-items: center; justify-content: center;
   width: 46px; height: 46px; border-radius: 12px; cursor: pointer; padding: 0;
-  color: var(--pk-tx); background: rgba(var(--pk-fg-rgb), .04);
-  border: 1px solid rgba(var(--pk-fg-rgb), .18);
+  color: var(--pk-tx); background: rgba(var(--pk-fg-rgb), .06);
+  border: 1.5px solid rgba(var(--pk-fg-rgb), .28);
 }
+/* Modo claro: rayas oscuras sobre fondo blanco con borde visible. */
+html:not(.dark) .pkx-burger { background: #FFFFFF; border-color: rgba(15, 23, 41, .3); box-shadow: 0 2px 8px rgba(15, 23, 41, .08); }
+.pkx-burger[aria-expanded="true"] { border-color: var(--pk-acc); color: var(--pk-acc); }
+.pkx-burger:focus-visible { outline: 2px solid var(--pk-acc); outline-offset: 2px; }
 .pkx-mobile {
   position: absolute; left: 0; right: 0; top: 100%;
   max-height: calc(100vh - 74px); overflow-y: auto;
@@ -190,6 +194,10 @@ html.dark .pkx-gp { color: #4ADE80; }
   box-shadow: 0 24px 40px rgba(var(--pk-sh-rgb), calc(.4 * var(--pk-sh-k)));
   backdrop-filter: blur(16px);
 }
+/* Menú del celular con fondo sólido: el contenido de atrás no se mezcla con los links. */
+html:not(.dark) .pkx-mobile { background: #FFFFFF; border-bottom-color: rgba(15, 23, 41, .12); box-shadow: 0 24px 40px rgba(15, 23, 41, .18); }
+html.dark .pkx-mobile { background: #070B15; }
+html:not(.dark) .pkx-mobile-links a { color: #1E293B; }
 .pkx-mobile-links { display: flex; flex-direction: column; }
 .pkx-mobile-links a {
   display: flex; align-items: center; gap: 10px;
@@ -224,8 +232,16 @@ html.dark .pkx-gp { color: #4ADE80; }
   .pkx-mobile-ctrl { gap: 6px; }
 }
 /* Versión compacta para la barra del celular */
-.pk-lang.pk-lang-sm { height: 40px; padding: 3px; }
-.pk-lang.pk-lang-sm button { min-width: 32px; padding: 0 7px; font-size: 12px; }
+.pk-lang.pk-lang-sm { height: 44px; padding: 0; }
+.pk-lang.pk-lang-sm button { min-width: 40px; padding: 0 8px; font-size: 12px; }
+/* Celular: puntos de Green Points con 44 px de alto para tocarlos fácil. */
+@media (max-width: 1140px) { .pkx-gp { min-height: 44px; } }
+/* Pantallas de 400 px o menos con sesión iniciada: idioma, puntos y menú entran sin que la hamburguesa se salga. */
+@media (max-width: 400px) {
+  .pkx-mobile-ctrl { gap: 4px; }
+  .pk-lang.pk-lang-sm button { min-width: 34px; padding: 0 5px; }
+  .pkx-mobile-ctrl .pkx-gp { padding: 7px 8px; gap: 4px; }
+}
 .pkx-mobile-actions .pkx-ing, .pkx-mobile-actions .pkx-reg { width: 100%; padding: 14px 20px; font-size: 16px; }
 .pkx-mobile-actions .pkx-roles { padding: 0; }
 .pkx-logout-m { color: #F43F5E !important; box-shadow: inset 0 0 0 1.5px rgba(244, 63, 94, .5) !important; }
