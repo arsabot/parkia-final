@@ -10,6 +10,22 @@ from apps.reservations.models import Reservation
 from apps.reservations.serializers import ReservationSerializer
 
 
+def _impact(completed):
+    """Lo que evitan las reservas finalizadas: mismas constantes que Green Points."""
+    km = getattr(settings, 'GREEN_POINTS_KM_SAVED_PER_RESERVATION', 5.0)
+    co2 = getattr(settings, 'GREEN_POINTS_CO2_SAVED_KG_PER_RESERVATION', 1.0)
+    fuel = getattr(settings, 'GREEN_POINTS_FUEL_SAVED_L_PER_RESERVATION', 0.5)
+    return {
+        'completed_reservations': completed,
+        'km_avoided': round(completed * km, 1),
+        'co2_avoided_kg': round(completed * co2, 1),
+        'fuel_avoided_l': round(completed * fuel, 1),
+        'km_per_reservation': km,
+        'co2_kg_per_reservation': co2,
+        'fuel_l_per_reservation': fuel,
+    }
+
+
 class AdminDashboardStatsView(views.APIView):
     permission_classes = [IsAdminRole]
 
@@ -46,9 +62,9 @@ class AdminDashboardStatsView(views.APIView):
         total_revenue = revenue_qs.aggregate(total=Sum('total_price'))['total'] or 0
         today_revenue = revenue_qs.filter(date=today).aggregate(total=Sum('total_price'))['total'] or 0
 
-        # Lógica de comisión y división de ingresos (Estándar: 15% Parkia Super Admin / 85% Dueño Garaje)
-        # Regla Green Points: El descuento del 10% lo absorbe Parkia. El dueño cobra su 85% sobre el precio completo.
-        commission_percent = getattr(settings, 'PARKIA_COMMISSION_PERCENT', 15)
+        # Lógica de comisión y división de ingresos (Estándar: 20% Parkia Super Admin / 80% Dueño Garaje)
+        # Regla Green Points: El descuento del 10% lo absorbe Parkia. El dueño cobra su 80% sobre el precio completo.
+        commission_percent = getattr(settings, 'PARKIA_COMMISSION_PERCENT', 20)
         COMMISSION_RATE = commission_percent / 100.0
         OWNER_RATE = 1.0 - COMMISSION_RATE
 
@@ -158,7 +174,7 @@ class AdminDashboardStatsView(views.APIView):
                 'occupancy_rate': occupancy_rate,
                 'total_revenue': float(total_revenue),
                 'today_revenue': float(today_revenue),
-                'commission_rate_percentage': 15,
+                'commission_rate_percentage': commission_percent,
                 'platform_commission': platform_commission,
                 'owner_net_revenue': owner_net_revenue,
                 'today_platform_commission': today_platform_commission,
@@ -182,16 +198,13 @@ class PublicStatsView(views.APIView):
     - % de conductores registrados que ya completaron al menos una reserva
     - reservas completadas
     - estacionamientos activos y sus plazas
-    - km de búsqueda evitados y CO2 evitado (mismas constantes que Green Points)
+    - km de búsqueda, CO2 y litros de nafta evitados (mismas constantes que Green Points)
     """
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
 
     def get(self, request):
         from apps.users.models import User
-
-        km_per_res = getattr(settings, 'GREEN_POINTS_KM_SAVED_PER_RESERVATION', 5.0)
-        co2_per_res = getattr(settings, 'GREEN_POINTS_CO2_SAVED_KG_PER_RESERVATION', 1.0)
 
         drivers = User.objects.filter(roles__code=User.Role.DRIVER, is_active=True).distinct()
         registered = drivers.count()
@@ -207,8 +220,5 @@ class PublicStatsView(views.APIView):
             'completed_reservations': completed,
             'parkings': Parking.objects.filter(is_active=True).count(),
             'spaces': ParkingSpace.objects.filter(parking__is_active=True).count(),
-            'km_avoided': round(completed * km_per_res, 1),
-            'co2_avoided_kg': round(completed * co2_per_res, 1),
-            'km_per_reservation': km_per_res,
-            'co2_kg_per_reservation': co2_per_res,
+            **_impact(completed),
         })

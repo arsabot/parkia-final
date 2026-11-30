@@ -103,6 +103,7 @@ class GreenPointsFinalizarTests(BaseMejoras):
         self.assertEqual(data['balance'], 10)
         self.assertEqual(data['co2_saved_kg'], 1.0)
         self.assertEqual(data['km_saved'], 5.0)
+        self.assertEqual(data['fuel_saved_l'], 0.5)
 
     def test_conductor_no_puede_marcar_su_check_in(self):
         res = self.reservation(self.driver)
@@ -132,3 +133,29 @@ class PublicStatsTests(BaseMejoras):
         self.assertEqual(resp.data['percent_users_with_reservation'], 50)
         self.assertEqual(resp.data['km_avoided'], 10.0)
         self.assertEqual(resp.data['co2_avoided_kg'], 2.0)
+        self.assertEqual(resp.data['fuel_avoided_l'], 1.0)
+        self.assertEqual(resp.data['fuel_l_per_reservation'], 0.5)
+
+
+class ComisionTests(BaseMejoras):
+    """Comisión 20% / dueño 80% y Park for Good: 5% de la comisión, 2,5% por causa."""
+
+    def test_panel_divide_20_80(self):
+        self.reservation(self.driver, Reservation.Status.COMPLETED)  # $2000
+        admin = User.objects.create_user(email='adm@test.com', password='password123', first_name='A', last_name='D', role='admin')
+        admin.is_superuser = True
+        admin.save()
+        self.client.force_authenticate(admin)
+        kpis = self.client.get('/api/admin/dashboard/').data['kpis']
+        self.assertEqual(kpis['commission_rate_percentage'], 20)
+        self.assertEqual(kpis['platform_commission'], 400.0)
+        self.assertEqual(kpis['owner_net_revenue'], 1600.0)
+
+    def test_causas_reciben_2_5_por_ciento_de_la_comision(self):
+        from apps.green_points.services import calculate_causes_totals
+        self.reservation(self.driver, Reservation.Status.COMPLETED)  # $2000 → comisión $400
+        c = calculate_causes_totals()
+        self.assertEqual(c['parkia_commission_percent'], 20)
+        self.assertEqual(c['total_donated_environment'], 10.0)
+        self.assertEqual(c['total_donated_inclusion'], 10.0)
+        self.assertEqual(c['cause_share_percent'], 2.5)

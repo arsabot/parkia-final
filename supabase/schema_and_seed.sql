@@ -127,8 +127,8 @@ CREATE TABLE reservations (
     staff_notes VARCHAR(255) DEFAULT '',
     payment_expires_at TIMESTAMPTZ,
     commission_rate NUMERIC(5,2) DEFAULT 15.00,
-    commission_amount NUMERIC(10,2) GENERATED ALWAYS AS (ROUND(total_price * 0.15, 2)) STORED,
-    owner_payout NUMERIC(10,2) GENERATED ALWAYS AS (ROUND(total_price * 0.85, 2)) STORED,
+    commission_amount NUMERIC(10,2) GENERATED ALWAYS AS (ROUND(total_price * 0.20, 2)) STORED,
+    owner_payout NUMERIC(10,2) GENERATED ALWAYS AS (ROUND(total_price * 0.80, 2)) STORED,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -1452,28 +1452,28 @@ BEGIN
 END;
 $$;
 
--- Totales de Park for Good: 5% de la comisión (15%) para cada causa, sobre reservas confirmadas o completadas no reembolsadas.
+-- Totales de Park for Good: 2,5% de la comisión (20%) para cada causa, sobre reservas confirmadas o completadas no reembolsadas.
 CREATE OR REPLACE FUNCTION green_points_causes()
 RETURNS JSON LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   WITH base AS (
     SELECT COALESCE(SUM(total_price), 0) AS total
     FROM reservations
     WHERE status IN ('confirmed', 'completed') AND COALESCE(payment_status, '') <> 'refunded'
-  ), t AS (SELECT ROUND(total * 0.15 * 0.05, 2) AS each_cause FROM base)
+  ), t AS (SELECT ROUND(total * 0.20 * 0.025, 2) AS each_cause FROM base)
   SELECT json_build_object(
     'total_donated_environment', t.each_cause,
     'total_donated_inclusion', t.each_cause,
-    'parkia_commission_percent', 15,
-    'cause_share_percent', 5.0,
+    'parkia_commission_percent', 20,
+    'cause_share_percent', 2.5,
     'causes', json_build_array(
       json_build_object('id', 'ambiente', 'name', 'Ambiente', 'ong_options', json_build_array('PlantArg', 'Plantarse'),
         'tagline', 'Plantación de árboles nativos de Argentina',
         'description', 'Apoyamos a ONGs ambientales para reforestar bosques nativos en Argentina, absorbiendo CO2 y regenerando la biodiversidad.',
-        'total_donated', t.each_cause, 'share_percent', 5.0),
+        'total_donated', t.each_cause, 'share_percent', 2.5),
       json_build_object('id', 'inclusion', 'name', 'Inclusión', 'ong_options', json_build_array('Fundación Rumbos', 'Acceso Ya', 'Fundación TINC'),
         'tagline', 'Accesibilidad universal para personas con discapacidad',
         'description', 'Apoyamos la accesibilidad para personas con discapacidad visual, auditiva e intelectual, eliminando barreras en la movilidad y los estacionamientos.',
-        'total_donated', t.each_cause, 'share_percent', 5.0)
+        'total_donated', t.each_cause, 'share_percent', 2.5)
     )
   ) FROM t;
 $$;
@@ -1496,6 +1496,7 @@ BEGIN
     'redemption_threshold', 100,
     'km_saved', v_trips * 5.0,
     'co2_saved_kg', v_trips * 1.0,
+    'fuel_saved_l', v_trips * 0.5,
     'completed_direct_trips', v_trips,
     'history', COALESCE((
       SELECT json_agg(h ORDER BY h.created_at DESC) FROM (
@@ -1758,8 +1759,10 @@ RETURNS JSON LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
     'spaces', (SELECT COUNT(*) FROM parking_spaces ps JOIN parkings pk ON pk.id = ps.parking_id WHERE pk.is_active),
     'km_avoided', (SELECT n FROM done) * 5.0,
     'co2_avoided_kg', (SELECT n FROM done) * 1.0,
+    'fuel_avoided_l', (SELECT n FROM done) * 0.5,
     'km_per_reservation', 5.0,
-    'co2_kg_per_reservation', 1.0
+    'co2_kg_per_reservation', 1.0,
+    'fuel_l_per_reservation', 0.5
   );
 $$;
 

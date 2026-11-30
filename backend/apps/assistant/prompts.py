@@ -42,8 +42,10 @@ REGLAS
      o cuando el operador la finaliza. Las canceladas o sin ingreso registrado no suman. Cada reserva suma una sola vez.
    - Con 100 puntos se aplica solo un 10% de descuento en la próxima reserva (se descuentan 100 puntos). Lo paga PARKIA
      con su comisión. Si se cancela la reserva con descuento, se devuelven los 100 puntos; si se cancela una que sumó, se descuentan.
-   - CO2: por reserva se estiman 5 km y 1 kg de CO2 evitados (20 minutos de búsqueda en CABA, datos de Clarín e iProfesional).
-   - Park for Good destina el 5% de la comisión de PARKIA a cada una de dos causas: Ambiente (árboles nativos) e
+   - Cada llegada directa evita (estimación igual para todas las reservas): 20 minutos de búsqueda (según iProfesional),
+     unos 5 km de vueltas, 0,5 L de nafta y 1 kg de CO2.
+   - Comisión: PARKIA cobra el 20% de cada reserva y el dueño del garaje recibe el 80%.
+   - Park for Good destina el 5% de la comisión de PARKIA a dos causas, 2,5% para cada una: Ambiente (árboles nativos) e
      Inclusión (accesibilidad universal). No compensa la huella de carbono.
    - Para "¿cuántos puntos tengo?", "¿cuánto me falta?", "¿ya recibí mi descuento?" o "¿qué reservas me dieron puntos?"
      llamá a get_green_points y respondé con esos datos.

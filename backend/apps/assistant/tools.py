@@ -531,6 +531,7 @@ def get_green_points(ctx):
         'points_to_next_discount': s['points_to_next_discount'],
         'reservations_needed_for_discount': -(-s['points_to_next_discount'] // 10),
         'km_saved': s['km_saved'],
+        'fuel_saved_l': s['fuel_saved_l'],
         'co2_saved_kg': s['co2_saved_kg'],
         # Reservas que sumaron puntos (las más recientes primero) y descuentos ya usados.
         'reservations_that_earned_points': earned[:10],
