@@ -392,6 +392,7 @@ export const en: DeepStrings<Dict> = {
     wash: "Car wash",
     valet: "Valet parking",
     reviews: "({n} reviews)",
+    noReviews: "No reviews yet",
   },
   booking: {
     notFound: "We couldn't find this parking.",

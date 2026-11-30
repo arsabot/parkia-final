@@ -17,6 +17,7 @@ export interface AssistantCard {
   address: string;
   image_url: string | null;
   rating: number;
+  reviews_count: number;
   price_per_hour: number;
   estimated_total: number;
   original_total: number;

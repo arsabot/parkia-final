@@ -388,6 +388,7 @@ export const es = {
     wash: "Lavadero",
     valet: "Valet Parking",
     reviews: "({n} reseñas)",
+    noReviews: "Sin reseñas aún",
   },
   booking: {
     notFound: "No se pudo encontrar el estacionamiento.",

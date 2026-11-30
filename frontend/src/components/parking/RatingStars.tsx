@@ -28,6 +28,11 @@ export const RatingStars: React.FC<RatingStarsProps> = ({
     lg: 'text-base font-bold',
   };
 
+  // Garaje nuevo sin reseñas: no se muestran estrellas ni una calificación inventada.
+  if (reviewsCount === 0) {
+    return <span className={`font-semibold text-slate-500 dark:text-slate-400 ${textSizes[size]}`}>{t('badge.noReviews')}</span>;
+  }
+
   return (
     <div className="flex items-center gap-1.5">
       <div className="flex items-center text-amber-400">

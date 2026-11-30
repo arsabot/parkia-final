@@ -4,6 +4,7 @@ import L from 'leaflet';
 import { Parking } from '../../types';
 import { Star, Shield, Zap, ArrowRight, Navigation } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useI18n } from '../../i18n/core';
 
 interface LeafletMapProps {
   parkings: Parking[];
@@ -77,6 +78,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
   darkTiles = false,
   userLabel,
 }) => {
+  const { t } = useI18n();
   const selectedParking = parkings.find((p) => p.id === selectedParkingId);
   const tileStyle = 'voyager';
   const cartoKey = import.meta.env.VITE_CARTO_API_KEY;
@@ -161,10 +163,14 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
                     <span className="text-brand-600 dark:text-brand-400 font-bold text-sm">
                       ${Number(p.price_per_hour).toLocaleString('es-AR')}/h
                     </span>
-                    <span className="flex items-center gap-1 text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-md">
-                      <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                      {p.rating}
-                    </span>
+                    {p.reviews_count ? (
+                      <span className="flex items-center gap-1 text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-md">
+                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        {p.rating}
+                      </span>
+                    ) : (
+                      <span className="text-slate-500 dark:text-slate-400 font-medium">{t('badge.noReviews')}</span>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100 dark:border-parkia-line-dark">

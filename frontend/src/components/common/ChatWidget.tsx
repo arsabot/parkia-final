@@ -161,7 +161,7 @@ const aiCard = (c: AssistantCard, first: boolean) => {
         <b>${esc(c.name)}</b>
         <b class="ai-price">${total}${before}</b>
       </div>
-      <span class="ai-meta">${esc(c.address)} · ⭐ ${Number(c.rating)}${eta}</span>
+      <span class="ai-meta">${esc(c.address)} · ${c.reviews_count ? `⭐ ${Number(c.rating)}` : 'Sin reseñas aún'}${eta}</span>
       <span class="ai-meta">${esc(shortDate(c.date))} · ${esc(c.start_time)} a ${esc(c.end_time)} · ${free} ${free === 1 ? 'lugar libre' : 'lugares libres'}${c.accessible ? ' · ♿ plaza accesible' : ''}</span>
       ${c.amenities?.length ? `<div class="ai-tags">${c.amenities.slice(0, 5).map((a) => `<span class="ai-tag">${esc(a)}</span>`).join('')}</div>` : ''}
       ${c.note ? `<div class="ai-warn">${esc(c.note)}</div>` : ''}
@@ -423,7 +423,7 @@ export function ChatWidget() {
             <b>${esc(p.name)}</b>
             <b class="ai-price">${money(Number(p.price_per_hour))}/h</b>
           </div>
-          <span class="ai-meta">${esc(p.address)} · ⭐ ${p.rating} (${p.reviews_count || 12} reseñas)</span>
+          <span class="ai-meta">${esc(p.address)} · ${p.reviews_count ? `⭐ ${p.rating} (${p.reviews_count} reseñas)` : 'Sin reseñas aún'}</span>
           <div class="bar" style="margin: 8px 0 4px">
             <i style="width:${pct}%;background:${c}"></i>
           </div>

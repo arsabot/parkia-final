@@ -599,6 +599,7 @@ def _build_card(ctx, opt):
         'address': p.address,
         'image_url': p.image_url or None,
         'rating': p.rating,
+        'reviews_count': p.reviews_count,
         'price_per_hour': float(p.price_per_hour),
         **_price(avail),
         'date': d.isoformat(),
