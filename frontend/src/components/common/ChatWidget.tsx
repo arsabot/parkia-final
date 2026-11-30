@@ -12,7 +12,8 @@ import {
   RecommendationPriority,
 } from '../../services/aiRecommendationService';
 import { assistantService } from '../../services/assistantService';
-import type { AssistantCard, AssistantMessage } from '../../services/assistantService';
+import type { AssistantCard, AssistantMessage, AssistantReservationCard } from '../../services/assistantService';
+import { businessSummaryService, type BusinessReservation, type BusinessSummary } from '../../services/businessSummaryService';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
 import { refreshGreenPoints } from '../../hooks/useGreenPoints';
 import { faqById } from '../../data/faqs';
@@ -27,9 +28,13 @@ type Flow = { step: Step; cat?: string; res?: string; desc?: string; cont?: stri
 
 const MATCH = '✨ Encontrá tu lugar ideal';
 const GP_MENU = '🌱 Green Points y Park for Good';
+const LAST_RES = '¿Cuál fue mi última reserva?';
+const TODAY_RES = '¿Tengo reservas hoy?';
+// Menú del conductor (y de quien no inició sesión).
 const MAIN = [
   '🎯 Recomendame un estacionamiento',
   MATCH,
+  LAST_RES,
   GP_MENU,
   'Cómo reservar',
   'Problemas con un pago',
@@ -38,6 +43,11 @@ const MAIN = [
   'Preguntas frecuentes',
   'Hablar con una persona',
 ];
+
+// Menús del dueño de garaje y del Super Admin: solo datos de su negocio.
+const OWNER_MENU = ['¿Cuántas reservas tengo hoy?', 'Ocupación actual de mi garaje', 'Ingresos y lo que me liquidan', 'Próximos ingresos', 'Cómo sumo otro estacionamiento'];
+const ADMIN_MENU = ['Resumen del día', 'Reservas totales y ocupación', 'Ingresos y comisión de PARKIA', 'Garajes activos', 'Últimas reservas canceladas'];
+const CONTACT_MAIL = 'equipoparkia@gmail.com';
 
 const FAQS: string[] = [
   '¿Cómo buscar y reservar un lugar?',
@@ -173,10 +183,52 @@ const aiCard = (c: AssistantCard, first: boolean) => {
     </div>`;
 };
 
+const STATUS: Record<string, { label: string; cls: string }> = {
+  pending: { label: 'Pendiente', cls: 'st-pending' },
+  confirmed: { label: 'Confirmada', cls: 'st-ok' },
+  completed: { label: 'Finalizada', cls: 'st-done' },
+  cancelled: { label: 'Cancelada', cls: 'st-cancel' },
+};
+const statusTag = (s: string) => {
+  const st = STATUS[s] ?? { label: s, cls: 'st-done' };
+  return `<span class="st ${st.cls}">${esc(st.label)}</span>`;
+};
+const hhmm = (t: string) => (t || '').slice(0, 5);
+
+/** Tarjetita de una reserva del conductor (datos reales: Mis reservas o la base vía Gemini). */
+const reservationCard = (r: {
+  booking_code: string; parking_name: string; space_code?: string | null; date: string; start_time: string; end_time: string;
+  vehicle_plate: string; total_price: number | string; payment_method?: string; status: string;
+}) => `
+  <div class="res-card">
+    <div class="row"><b>${esc(shortDate(r.date))} · ${esc(hhmm(r.start_time))} a ${esc(hhmm(r.end_time))}</b>${statusTag(r.status)}</div>
+    <dl>
+      <dt>Estacionamiento</dt><dd>${esc(r.parking_name)}${r.space_code ? ` · Plaza ${esc(r.space_code)}` : ''}</dd>
+      <dt>Código</dt><dd class="mono">${esc(r.booking_code)}</dd>
+      <dt>Patente</dt><dd class="mono">${esc(r.vehicle_plate || '—')}</dd>
+      <dt>Total</dt><dd>${money(Number(r.total_price))}${r.payment_method ? ` · ${esc(r.payment_method)}` : ''}</dd>
+    </dl>
+    <button type="button" class="pk-card-btn primary sm" data-nav="/my-reservations">Ver reserva →</button>
+  </div>`;
+
+/** Reserva de un garaje (vista del dueño o del Super Admin). */
+const bizResCard = (r: BusinessReservation) => `
+  <div class="card"><div class="row"><b>${esc(shortDate(r.date))} · ${esc(r.start_time)} a ${esc(r.end_time)}</b>${statusTag(r.status)}</div>
+  <span>${esc(r.parking_name)}${r.space_code ? ` · Plaza ${esc(r.space_code)}` : ''} · ${esc(r.vehicle_plate || 'Sin patente')} · <span class="mono">${esc(r.booking_code)}</span></span></div>`;
+
+const occBar = (pct: number) => {
+  const c = pct >= 90 ? '#e5484d' : pct >= 70 ? '#f5a524' : '#36c9a0';
+  return `<div class="bar"><i style="width:${Math.min(100, pct)}%;background:${c}"></i></div>`;
+};
+const num = (n: number) => n.toLocaleString('es-AR');
+
 export function ChatWidget() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isOwner, isSuperAdmin } = useAuth();
+  // Opciones según el rol: conductor (o visitante), dueño de garaje o Super Admin.
+  const role: 'driver' | 'owner' | 'admin' = isSuperAdmin ? 'admin' : isOwner ? 'owner' : 'driver';
+  const menu = role === 'admin' ? ADMIN_MENU : role === 'owner' ? OWNER_MENU : MAIN;
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [chips, setChips] = useState<string[]>([]);
@@ -221,11 +273,16 @@ export function ChatWidget() {
     prevUser.current = cur;
   }, [user?.id]);
 
-  // Burbuja "¿Buscás cochera?" que aparece a los 4 segundos si todavía no se abrió el chat.
+  // Globito que aparece a los 4 segundos si todavía no se abrió el chat. Se va solo a los 9 segundos
+  // para no tapar botones, y si se cierra con la X no vuelve a aparecer en esta sesión.
   useEffect(() => {
-    if (seen) return;
-    const t = window.setTimeout(() => setTip(true), 4000);
-    return () => window.clearTimeout(t);
+    if (seen || sessionStorage.getItem('parkia_tip_closed')) return;
+    const show = window.setTimeout(() => setTip(true), 4000);
+    const hide = window.setTimeout(() => setTip(false), 13000);
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+    };
   }, [seen]);
 
   // Otras pantallas (Centro de ayuda, FAQ) abren el chat con el evento "parkia:open-chat".
@@ -242,10 +299,7 @@ export function ChatWidget() {
   const matchFlow = useRef<MatchFlow | null>(null);
   const lastMatch = useRef<MatchPrefs | null>(null);
 
-  // El asistente es para conductores: no se muestra en el panel de administración.
-  if (pathname.startsWith('/admin')) return null;
-
-  const bot = (html: string, c: string[] = MAIN) => {
+  const bot = (html: string, c: string[] = menu) => {
     const id = ++uid.current;
     const g = gen.current;
     setChips([]);
@@ -309,7 +363,9 @@ export function ChatWidget() {
       const html =
         `<div class="ai-header-pill"><span>🤖 ParkIA · IA</span><span class="ai-ctx-note">${res.used_location ? '📍 Con tu ubicación' : 'Sin ubicación'}</span></div>` +
         `<div class="ai-text">${aiText(res.reply)}</div>` +
-        res.cards.map((c, i) => aiCard(c, i === 0)).join('');
+        res.cards
+          .map((c, i) => ((c as AssistantReservationCard).type === 'reservation' ? reservationCard(c as AssistantReservationCard) : aiCard(c as AssistantCard, i === 0)))
+          .join('');
       setMsgs((m) => m.map((x) => (x.id === id ? { ...x, from: 'bot', text: html } : x)));
       const chips = [...res.suggestions];
       if (!res.used_location && !chips.includes(USE_LOCATION)) chips.splice(Math.max(0, chips.length - 1), 0, USE_LOCATION);
@@ -497,7 +553,7 @@ export function ChatWidget() {
     reemb: () => bot('Cancelando hasta <b>1 hora antes</b>, el reembolso es total y se acredita en <b>5 a 10 días hábiles</b> según tu banco. Fuera de ese plazo se evalúa caso por caso desde un reclamo.', ['Presentar un reclamo', 'Cancelar o modificar', 'Menú']),
     cancel: () => bot('Desde <b>Mis Reservas</b> podés cancelar o modificar el horario.<div class="card"><b>Cancelación gratuita</b><span>Hasta 1 hora antes del ingreso.</span></div><div class="card"><b>Modificación</b><span>Para cambiar el horario, cancelá y creá una nueva reserva (sujeta a disponibilidad).</span></div>', ['Problemas con un pago', 'Presentar un reclamo', 'Menú']),
     tarifas: () => void showGarages(),
-    humano: () => bot('Te paso con una persona del equipo. Atienden <b>lunes a viernes de 8 a 20 h</b> en soporte@parkia.example. Fuera de horario, tu consulta queda registrada y la responden al iniciar el día. Podés adelantar el trámite con un reclamo.', ['Presentar un reclamo', 'Menú']),
+    humano: () => bot('Te paso con una persona del equipo. Atienden <b>lunes a viernes de 8 a 20 h</b> en ' + CONTACT_MAIL + '. Fuera de horario, tu consulta queda registrada y la responden al iniciar el día. Podés adelantar el trámite con un reclamo.', ['Presentar un reclamo', 'Menú']),
   };
 
   const needLogin = () =>
@@ -729,12 +785,126 @@ export function ChatWidget() {
     }
   };
 
+  // ---------------- Reservas del conductor (tarjeta con datos reales) ----------------
+  const myReservations = async (kind: 'last' | 'today') => {
+    if (!user) return bot('Para ver tus reservas necesitás <b>iniciar sesión</b>.', ['Iniciar sesión', 'Menú']);
+    setChips([]);
+    const more = kind === 'last' ? [TODAY_RES, '🎯 Recomendame un estacionamiento', 'Menú'] : [LAST_RES, '🎯 Recomendame un estacionamiento', 'Menú'];
+    try {
+      const list = asList(await reservationService.getReservations());
+      if (kind === 'last') {
+        const last = [...list].sort((a, b) => `${b.date} ${b.start_time}`.localeCompare(`${a.date} ${a.start_time}`))[0];
+        if (!last) return bot('Todavía no tenés reservas. Cuando reserves, te muestro acá el detalle.', more);
+        return bot('Esta es tu última reserva:' + reservationCard(last), more);
+      }
+      const today = new Date();
+      const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const todays = list.filter((r) => r.date === iso && r.status !== 'cancelled').sort((a, b) => a.start_time.localeCompare(b.start_time));
+      if (!todays.length) return bot('Hoy no tenés reservas.', more);
+      bot(`Hoy tenés <b>${todays.length} ${todays.length === 1 ? 'reserva' : 'reservas'}</b>:` + todays.slice(0, 3).map(reservationCard).join(''), more);
+    } catch {
+      if (!authService.isAuthenticated()) return expired();
+      bot('No pude consultar tus reservas en este momento. Miralas en <b>Mis reservas</b>.', more);
+    }
+  };
+
+  // ---------------- Dueño de garaje y Super Admin: datos del negocio ----------------
+  type BizKind = 'today' | 'occupancy' | 'revenue' | 'upcoming' | 'day' | 'totals' | 'parkings' | 'cancelled';
+  const bizAnswer = async (kind: BizKind) => {
+    setChips([]);
+    let s: BusinessSummary;
+    try {
+      s = await businessSummaryService.get(role === 'owner');
+    } catch {
+      if (!authService.isAuthenticated()) return expired();
+      return bot('No pude consultar los datos en este momento. Probá de nuevo en unos minutos o mirá el panel.', menu);
+    }
+    const mine = role === 'owner';
+    const pct = s.commission_percent;
+    const t = s.today;
+    const todayLine = `<span>${num(t.confirmed)} confirmadas · ${num(t.pending)} pendientes · ${num(t.completed)} finalizadas · ${num(t.cancelled)} canceladas</span>`;
+    const occ = `<div class="card"><div class="row"><b>Ocupación actual</b><b>${num(s.occupancy.rate)}%</b></div>${occBar(s.occupancy.rate)}<span>${num(s.occupancy.in_use)} de ${num(s.occupancy.total_spaces)} plazas en uso</span></div>`;
+    const money3 = (gross: number, com: number, pay: number) =>
+      `<div class="row"><span>Cobrado</span><b>${money(gross)}</b></div><div class="row"><span>Comisión PARKIA (${pct}%)</span><b>${money(com)}</b></div><div class="row"><span>${mine ? 'Te liquidamos' : 'A liquidar a dueños'} (${100 - pct}%)</span><b>${money(pay)}</b></div>`;
+    if (mine && !s.parkings.length) return bot('Todavía no tenés garajes asignados en PARKIA. ¿Querés saber cómo sumar uno?', ['Cómo sumo otro estacionamiento', 'Menú']);
+
+    if (kind === 'today') {
+      return bot(t.total ? `Hoy tenés <b>${num(t.total)} ${t.total === 1 ? 'reserva' : 'reservas'}</b> en tus garajes.<div class="card">${todayLine}</div>` : 'Hoy todavía no tenés reservas en tus garajes.', menu);
+    }
+    if (kind === 'occupancy') {
+      const per = s.parkings
+        .map((p) => {
+          const used = p.occupied + p.reserved;
+          const rate = p.total_spaces ? Math.round((used * 100) / p.total_spaces) : 0;
+          return `<div class="card"><div class="row"><b>${esc(p.name)}</b><b>${rate}%</b></div>${occBar(rate)}<span>${num(p.occupied)} ocupadas · ${num(p.reserved)} reservadas · ${num(p.available)} libres</span></div>`;
+        })
+        .join('');
+      return bot((s.parkings.length > 1 ? occ : '') + per, menu);
+    }
+    if (kind === 'revenue') {
+      const r = s.revenue;
+      return bot(
+        `<b>${mine ? 'Tus ingresos' : 'Ingresos de la plataforma'}</b> (reservas confirmadas y finalizadas):<div class="card">${money3(r.gross, r.commission, r.owner_payout)}</div><b>Hoy</b><div class="card">${money3(r.today_gross, r.today_commission, r.today_owner_payout)}</div>`,
+        menu,
+      );
+    }
+    if (kind === 'upcoming') {
+      return bot(s.upcoming.length ? `Próximos ingresos de vehículos${mine ? ' a tus garajes' : ''}:` + s.upcoming.map(bizResCard).join('') : 'No hay ingresos de vehículos programados por ahora.', menu);
+    }
+    if (kind === 'day') {
+      const active = s.parkings.filter((p) => p.is_active).length;
+      return bot(
+        `<b>Resumen del día</b><div class="card"><div class="row"><b>Reservas de hoy</b><b>${num(t.total)}</b></div>${todayLine}</div>` +
+          `<div class="card">${money3(s.revenue.today_gross, s.revenue.today_commission, s.revenue.today_owner_payout)}</div>` +
+          occ +
+          `<div class="card"><div class="row"><b>Garajes activos</b><b>${num(active)} de ${num(s.parkings.length)}</b></div></div>`,
+        menu,
+      );
+    }
+    if (kind === 'totals') {
+      const tt = s.totals;
+      return bot(`<div class="card"><div class="row"><b>Reservas totales</b><b>${num(tt.reservations)}</b></div><span>${num(tt.completed)} finalizadas · ${num(tt.cancelled)} canceladas</span></div>` + occ, menu);
+    }
+    if (kind === 'parkings') {
+      const active = s.parkings.filter((p) => p.is_active);
+      const list = s.parkings
+        .map((p) => {
+          const used = p.occupied + p.reserved;
+          const rate = p.total_spaces ? Math.round((used * 100) / p.total_spaces) : 0;
+          return `<div class="card"><div class="row"><b>${esc(p.name)}</b><span class="st ${p.is_active ? 'st-ok' : 'st-cancel'}">${p.is_active ? 'Activo' : 'Inactivo'}</span></div><span>${num(p.total_spaces)} plazas · ${rate}% ocupado</span></div>`;
+        })
+        .join('');
+      return bot(`Hay <b>${num(active.length)} garajes activos</b> de ${num(s.parkings.length)} registrados:` + list, menu);
+    }
+    return bot(s.cancelled.length ? 'Últimas reservas canceladas:' + s.cancelled.map(bizResCard).join('') : 'No hay reservas canceladas.', menu);
+  };
+
+  const addParking = () =>
+    bot(
+      '<b>Sumar otro estacionamiento</b><ol class="steps"><li><div>Escribinos a <b>' + CONTACT_MAIL + '</b> con el nombre, la dirección, la capacidad, las tarifas y los horarios del garaje.</div></li><li><div>El equipo lo da de alta y lo asigna a tu cuenta.</div></li><li><div>Desde tu panel administrás sus plazas, reservas y la garita QR.</div></li></ol>',
+      menu,
+    );
+
+  /** Texto libre de un dueño o del Super Admin en modo básico: se lleva a la opción del menú que corresponde. */
+  const bizIntent = (t: string) => {
+    if (/cancelad/.test(t)) return role === 'admin' ? void bizAnswer('cancelled') : void bizAnswer('today');
+    if (/resumen|del dia/.test(t)) return void bizAnswer(role === 'admin' ? 'day' : 'today');
+    if (/proxim|llega|entrad/.test(t)) return void bizAnswer('upcoming');
+    if (/ocupa|plazas|lugares/.test(t)) return void bizAnswer(role === 'admin' && /total/.test(t) ? 'totals' : 'occupancy');
+    if (/ingres|liquid|gan|plata|cobr|comisi|factur/.test(t)) return void bizAnswer('revenue');
+    if (/garaj|estacionamiento/.test(t) && /sum|agreg|otro|nuevo/.test(t)) return addParking();
+    if (/garaj|activ/.test(t)) return void bizAnswer(role === 'admin' ? 'parkings' : 'occupancy');
+    if (/reserv/.test(t)) return void bizAnswer(role === 'admin' ? 'totals' : 'today');
+    if (/persona|humano|asesor|soporte|ayuda/.test(t)) return R.humano();
+    return bot('Puedo mostrarte estos datos de ' + (role === 'admin' ? 'la plataforma' : 'tu garaje') + '. Elegí una opción:', menu);
+  };
+
   const A = {
     mp: () => bot('Para pagar con <b>Mercado Pago</b>:<ol class="steps"><li><div>Elegí tu garage, día y horario, y cargá los datos de tu vehículo.</div></li><li><div>Seleccioná <b>Mercado Pago</b> como medio de pago.</div></li><li><div>Completá el pago en la pantalla segura de Mercado Pago y volvés a PARKIA.</div></li></ol>El estado de tu pago (<b>Pendiente</b>, <b>Pagado</b> o <b>Reintegrado</b>) lo ves en <b>Mis Reservas</b>.', ['Problemas con un pago', 'Preguntas frecuentes', 'Menú']),
     qr: () => bot('<b>Ingresar con el código QR</b><ol class="steps"><li><div>Abrí <b>Mis Reservas</b> y entrá al detalle de tu reserva.</div></li><li><div>Mostrá el <b>código QR</b> al personal del garage cuando llegues.</div></li><li><div>Lo escanean, validan tu reserva y registran tu <b>entrada</b>; al salir se registra la <b>salida</b>.</div></li></ol>Si el QR no se valida, mostrá el código de tu reserva o llamá al garage (el teléfono está en el detalle).', ['Preguntas frecuentes', 'Menú']),
     timing: () => bot('Tu reserva tiene un horario de <b>inicio y fin</b>.<div class="card"><b>Si llegás antes</b><span>El lugar puede no estar libre todavía: conviene esperar al horario reservado o consultar con el garage.</span></div><div class="card"><b>Si te pasás del horario</b><span>El tiempo extra puede tener un cargo adicional según la tarifa por hora del garage.</span></div>Si vas a llegar tarde, llamá al garage (teléfono en el detalle de tu reserva) o cancelá y creá una nueva desde <b>Mis Reservas</b>.', ['Cancelar o modificar', 'Preguntas frecuentes', 'Menú']),
     cancel: () => bot('<b>Cancelar una reserva</b><ol class="steps"><li><div>Entrá a <b>Mis Reservas</b> y abrí la reserva.</div></li><li><div>Tocá <b>Cancelar</b> e indicá el motivo.</div></li><li><div>Si ya pagaste y corresponde, el pago pasa a estado <b>Reintegrado</b>.</div></li></ol>La cancelación es gratuita hasta <b>1 hora antes</b> del ingreso y el reembolso se acredita en <b>5 a 10 días hábiles</b> según tu banco.', ['Presentar un reclamo', 'Preguntas frecuentes', 'Menú']),
-    owner: () => bot('<b>Registrar tu estacionamiento en PARKIA</b><ol class="steps"><li><div>Creá tu cuenta como <b>propietario</b> desde <b>Registrarse</b>.</div></li><li><div>Escribinos a soporte@parkia.example con los datos del garage: nombre, dirección, capacidad, tarifas y horarios.</div></li><li><div>El equipo da de alta tu estacionamiento y desde tu panel administrás lugares y reservas.</div></li></ol>', ['Hablar con una persona', 'Preguntas frecuentes', 'Menú']),
+    owner: () => bot('<b>Registrar tu estacionamiento en PARKIA</b><ol class="steps"><li><div>Creá tu cuenta como <b>propietario</b> desde <b>Registrarse</b>.</div></li><li><div>Escribinos a ' + CONTACT_MAIL + ' con los datos del garage: nombre, dirección, capacidad, tarifas y horarios.</div></li><li><div>El equipo da de alta tu estacionamiento y desde tu panel administrás lugares y reservas.</div></li></ol>', ['Hablar con una persona', 'Preguntas frecuentes', 'Menú']),
     amenities: () => void showAmenities(),
   };
 
@@ -771,6 +941,20 @@ export function ChatWidget() {
     '¿Cómo registro mi estacionamiento en PARKIA?': () => A.owner(),
     'Ver garages y tarifas': () => R.tarifas(),
     '¿Cómo hablo con soporte humano?': () => R.humano(),
+    [LAST_RES]: () => void myReservations('last'),
+    [TODAY_RES]: () => void myReservations('today'),
+    // Dueño de garaje
+    '¿Cuántas reservas tengo hoy?': () => void bizAnswer('today'),
+    'Ocupación actual de mi garaje': () => void bizAnswer('occupancy'),
+    'Ingresos y lo que me liquidan': () => void bizAnswer('revenue'),
+    'Próximos ingresos': () => void bizAnswer('upcoming'),
+    'Cómo sumo otro estacionamiento': () => addParking(),
+    // Super Admin
+    'Resumen del día': () => void bizAnswer('day'),
+    'Reservas totales y ocupación': () => void bizAnswer('totals'),
+    'Ingresos y comisión de PARKIA': () => void bizAnswer('revenue'),
+    'Garajes activos': () => void bizAnswer('parkings'),
+    'Últimas reservas canceladas': () => void bizAnswer('cancelled'),
   };
 
   const expired = () => bot('Tu sesión venció. Iniciá sesión de nuevo y retomamos desde acá.', ['Iniciar sesión', 'Menú']);
@@ -788,7 +972,7 @@ export function ChatWidget() {
       bot(`<span class="ok">Reclamo registrado</span><div class="code">${esc(codigo)}</div>Respondemos en hasta <b>48 horas hábiles</b>. Guardá este número para consultar el estado cuando quieras.`, ['Ver mi reclamo', 'Menú']);
     } catch {
       if (!authService.isAuthenticated()) return expired();
-      bot('No pude registrar tu reclamo en este momento. Probá de nuevo en unos minutos o escribinos a soporte@parkia.example.', ['Enviar reclamo', 'Cancelar']);
+      bot('No pude registrar tu reclamo en este momento. Probá de nuevo en unos minutos o escribinos a ' + CONTACT_MAIL + '.', ['Enviar reclamo', 'Cancelar']);
     }
   };
 
@@ -871,6 +1055,9 @@ export function ChatWidget() {
       return bot('¿En qué más puedo ayudarte?');
     }
     if (waiting.current || /rc-?\s?\d{4}/.test(t)) return void lookup(raw);
+    if (role !== 'driver' && !/reclamo|queja|denuncia/.test(t)) return bizIntent(t);
+    if (/ultima reserva|mi reserva anterior/.test(t)) return void myReservations('last');
+    if (/(tengo|mis) reservas? (de )?hoy|reservas? para hoy/.test(t)) return void myReservations('today');
 
     // Green Points: primero las preguntas con datos del usuario, después las generales.
     if (/cuantos puntos (me )?faltan|falta(n)? para (el|mi) descuento|cuanto me falta/.test(t)) return void myPoints('faltan');
@@ -967,7 +1154,7 @@ export function ChatWidget() {
     if (v === USE_LOCATION) return void shareLocation();
     if (aiReady()) {
       if (AI_CHIP_PROMPTS[v]) return void askAI(AI_CHIP_PROMPTS[v]);
-      const menuChip = MAIN.includes(v) || PAGO.includes(v) || CATS.includes(v) || FAQS.includes(v);
+      const menuChip = menu.includes(v) || MAIN.includes(v) || PAGO.includes(v) || CATS.includes(v) || FAQS.includes(v);
       if (!F[v] && !menuChip && !waiting.current && !LOCAL_INTENT.test(norm(v))) return void askAI(v);
     }
     if (F[v]) return F[v]();
@@ -981,12 +1168,16 @@ export function ChatWidget() {
     if (!started.current) {
       started.current = true;
       const hi = `¡Hola${user ? ', ' + esc(user.first_name) : ''}! Soy <b>ParkIA</b>, tu asistente inteligente de estacionamientos.<br>`;
-      if (aiReady()) {
+      if (role === 'owner') {
+        bot(`¡Hola${user ? ', ' + esc(user.first_name) : ''}! Soy <b>ParkIA</b> ✨ ¿Vemos cómo va tu garaje? Elegí una opción${aiReady() ? ' o preguntame lo que quieras' : ''}:`);
+      } else if (role === 'admin') {
+        bot(`¡Hola${user ? ', ' + esc(user.first_name) : ''}! Soy <b>ParkIA</b> ✨ ¿Te muestro el resumen del día? Elegí una opción${aiReady() ? ' o preguntame lo que quieras' : ''}:`);
+      } else if (aiReady()) {
         bot(
           hi +
             'Contame a dónde vas, en cuánto llegás y cuánto tiempo te quedás, y te busco el mejor lugar con disponibilidad real. ' +
             'Por ejemplo: <i>"Llego en 10 minutos a Palermo, me quedo 2 horas"</i>.',
-          ['🎯 Recomendame un estacionamiento', USE_LOCATION, '¿Tengo reservas hoy?', 'Menú'],
+          ['🎯 Recomendame un estacionamiento', USE_LOCATION, TODAY_RES, LAST_RES, 'Menú'],
         );
       } else if (!user && !isSupabaseConfigured()) {
         bot(
@@ -1011,7 +1202,7 @@ export function ChatWidget() {
     <div id="pk-root" className={`${open ? 'open' : ''} ${seen ? 'seen' : ''} ${tip && !open ? 'tip' : ''}`}>
       <div className="pk-tip" role="status">
         <button type="button" className="pk-tip-open" onClick={openChat}>
-          ¿Buscás cochera? Te recomiendo con IA ⚡
+          {role === 'owner' ? '¡Hola! Soy ParkIA ✨ ¿Vemos cómo va tu garaje?' : role === 'admin' ? '¡Hola! Soy ParkIA ✨ ¿Te muestro el resumen del día?' : '¿Buscás cochera? ¡Soy ParkIA! ✨'}
         </button>
         <button
           type="button"
@@ -1020,6 +1211,7 @@ export function ChatWidget() {
           onClick={() => {
             setTip(false);
             setSeen(true);
+            sessionStorage.setItem('parkia_tip_closed', '1');
           }}
         >
           ×

@@ -238,7 +238,7 @@ export const FAQS: Faq[] = [
     id: 'registrar-estacionamiento',
     cat: 'cuenta',
     q: '¿Cómo registro mi estacionamiento en PARKIA?',
-    a: '<ol><li>Creá tu cuenta como <b>propietario</b> desde <b>Registrate</b>.</li><li>Escribinos a soporte@parkia.example con los datos del garage: nombre, dirección, capacidad, tarifas y horarios.</li><li>El equipo da de alta tu estacionamiento y desde tu panel administrás plazas y reservas.</li></ol>',
+    a: '<ol><li>Creá tu cuenta como <b>propietario</b> desde <b>Registrate</b>.</li><li>Escribinos a equipoparkia@gmail.com con los datos del garage: nombre, dirección, capacidad, tarifas y horarios.</li><li>El equipo da de alta tu estacionamiento y desde tu panel administrás plazas y reservas.</li></ol>',
     keywords: 'dueño propietario garage sumar estacionamiento',
   },
   {
@@ -266,7 +266,7 @@ export const FAQS: Faq[] = [
     id: 'soporte-humano',
     cat: 'soporte',
     q: '¿Cómo hablo con una persona del equipo?',
-    a: 'Atendemos de <b>lunes a viernes de 8 a 20 h</b> en soporte@parkia.example o desde la página de <b>Contacto</b>. Fuera de horario tu consulta queda registrada y la respondemos al iniciar el día.',
+    a: 'Atendemos de <b>lunes a viernes de 8 a 20 h</b> en equipoparkia@gmail.com o desde la página de <b>Contacto</b>. Fuera de horario tu consulta queda registrada y la respondemos al iniciar el día.',
     keywords: 'soporte humano persona contacto email telefono',
   },
   {

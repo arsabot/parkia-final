@@ -303,3 +303,21 @@ html:not(.dark) #pk-root .ai-alt-card {
 }
 #pk-root a.pk-card-btn { display: block; text-decoration: none; }
 html:not(.dark) #pk-root .ai-warn { color: #92400E; background: #FEF3C7; border-color: #FCD34D; }
+
+/* Tarjeta de reserva del conductor y estados (ParkIA por rol). */
+#pk-root .res-card{margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card2)}
+#pk-root .res-card .row b{font-size:14px}
+#pk-root .res-card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0;font-size:13px}
+#pk-root .res-card dt{color:var(--mut)}
+#pk-root .res-card dd{margin:0;color:var(--ink);font-weight:600;min-width:0;overflow-wrap:anywhere}
+#pk-root .res-card .pk-card-btn{width:100%;justify-content:center;min-height:40px}
+#pk-root .mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+#pk-root .st{flex:none;display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.5}
+#pk-root .st-ok{background:rgba(54,201,160,.16);color:#36c9a0}
+#pk-root .st-pending{background:rgba(245,165,36,.16);color:#f5a524}
+#pk-root .st-done{background:rgba(148,163,184,.18);color:var(--mut)}
+#pk-root .st-cancel{background:rgba(229,72,77,.15);color:#e5484d}
+#pk-root .card .row span{color:var(--mut);font-size:13px}
+html:not(.dark) #pk-root .st-ok{color:#047857}
+html:not(.dark) #pk-root .st-pending{color:#B45309}
+html:not(.dark) #pk-root .st-cancel{color:#B91C1C}

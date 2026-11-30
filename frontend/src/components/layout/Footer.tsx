@@ -1,7 +1,7 @@
 // Footer único de PARKIA. Es el diseño del footer de la landing y se usa en todas las páginas.
 // Sigue el tema: claro con acento azul y oscuro con acento lima. En celular las columnas son desplegables.
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { PAY_LOGOS } from '../../pages/landing/payLogos';
 import visaSvg from '../../assets/pay/visa.svg';
@@ -97,20 +97,10 @@ const Chevron = () => (
 export const Footer: React.FC = () => {
   const mobile = useIsMobile();
   const [open, setOpen] = useState<string | null>(null);
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
   const { t } = useI18n();
 
-  // Reclamos: se hacen desde ParkIA ("Presentar un reclamo" / "Ver mi reclamo").
-  // En el panel admin el chat no se muestra, así que primero vamos a Ayuda.
-  const openClaims = () => {
-    if (pathname.startsWith('/admin')) {
-      navigate('/ayuda');
-      window.setTimeout(() => openParkIAChat('Presentar un reclamo'), 400);
-    } else {
-      openParkIAChat('Presentar un reclamo');
-    }
-  };
+  // Reclamos: se hacen desde ParkIA ("Presentar un reclamo" / "Ver mi reclamo"), que está en todas las páginas.
+  const openClaims = () => openParkIAChat('Presentar un reclamo');
 
   return (
     <footer className="pkx-ftr">

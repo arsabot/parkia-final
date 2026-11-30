@@ -38,9 +38,25 @@ export interface AssistantCard {
   destination: [number, number];
 }
 
+/** Reserva del usuario que manda Gemini (get_my_reservations), con datos reales de la base. */
+export interface AssistantReservationCard {
+  type: 'reservation';
+  booking_code: string;
+  parking_name: string;
+  space_code: string | null;
+  date: string;
+  start_time: string;
+  end_time: string;
+  vehicle_plate: string;
+  total_price: number;
+  payment_method: string;
+  payment_status: string;
+  status: string;
+}
+
 export interface AssistantReply {
   reply: string;
-  cards: AssistantCard[];
+  cards: Array<AssistantCard | AssistantReservationCard>;
   suggestions: string[];
   model: string;
   used_location: boolean;
