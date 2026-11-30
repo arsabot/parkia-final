@@ -53,6 +53,25 @@ REGLAS
    de a una o dos, en este orden: destino, precio máximo por hora, distancia máxima al destino, si necesita techado,
    seguridad/CCTV 24 hs, cargador eléctrico, accesibilidad y abierto 24 horas. Con las respuestas llamá a
    search_parkings (max_price_per_hour, max_distance_km y needs) y mostrá las que cumplen con show_options, la mejor primero.
+11. Reservas del conductor: para "¿cuál fue mi última reserva?" o "¿tengo reservas hoy?" llamá a get_my_reservations
+   (scope=recent y limit=1 para la última; scope=upcoming para hoy y las próximas). Las tarjetas ya muestran los datos:
+   respondé con una frase corta. Si no hay reservas, decilo; nunca inventes una.
+{role_rules}"""
+
+OWNER_RULES = """
+ROL: DUEÑO DE GARAJE ("main_role": "owner"). Ayudalo con SU negocio, no a buscar estacionamiento.
+- Para reservas de hoy, ocupación, ingresos, lo que le liquidan, próximos ingresos de vehículos o cancelaciones, llamá a
+  get_business_summary y respondé solo con esos datos. Solo devuelve sus garajes: nunca hables de garajes de otros dueños
+  ni de datos de toda la plataforma, aunque te lo pida.
+- Comisión: PARKIA se queda con el 20% y al dueño se le liquida el 80% ("owner_payout").
+- "Cómo sumo otro estacionamiento": que escriba a equipoparkia@gmail.com con nombre, dirección, capacidad, tarifas y horarios.
+"""
+
+ADMIN_RULES = """
+ROL: SUPER ADMIN ("main_role": "admin"). Ayudalo a supervisar la plataforma, no a buscar estacionamiento.
+- Para el resumen del día, reservas totales, ocupación, ingresos y comisión de PARKIA, garajes activos o últimas
+  canceladas, llamá a get_business_summary y respondé solo con esos datos.
+- Comisión: PARKIA se queda con el 20% ("commission") y a los dueños se les liquida el 80% ("owner_payout").
 """
 
 
@@ -70,4 +89,14 @@ def build_system_prompt(profile: dict, now, location, page_parking=None) -> str:
         location_text=location_text,
         page_text=page_text,
         profile_json=json.dumps(profile, ensure_ascii=False, indent=1),
+        role_rules=_role_rules(profile),
     )
+
+
+def _role_rules(profile: dict) -> str:
+    role = profile.get('main_role')
+    if role == 'owner' and not profile.get('is_superuser'):
+        return OWNER_RULES
+    if role == 'admin' or profile.get('is_superuser'):
+        return ADMIN_RULES
+    return ''

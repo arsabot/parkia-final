@@ -8,6 +8,7 @@ from apps.users.permissions import IsAdminRole
 from apps.parking.models import Parking, ParkingSpace
 from apps.reservations.models import Reservation
 from apps.reservations.serializers import ReservationSerializer
+from .services import commission_rate, split_revenue
 
 
 def _impact(completed):
@@ -62,46 +63,11 @@ class AdminDashboardStatsView(views.APIView):
         total_revenue = revenue_qs.aggregate(total=Sum('total_price'))['total'] or 0
         today_revenue = revenue_qs.filter(date=today).aggregate(total=Sum('total_price'))['total'] or 0
 
-        # Lógica de comisión y división de ingresos (Estándar: 20% Parkia Super Admin / 80% Dueño Garaje)
-        # Regla Green Points: El descuento del 10% lo absorbe Parkia. El dueño cobra su 80% sobre el precio completo.
-        commission_percent = getattr(settings, 'PARKIA_COMMISSION_PERCENT', 20)
-        COMMISSION_RATE = commission_percent / 100.0
-        OWNER_RATE = 1.0 - COMMISSION_RATE
-
-        owner_net_revenue = 0.0
-        platform_commission = 0.0
-        for res in revenue_qs.select_related('green_points_discount'):
-            if hasattr(res, 'green_points_discount') and res.green_points_discount:
-                full_price = float(res.green_points_discount.original_price)
-                owner_cut = round(full_price * OWNER_RATE, 2)
-                parkia_cut = round(float(res.total_price) - owner_cut, 2)
-            else:
-                full_price = float(res.total_price)
-                owner_cut = round(full_price * OWNER_RATE, 2)
-                parkia_cut = round(full_price * COMMISSION_RATE, 2)
-            owner_net_revenue += owner_cut
-            platform_commission += parkia_cut
-
-        owner_net_revenue = round(owner_net_revenue, 2)
-        platform_commission = round(platform_commission, 2)
-
-        today_owner_net_revenue = 0.0
-        today_platform_commission = 0.0
-        today_revenue_qs = revenue_qs.filter(date=today).select_related('green_points_discount')
-        for res in today_revenue_qs:
-            if hasattr(res, 'green_points_discount') and res.green_points_discount:
-                full_price = float(res.green_points_discount.original_price)
-                owner_cut = round(full_price * OWNER_RATE, 2)
-                parkia_cut = round(float(res.total_price) - owner_cut, 2)
-            else:
-                full_price = float(res.total_price)
-                owner_cut = round(full_price * OWNER_RATE, 2)
-                parkia_cut = round(full_price * COMMISSION_RATE, 2)
-            today_owner_net_revenue += owner_cut
-            today_platform_commission += parkia_cut
-
-        today_owner_net_revenue = round(today_owner_net_revenue, 2)
-        today_platform_commission = round(today_platform_commission, 2)
+        # División de ingresos: 20% PARKIA / 80% dueño. El descuento de Green Points lo absorbe PARKIA
+        # (el dueño cobra su 80% sobre el precio completo). Ver admin_stats/services.split_revenue.
+        commission_percent = round(commission_rate() * 100)
+        platform_commission, owner_net_revenue = split_revenue(revenue_qs)
+        today_platform_commission, today_owner_net_revenue = split_revenue(revenue_qs.filter(date=today))
 
         from apps.green_points.services import calculate_causes_totals
         causes_summary = calculate_causes_totals()

@@ -472,10 +472,11 @@ def check_availability(ctx, parking_id=None, date=None, start_time=None, end_tim
     }
 
 
-def get_my_reservations(ctx, scope=None):
-    qs = Reservation.objects.filter(user=ctx.user).select_related('parking')
+def get_my_reservations(ctx, scope=None, limit=None):
+    qs = Reservation.objects.filter(user=ctx.user).select_related('parking', 'space')
+    n = int(_num(limit, 'limit', 1, 5, 5))
     if scope == 'recent':
-        items = list(qs.order_by('-date', '-start_time')[:5])
+        items = list(qs.order_by('-date', '-start_time')[:n])
     else:
         today, now_t = ctx.now.date(), ctx.now.time()
         items = [
@@ -484,7 +485,10 @@ def get_my_reservations(ctx, scope=None):
                 date__gte=today,
             ).order_by('date', 'start_time')[:10]
             if r.date > today or r.end_time >= now_t
-        ][:5]
+        ][:n]
+    # Tarjetas con datos reales de la base (el front las dibuja con botón "Ver reserva").
+    for r in items[:3]:
+        ctx.cards.append(_reservation_card(r))
     return {
         'scope': scope if scope == 'recent' else 'upcoming',
         'now': ctx.now.strftime('%Y-%m-%d %H:%M'),
@@ -505,7 +509,33 @@ def get_my_reservations(ctx, scope=None):
             }
             for r in items
         ],
+        'note': 'El usuario ya ve estas reservas como tarjetas: no repitas todos los datos en el texto.',
     }
+
+
+def _reservation_card(r):
+    return {
+        'type': 'reservation',
+        'booking_code': r.booking_code,
+        'parking_name': r.parking.name,
+        'space_code': r.space.code if r.space_id else None,
+        'date': r.date.isoformat(),
+        'start_time': r.start_time.strftime('%H:%M'),
+        'end_time': r.end_time.strftime('%H:%M'),
+        'vehicle_plate': r.vehicle_plate,
+        'total_price': float(r.total_price),
+        'payment_method': r.payment_method or '',
+        'payment_status': r.payment_status,
+        'status': r.status,
+    }
+
+
+def get_business_summary(ctx):
+    """Solo dueños y Super Admin. Un dueño recibe únicamente los datos de sus garajes."""
+    from apps.admin_stats.services import business_summary, is_business_user
+    if not is_business_user(ctx.user):
+        raise ToolError('Esta información es solo para dueños de garaje y administradores.')
+    return business_summary(ctx.user, now=ctx.now)
 
 
 def get_green_points(ctx):
@@ -667,11 +697,26 @@ DECLARATIONS = [
     },
     {
         'name': 'get_my_reservations',
-        'description': 'Reservas del usuario actual: próximas (upcoming) o las últimas (recent).',
+        'description': (
+            'Reservas del usuario actual: próximas (upcoming) o las últimas (recent). Se muestran como tarjetas. '
+            'Para "¿cuál fue mi última reserva?" usá scope=recent y limit=1.'
+        ),
         'parameters_json_schema': {
             'type': 'object',
-            'properties': {'scope': {'type': 'string', 'enum': ['upcoming', 'recent']}},
+            'properties': {
+                'scope': {'type': 'string', 'enum': ['upcoming', 'recent']},
+                'limit': {'type': 'integer', 'description': 'Cuántas reservas (1 a 5).'},
+            },
         },
+    },
+    {
+        'name': 'get_business_summary',
+        'description': (
+            'Solo para dueños de garaje y Super Admin: reservas de hoy, ocupación actual, ingresos, comisión de PARKIA, '
+            'liquidación al dueño, próximos ingresos de vehículos, garajes y últimas canceladas. '
+            'A un dueño le devuelve solo sus garajes.'
+        ),
+        'parameters_json_schema': {'type': 'object', 'properties': {}},
     },
     {
         'name': 'get_green_points',
@@ -718,7 +763,18 @@ _FUNCTIONS = {
     'get_my_reservations': get_my_reservations,
     'get_green_points': get_green_points,
     'show_options': show_options,
+    'get_business_summary': get_business_summary,
 }
+
+# Herramientas según el rol: el conductor no ve la del negocio y el dueño/admin no recomienda garajes.
+BUSINESS_TOOLS = {'get_business_summary', 'get_parking_details'}
+
+
+def declarations_for(user):
+    from apps.admin_stats.services import is_business_user
+    if is_business_user(user):
+        return [d for d in DECLARATIONS if d['name'] in BUSINESS_TOOLS]
+    return [d for d in DECLARATIONS if d['name'] != 'get_business_summary']
 _ALLOWED_ARGS = {d['name']: set(d['parameters_json_schema'].get('properties', {})) for d in DECLARATIONS}
 
 

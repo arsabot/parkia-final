@@ -4,6 +4,9 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.admin_stats.services import business_summary
+from apps.users.permissions import IsAdminRole
+
 from .llm import AssistantLLMError, AssistantUnavailable, get_client, run_assistant
 from .serializers import ChatRequestSerializer
 
@@ -43,3 +46,13 @@ class AssistantChatView(APIView):
                 status=status.HTTP_502_BAD_GATEWAY,
             )
         return Response(result)
+
+
+class AssistantSummaryView(APIView):
+    """Datos del negocio para el chat de dueños y Super Admin (modo básico, sin Gemini).
+    Un dueño solo recibe los datos de sus garajes."""
+
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        return Response(business_summary(request.user))

@@ -290,3 +290,66 @@ class AssistantToolTests(AssistantTestBase):
         dispatch('show_options', {'options': [opt]}, ctx)
         self.assertFalse(ctx.cards[0]['bookable'])
         self.assertEqual(ctx.cards[0]['reason'], 'No quedan lugares libres en ese horario.')
+
+
+# ---------------------------------------------------------------- chat por rol (dueño / Super Admin)
+
+class BusinessSummaryTests(AssistantTestBase):
+    """Un dueño solo ve sus garajes; el Super Admin ve todo; el conductor no accede."""
+
+    def setUp(self):
+        super().setUp()
+        self.owner = User.objects.create_user(
+            email='owner@test.com', password='x-Pass-12345', first_name='Dueño', last_name='Uno', role='owner')
+        self.other_owner = User.objects.create_user(
+            email='owner2@test.com', password='x-Pass-12345', first_name='Dueño', last_name='Dos', role='owner')
+        self.admin = User.objects.create_user(
+            email='admin@test.com', password='x-Pass-12345', first_name='Ana', last_name='Admin', role='admin')
+        self.mine = make_parking('Mi Garage', *OBELISCO, owner=self.owner)
+        self.theirs = make_parking('Garage Ajeno', -34.58, -58.42, owner=self.other_owner)
+        today = timezone.localdate()
+        for p, code in ((self.mine, 'PK-MINE01'), (self.theirs, 'PK-AJENO1')):
+            Reservation.objects.create(
+                booking_code=code, user=self.driver, parking=p, space=p.spaces.first(), vehicle_plate='AA111BB',
+                date=today, start_time=time(23, 0), end_time=time(23, 59), total_hours=1, total_price=1000,
+                status=Reservation.Status.CONFIRMED)
+
+    def test_dueno_solo_ve_sus_garajes(self):
+        self.client.force_authenticate(self.owner)
+        data = self.client.get('/api/assistant/summary/').json()
+        self.assertEqual(data['scope'], 'owner')
+        self.assertEqual([p['name'] for p in data['parkings']], ['Mi Garage'])
+        self.assertEqual(data['today']['total'], 1)
+        self.assertEqual(data['revenue']['gross'], 1000)
+        self.assertEqual(data['revenue']['owner_payout'], 800)
+        self.assertEqual(data['revenue']['commission'], 200)
+        self.assertNotIn('PK-AJENO1', str(data))
+
+    def test_admin_ve_toda_la_plataforma(self):
+        self.client.force_authenticate(self.admin)
+        data = self.client.get('/api/assistant/summary/').json()
+        self.assertEqual(data['scope'], 'admin')
+        self.assertEqual(data['today']['total'], 2)
+        self.assertEqual(len(data['parkings']), 2)
+
+    def test_conductor_no_accede(self):
+        self.client.force_authenticate(self.driver)
+        self.assertEqual(self.client.get('/api/assistant/summary/').status_code, 403)
+        ctx = ToolContext(user=self.driver, now=timezone.localtime())
+        self.assertIn('error', dispatch('get_business_summary', {}, ctx))
+
+    def test_herramientas_segun_rol(self):
+        from .tools import declarations_for
+        names = lambda u: {d['name'] for d in declarations_for(u)}  # noqa: E731
+        self.assertNotIn('get_business_summary', names(self.driver))
+        self.assertIn('search_parkings', names(self.driver))
+        self.assertIn('get_business_summary', names(self.owner))
+        self.assertNotIn('search_parkings', names(self.owner))
+
+    def test_ultima_reserva_genera_tarjeta(self):
+        ctx = ToolContext(user=self.driver, now=timezone.localtime())
+        res = dispatch('get_my_reservations', {'scope': 'recent', 'limit': 1}, ctx)
+        self.assertEqual(len(res['reservations']), 1)
+        self.assertEqual(len(ctx.cards), 1)
+        self.assertEqual(ctx.cards[0]['type'], 'reservation')
+        self.assertEqual(ctx.cards[0]['vehicle_plate'], 'AA111BB')
