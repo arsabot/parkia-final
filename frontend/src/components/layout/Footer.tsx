@@ -72,7 +72,7 @@ const PAYMENTS: Array<{ name: string; src: string; h: number; cls?: string }> = 
   { name: 'Mercado Pago', src: PAY_LOGOS.mp, h: 20 },
   { name: 'MODO', src: PAY_LOGOS.modo, h: 14 },
   { name: 'Ualá', src: ualaSvg, h: 22 },
-  { name: 'Visa', src: visaSvg, h: 14 },
+  { name: 'Visa', src: visaSvg, h: 14, cls: 'visa' },
   { name: 'Mastercard', src: mastercardSvg, h: 22 },
   { name: 'Rapipago', src: PAY_LOGOS.rapi, h: 16, cls: 'rapi' }, // logo blanco: en modo claro se pinta azul
   { name: 'Pago Fácil', src: pagofacilSvg, h: 24 },

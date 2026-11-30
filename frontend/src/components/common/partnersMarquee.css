@@ -10,7 +10,7 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
-.pk-mq-track { display: flex; width: max-content; animation: pkMarquee 42s linear infinite; }
+.pk-mq-track { display: flex; width: max-content; animation: pkMarquee 21s linear infinite; }
 .pk-mq-view:hover .pk-mq-track { animation-play-state: paused; }
 .pk-mq-list { display: flex; align-items: center; flex-shrink: 0; gap: 72px; margin: 0; padding: 0 36px; list-style: none; }
 .pk-mq-list li { display: flex; align-items: center; height: 56px; }

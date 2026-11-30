@@ -94,7 +94,7 @@ export const en: DeepStrings<Dict> = {
     terms: "Terms & Conditions",
     privacy: "Privacy Policy",
     claims: "Complaints",
-    about: "Find and book parking in CABA before you leave.",
+    about: "The leading platform to find, compare and book parking spots in real time before you leave.",
     project: "PARKIA is an educational project of Fundación Pescar",
     city: "A platform for CABA",
     socialAria: "PARKIA on {name}",

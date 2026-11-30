@@ -287,11 +287,11 @@ html.dark .pkx-ftr { background: #03050A; border-top-color: rgba(255, 255, 255, 
   background: linear-gradient(90deg, transparent, rgba(var(--acc-rgb), .55), transparent);
 }
 .pkx-ftr-in { max-width: 1280px; margin: 0 auto; padding: 64px 24px 28px; }
-.pkx-ftr-grid { display: grid; grid-template-columns: auto repeat(4, minmax(140px, 1fr)); gap: 36px; }
+.pkx-ftr-grid { display: grid; grid-template-columns: minmax(240px, 1.5fr) repeat(4, minmax(140px, 1fr)); gap: 36px; }
 .pkx-ftr-brand { display: flex; flex-direction: column; gap: 12px; }
 .pkx-ftr-logo { --pk-brand-fs: 32px; align-self: flex-start; }
 .pkx-ftr-logo img { width: 52px; height: 52px; }
-.pkx-ftr-brand p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--tx2); white-space: nowrap; }
+.pkx-ftr-brand p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--tx2); max-width: 330px; }
 .pkx-ftr-brand .pkx-ftr-small { font-size: 13px; line-height: 1.5; color: var(--tx3); }
 .pkx-ftr-city { display: flex; align-items: center; gap: 6px; margin-top: -4px; }
 .pkx-ftr-city svg { flex-shrink: 0; stroke: var(--acc); }
@@ -347,8 +347,9 @@ html.dark .pkx-ftr { background: #03050A; border-top-color: rgba(255, 255, 255, 
 .pkx-ftr-pay li { display: flex; align-items: center; height: 26px; }
 .pkx-ftr-pay img { display: block; width: auto; transition: filter .2s, opacity .2s; }
 .pkx-ftr-pay li.rapi img { filter: brightness(0) saturate(100%) invert(17%) sepia(62%) saturate(2700%) hue-rotate(219deg) brightness(88%); }
-html.dark .pkx-ftr-pay img, html.dark .pkx-ftr-pay li.rapi img { filter: grayscale(1) brightness(0) invert(.84); }
-html.dark .pkx-ftr-pay li:hover img { filter: none; }
+/* Modo oscuro: siempre a color; Rapipago (logo blanco) queda blanco y Visa se aclara un poco para leerse sobre el fondo oscuro. */
+html.dark .pkx-ftr-pay li.rapi img { filter: none; }
+html.dark .pkx-ftr-pay li.visa img { filter: brightness(1.9) saturate(1.1); }
 
 .pkx-ftr-bottom {
   margin-top: 32px; padding-top: 22px;

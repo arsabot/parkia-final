@@ -90,7 +90,7 @@ export const es = {
     terms: "Términos y Condiciones",
     privacy: "Política de Privacidad",
     claims: "Reclamos",
-    about: "Encontrá y reservá estacionamiento en CABA antes de salir.",
+    about: "La plataforma líder para encontrar, comparar y reservar lugares de estacionamiento en tiempo real antes de salir.",
     project: "PARKIA es un proyecto educativo de Fundación Pescar",
     city: "Plataforma para CABA",
     socialAria: "PARKIA en {name}",

@@ -23,7 +23,7 @@ interface Member {
 // Los roles quedan repartidos parejos a los dos lados (Backend, Frontend, Q/A).
 const TEAM: Member[] = [
   { nombre: 'Rodrigo Saavedra', rol: 'Tech Lead', url: 'https://www.linkedin.com/in/rodrigo-saavedra-bb2629152/', foto: '/nosotros/equipo/rodrigo.jpg' },
-  { nombre: 'Carolina Montaño', rol: 'Backend', url: 'https://www.linkedin.com/in/carolina-montano-786257268/', foto: '/nosotros/equipo/carolina.jpg' },
+  { nombre: 'Carolina Montaño', rol: 'Full Stack', url: 'https://www.linkedin.com/in/carolina-montano-786257268/', foto: '/nosotros/equipo/carolina.jpg' },
   { nombre: 'Florencia Melgarejo', rol: 'Frontend', url: 'https://www.linkedin.com/in/florenciamel/', foto: '/nosotros/equipo/florencia.jpg' },
   { nombre: 'Milagros Quinteros', rol: 'Q/A', url: 'https://www.linkedin.com/in/milagros-quinteros-78a367378/', foto: '/nosotros/equipo/milagros.jpg' },
   { nombre: 'Jennifer Pintos', rol: 'Backend', url: 'https://www.linkedin.com/in/jennifer-pintos-1a914223b/', foto: '/nosotros/equipo/jennifer.jpg' },
