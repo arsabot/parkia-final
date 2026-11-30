@@ -91,7 +91,7 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
             e.stopPropagation();
             toggleFavorite(parking.id);
           }}
-          className="absolute top-3 right-3 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-white/95 dark:bg-parkia-navy/95 backdrop-blur-md text-slate-700 dark:text-slate-200 hover:text-rose-500 shadow-md transition-all hover:scale-110 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+          className="absolute top-3 right-3 min-w-[40px] min-h-[40px] max-sm:min-w-[44px] max-sm:min-h-[44px] flex items-center justify-center rounded-full bg-white/95 dark:bg-parkia-navy/95 backdrop-blur-md text-slate-700 dark:text-slate-200 hover:text-rose-500 shadow-md transition-all hover:scale-110 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           aria-label={isPreview ? t('card.sampleFav') : favorited ? t('card.removeFav') : t('card.addFav')}
           aria-disabled={isPreview}
           tabIndex={isPreview ? -1 : undefined}

@@ -359,7 +359,7 @@ export const SearchPage: React.FC = () => {
               <button
                 onClick={() => setViewMode('list')}
                 aria-pressed={viewMode === 'list' || viewMode === 'split'}
-                className={`flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                className={`flex items-center gap-1.5 min-h-[38px] max-sm:min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                   viewMode === 'list' || viewMode === 'split' ? 'bg-white dark:bg-slate-700 text-navy-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -369,7 +369,7 @@ export const SearchPage: React.FC = () => {
               <button
                 onClick={() => setViewMode('map')}
                 aria-pressed={viewMode === 'map'}
-                className={`flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                className={`flex items-center gap-1.5 min-h-[38px] max-sm:min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                   viewMode === 'map' ? 'bg-white dark:bg-slate-700 text-navy-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >

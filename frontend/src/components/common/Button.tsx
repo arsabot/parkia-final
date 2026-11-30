@@ -25,7 +25,7 @@ export const Button: React.FC<ButtonProps> = ({
   const baseStyles = 'inline-flex items-center justify-center font-bold rounded-xl transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98] select-none';
 
   const sizeStyles = {
-    sm: 'text-xs min-h-[38px] px-3.5 py-1.5 gap-1.5',
+    sm: 'text-xs min-h-[38px] max-sm:min-h-[44px] px-3.5 py-1.5 gap-1.5',
     md: 'text-sm min-h-[44px] px-[18px] py-2.5 gap-2',
     lg: 'text-base min-h-[50px] px-6 py-3.5 gap-2.5',
   };

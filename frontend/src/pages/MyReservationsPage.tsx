@@ -230,7 +230,7 @@ export const MyReservationsPage: React.FC = () => {
 
               <button
                 onClick={() => setSelectedForCancel(nextReservation)}
-                className="text-xs font-semibold text-rose-700 dark:text-rose-300 hover:text-rose-800 dark:hover:text-rose-100 transition-colors"
+                className="max-sm:min-h-[44px] max-sm:inline-flex max-sm:items-center text-xs font-semibold text-rose-700 dark:text-rose-300 hover:text-rose-800 dark:hover:text-rose-100 transition-colors"
               >
                 Cancelar reserva
               </button>
@@ -253,7 +253,7 @@ export const MyReservationsPage: React.FC = () => {
         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-parkia-line-dark pb-3">
           <button
             onClick={() => setActiveTab('active')}
-            className={`px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+            className={`px-4 py-2 max-sm:min-h-[44px] rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'active'
                 ? 'bg-[var(--pk-acc)] text-[var(--pk-on-acc)] shadow-md shadow-brand-500/25'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-[var(--pk-acc)]'
@@ -263,7 +263,7 @@ export const MyReservationsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('past')}
-            className={`px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+            className={`px-4 py-2 max-sm:min-h-[44px] rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'past'
                 ? 'bg-[var(--pk-acc)] text-[var(--pk-on-acc)] shadow-md shadow-brand-500/25'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-[var(--pk-acc)]'
@@ -380,7 +380,7 @@ export const MyReservationsPage: React.FC = () => {
                     {res.status === 'confirmed' && res.payment_status !== 'paid' && res.payment_method !== 'Efectivo' && (
                       <button
                         onClick={() => setSelectedForPayment(res)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#009EE3] hover:bg-[#0081B8] px-3 py-1.5 rounded-xl transition-colors shadow-xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 max-sm:min-h-[44px] text-xs font-bold text-white bg-[#009EE3] hover:bg-[#0081B8] px-3 py-1.5 rounded-xl transition-colors shadow-xs cursor-pointer"
                         title="Pagar con Mercado Pago"
                       >
                         <Wallet className="w-3.5 h-3.5" />
@@ -390,7 +390,7 @@ export const MyReservationsPage: React.FC = () => {
 
                     <button
                       onClick={() => setSelectedForQr(res)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-navy-900 dark:text-white hover:text-[var(--pk-acc)] dark:hover:text-[var(--pk-acc)] bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 max-sm:min-h-[44px] text-xs font-bold text-navy-900 dark:text-white hover:text-[var(--pk-acc)] dark:hover:text-[var(--pk-acc)] bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
                       title="Ver código QR"
                     >
                       <QrCode className="w-3.5 h-3.5 text-teal-600 dark:text-[var(--pk-acc)]" />
@@ -400,7 +400,7 @@ export const MyReservationsPage: React.FC = () => {
                     {res.status === 'completed' && (
                       <Link
                         to={`/parking/${res.parking}#resenas`}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-800 transition-colors"
+                        className="inline-flex items-center gap-1.5 max-sm:min-h-[44px] text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-800 transition-colors"
                         title="Contá qué te pareció este estacionamiento"
                       >
                         ★ Dejar reseña
@@ -410,7 +410,7 @@ export const MyReservationsPage: React.FC = () => {
                     {res.status === 'confirmed' && (
                       <button
                         onClick={() => setSelectedForCancel(res)}
-                        className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 transition-colors cursor-pointer"
+                        className="max-sm:min-h-[44px] text-xs font-bold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 transition-colors cursor-pointer"
                       >
                         Cancelar
                       </button>

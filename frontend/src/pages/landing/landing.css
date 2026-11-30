@@ -1513,6 +1513,16 @@ html.pk-snapping {
   background: var(--acc, #A3E635)
 }
 
+/* Celular: favoritos de las tarjetas con 44 px. */
+@media (max-width: 640px) { .pk-fav-btn { width: 44px !important; height: 44px !important; } }
+
+/* Celular: el punto se ve igual pero el área para tocarlo mide 44 px (borde transparente). */
+@media (max-width: 640px) {
+  .pk-cf-dots { gap: 0; }
+  .pk-cf-dots button { box-sizing: content-box; border: 17px solid transparent; background-clip: padding-box; }
+  .pk-cf-dots button.on { border-left-width: 8px; border-right-width: 8px; }
+}
+
 .pk-light .pk-cf-arrow {
   background: #FFFFFF;
   color: #2563EB;

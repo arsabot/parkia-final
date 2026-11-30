@@ -475,7 +475,7 @@ export const ParkingDetailPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => toggleFavorite(parking.id)}
-              className={`p-2.5 rounded-2xl border transition-all flex items-center gap-2 text-xs font-bold ${
+              className={`p-2.5 max-sm:min-h-[44px] rounded-2xl border transition-all flex items-center gap-2 text-xs font-bold ${
                 favorited
                   ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400'
                   : 'bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10'

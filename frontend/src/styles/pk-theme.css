@@ -200,6 +200,7 @@ html.dark {
 .pk-input:focus { border-color: var(--pk-acc); box-shadow: 0 0 0 4px rgba(var(--pk-acc-rgb), .15); }
 
 /* ---------- chips ---------- */
+@media (max-width: 640px) { .pk-chip { min-height: 44px; } }
 .pk-chip {
   display: inline-flex; align-items: center; gap: 6px;
   border-radius: 999px; padding: 8px 14px;
