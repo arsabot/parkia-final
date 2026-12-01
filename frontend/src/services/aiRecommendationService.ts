@@ -1,6 +1,10 @@
 import { Parking } from '../types';
 import { parkingService } from './parkingService';
 
+// Idioma de los textos (lo fija getRecommendation; el chat es el único que lo usa).
+let REC_LANG: 'es' | 'en' = 'es';
+const L = (es: string, en: string) => (REC_LANG === 'en' ? en : es);
+
 export interface DriverProfile {
   id?: number;
   name?: string;
@@ -268,8 +272,10 @@ export const aiRecommendationService = {
     pageContext: PageContext;
     priority?: RecommendationPriority;
     userQuery?: string;
+    lang?: 'es' | 'en';
   }): Promise<AiRecommendationResult> {
     const { driver, pageContext, priority = 'smart', userQuery = '' } = params;
+    REC_LANG = params.lang ?? 'es';
     const parkings = await this.getAvailableParkings();
 
     // Detectar si la consulta del usuario indica alguna prioridad específica
@@ -299,15 +305,15 @@ export const aiRecommendationService = {
 
       if (avail === 0) {
         score = 0;
-        reasons.push('⚠️ Sin lugares disponibles en este momento.');
+        reasons.push(L('⚠️ Sin lugares disponibles en este momento.', '⚠️ No spots available right now.'));
       } else if (availPct >= 40) {
         score += 15;
-        highlights.push(`${avail} lugares libres`);
-        reasons.push(`🚗 <b>Alta disponibilidad</b>: cuenta con <b>${avail} lugares libres</b> (${Math.round(availPct)}% libre), garantizando tu plaza sin demoras.`);
+        highlights.push(L(`${avail} lugares libres`, `${avail} free spots`));
+        reasons.push(L(`🚗 <b>Alta disponibilidad</b>: cuenta con <b>${avail} lugares libres</b> (${Math.round(availPct)}% libre), garantizando tu plaza sin demoras.`, `🚗 <b>High availability</b>: <b>${avail} free spots</b> (${Math.round(availPct)}% free), so you get your spot right away.`));
       } else {
         score += 5;
-        highlights.push(`${avail} lugares`);
-        reasons.push(`⏰ <b>Disponibilidad moderada</b>: quedan ${avail} cocheras.`);
+        highlights.push(L(`${avail} lugares`, `${avail} spots`));
+        reasons.push(L(`⏰ <b>Disponibilidad moderada</b>: quedan ${avail} cocheras.`, `⏰ <b>Moderate availability</b>: ${avail} spots left.`));
       }
 
       // 2. PRECIO Y RELACIÓN COSTO-BENEFICIO
@@ -318,8 +324,8 @@ export const aiRecommendationService = {
         if (price < avgPrice) {
           score += 35;
           const savings = Math.round(((avgPrice - price) / avgPrice) * 100);
-          highlights.push(`Ahorro ${savings}%`);
-          reasons.push(`💰 <b>Tarifa más accesible</b>: $${price.toLocaleString('es-AR')}/h (un <b>${savings}% más bajo</b> que el promedio de la zona).`);
+          highlights.push(L(`Ahorro ${savings}%`, `Save ${savings}%`));
+          reasons.push(L(`💰 <b>Tarifa más accesible</b>: $${price.toLocaleString('es-AR')}/h (un <b>${savings}% más bajo</b> que el promedio de la zona).`, `💰 <b>Most affordable rate</b>: $${price.toLocaleString('en-US')}/h (<b>${savings}% lower</b> than the area average).`));
         } else {
           score -= 10;
         }
@@ -327,7 +333,7 @@ export const aiRecommendationService = {
         if (price <= avgPrice) {
           score += 10;
           highlights.push(`$${price}/h`);
-          reasons.push(`💵 <b>Excelente precio</b>: $${price.toLocaleString('es-AR')}/h por hora.`);
+          reasons.push(L(`💵 <b>Excelente precio</b>: $${price.toLocaleString('es-AR')}/h por hora.`, `💵 <b>Great price</b>: $${price.toLocaleString('en-US')} per hour.`));
         } else {
           highlights.push(`$${price}/h`);
         }
@@ -338,7 +344,7 @@ export const aiRecommendationService = {
       score += (rating - 4.0) * 15;
       if (rating >= 4.7) {
         highlights.push(`${rating}★`);
-        reasons.push(`⭐ <b>Altamente valorado</b> por la comunidad (${rating}★ con ${p.reviews_count || 10}+ opiniones verificadas).`);
+        reasons.push(L(`⭐ <b>Altamente valorado</b> por la comunidad (${rating}★ con ${p.reviews_count || 10}+ opiniones verificadas).`, `⭐ <b>Highly rated</b> by the community (${rating}★ from ${p.reviews_count || 10}+ verified reviews).`));
       }
       if (effectivePriority === 'top_rated' && rating >= 4.8) {
         score += 25;
@@ -347,30 +353,30 @@ export const aiRecommendationService = {
       // 4. TECHADO Y SEGURIDAD
       if (p.is_covered) {
         score += 8;
-        highlights.push('Techado');
+        highlights.push(L('Techado', 'Covered'));
       }
       if (p.has_security) {
         score += 8;
-        highlights.push('Seguridad 24h');
+        highlights.push(L('Seguridad 24h', '24h security'));
       }
       if (effectivePriority === 'security') {
         if (p.is_covered && p.has_security) {
           score += 30;
-          reasons.push('🛡️ <b>Máxima protección</b>: cochera cubierta con circuito cerrado y vigilancia permanente.');
+          reasons.push(L('🛡️ <b>Máxima protección</b>: cochera cubierta con circuito cerrado y vigilancia permanente.', '🛡️ <b>Maximum protection</b>: covered parking with CCTV and 24/7 security.'));
         } else {
           score -= 15;
         }
       } else if (p.is_covered && p.has_security) {
-        reasons.push('🛡️ Cochera techada y vigilada 24hs para total tranquilidad.');
+        reasons.push(L('🛡️ Cochera techada y vigilada 24hs para total tranquilidad.', '🛡️ Covered parking with 24/7 security for peace of mind.'));
       }
 
       // 5. CARGA ELÉCTRICA (EV)
       if (p.has_ev_charging) {
         score += 6;
-        highlights.push('Carga EV ⚡');
+        highlights.push(L('Carga EV ⚡', 'EV charging ⚡'));
         if (effectivePriority === 'ev') {
           score += 40;
-          reasons.push('⚡ <b>Cargador eléctrico activo</b>: terminales disponibles para vehículos híbridos y eléctricos.');
+          reasons.push(L('⚡ <b>Cargador eléctrico activo</b>: terminales disponibles para vehículos híbridos y eléctricos.', '⚡ <b>Active EV charger</b>: chargers available for hybrid and electric vehicles.'));
         }
       } else if (effectivePriority === 'ev') {
         score -= 40;
@@ -380,24 +386,24 @@ export const aiRecommendationService = {
       if (driver.hasDisabledPermit || effectivePriority === 'accessible') {
         if (p.has_disabled_access) {
           score += 35;
-          highlights.push('Accesible CUD ♿');
-          reasons.push('♿ <b>Acceso adaptado y plazas CUD</b>: cuenta con rampas y cocheras reservadas prioritarias.');
+          highlights.push(L('Accesible CUD ♿', 'CUD accessible ♿'));
+          reasons.push(L('♿ <b>Acceso adaptado y plazas CUD</b>: cuenta con rampas y cocheras reservadas prioritarias.', '♿ <b>Accessible entry and CUD spots</b>: ramps and priority reserved spots.'));
         } else {
           score -= 45;
         }
       } else if (p.has_disabled_access) {
-        highlights.push('Acceso CUD');
+        highlights.push(L('Acceso CUD', 'CUD access'));
       }
 
       // 7. PERSONALIZACIÓN CONDUCTOR: FAVORITOS E HISTORIAL
       if (driver.favorites?.includes(p.id) || p.is_favorite) {
         score += 20;
-        highlights.push('En tus favoritos ❤️');
-        reasons.push('❤️ <b>Garage en tus Favoritos</b>: ya guardado previamente en tu lista personal.');
+        highlights.push(L('En tus favoritos ❤️', 'In your favorites ❤️'));
+        reasons.push(L('❤️ <b>Garage en tus Favoritos</b>: ya guardado previamente en tu lista personal.', '❤️ <b>In your Favorites</b>: already saved in your personal list.'));
       }
       if (driver.recentBookings?.some((b) => b.parkingId === p.id)) {
         score += 15;
-        reasons.push('🔄 Ya reservaste aquí con éxito anteriormente.');
+        reasons.push(L('🔄 Ya reservaste aquí con éxito anteriormente.', '🔄 You have booked here successfully before.'));
       }
 
       // 8. CONTEXTO DE PÁGINA: BÚSQUEDA O COORDENADAS
@@ -409,7 +415,7 @@ export const aiRecommendationService = {
           p.description.toLowerCase().includes(detectedZone);
         if (matchZone) {
           score += 35;
-          reasons.unshift(`📍 <b>Ubicación ideal</b>: ubicado directamente en la zona de <b>${detectedZone.toUpperCase()}</b>.`);
+          reasons.unshift(L(`📍 <b>Ubicación ideal</b>: ubicado directamente en la zona de <b>${detectedZone.toUpperCase()}</b>.`, `📍 <b>Ideal location</b>: right in the <b>${detectedZone.toUpperCase()}</b> area.`));
         } else {
           score -= 10;
         }
@@ -421,7 +427,7 @@ export const aiRecommendationService = {
         p.distance_km = dist;
         if (dist <= 1.5) {
           score += 30;
-          reasons.unshift(`📍 A solo <b>${dist} km</b> de tu posición actual.`);
+          reasons.unshift(L(`📍 A solo <b>${dist} km</b> de tu posición actual.`, `📍 Only <b>${dist} km</b> from your current position.`));
           highlights.push(`${dist} km`);
         } else if (dist <= 3.5) {
           score += 15;
@@ -440,17 +446,17 @@ export const aiRecommendationService = {
       const matchPercentage = Math.round(75 + (boundedScore / 100) * 24);
 
       // Badge según mérito principal
-      let badge = `${matchPercentage}% Match · Recomendado`;
+      let badge = L(`${matchPercentage}% Match · Recomendado`, `${matchPercentage}% Match · Recommended`);
       if (effectivePriority === 'cheapest' && price < avgPrice) {
-        badge = `💰 Mejor Precio · ${matchPercentage}% Match`;
+        badge = L(`💰 Mejor Precio · ${matchPercentage}% Match`, `💰 Best Price · ${matchPercentage}% Match`);
       } else if (effectivePriority === 'security') {
-        badge = `🛡️ Máxima Seguridad · ${matchPercentage}% Match`;
+        badge = L(`🛡️ Máxima Seguridad · ${matchPercentage}% Match`, `🛡️ Top Security · ${matchPercentage}% Match`);
       } else if (effectivePriority === 'ev') {
-        badge = `⚡ Especial EV · ${matchPercentage}% Match`;
+        badge = L(`⚡ Especial EV · ${matchPercentage}% Match`, `⚡ EV Special · ${matchPercentage}% Match`);
       } else if (effectivePriority === 'accessible' || driver.hasDisabledPermit) {
-        badge = `♿ Adaptado CUD · ${matchPercentage}% Match`;
+        badge = L(`♿ Adaptado CUD · ${matchPercentage}% Match`, `♿ CUD Accessible · ${matchPercentage}% Match`);
       } else if (rating >= 4.8) {
-        badge = `⭐ Top Calidad · ${matchPercentage}% Match`;
+        badge = L(`⭐ Top Calidad · ${matchPercentage}% Match`, `⭐ Top Quality · ${matchPercentage}% Match`);
       }
 
       return {
@@ -524,20 +530,20 @@ export const aiRecommendationService = {
     const parts: string[] = [];
 
     if (pageContext.pathname.startsWith('/parking/') && pageContext.currentParkingName) {
-      parts.push(`Estás viendo <b>${pageContext.currentParkingName}</b>`);
+      parts.push(L(`Estás viendo <b>${pageContext.currentParkingName}</b>`, `You are viewing <b>${pageContext.currentParkingName}</b>`));
     } else if (detectedZone) {
-      parts.push(`Zona detectada: <b>${detectedZone.toUpperCase()}</b>`);
+      parts.push(L(`Zona detectada: <b>${detectedZone.toUpperCase()}</b>`, `Detected area: <b>${detectedZone.toUpperCase()}</b>`));
     } else if (pageContext.pathname === '/search') {
-      parts.push(`Explorando resultados de búsqueda`);
+      parts.push(L(`Explorando resultados de búsqueda`, `Browsing search results`));
     } else if (pageContext.pathname === '/favorites') {
-      parts.push(`Consultando tus estacionamientos favoritos`);
+      parts.push(L(`Consultando tus estacionamientos favoritos`, `Checking your favorite parking lots`));
     }
 
     if (driver.hasDisabledPermit) {
-      parts.push(`Prioridad CUD activa ♿`);
+      parts.push(L(`Prioridad CUD activa ♿`, `CUD priority on ♿`));
     }
 
-    return parts.length ? parts.join(' · ') : 'Contexto en tiempo real de PARKIA';
+    return parts.length ? parts.join(' · ') : L('Contexto en tiempo real de PARKIA', 'Real-time PARKIA context');
   },
 
   /**
@@ -553,19 +559,19 @@ export const aiRecommendationService = {
   }): Promise<string> {
     const { driver, pageContext, primary, detectedZone } = params;
     if (!primary) {
-      return 'No encontramos un estacionamiento que coincida con esos criterios en este momento.';
+      return L('No encontramos un estacionamiento que coincida con esos criterios en este momento.', "We couldn't find a parking lot matching those criteria right now.");
     }
 
     // Motor de síntesis determinístico local de ParkIA
     const p = primary.parking;
-    const name = driver.name ? driver.name.split(' ')[0] : 'Conductor';
-    const zoneText = detectedZone ? ` en <b>${detectedZone}</b>` : '';
+    const name = driver.name ? driver.name.split(' ')[0] : L('Conductor', 'Driver');
+    const zoneText = detectedZone ? ` ${L('en', 'in')} <b>${detectedZone}</b>` : '';
     const isViewingThis = pageContext.currentParkingId === p.id;
 
     if (isViewingThis) {
-      return `¡Hola <b>${name}</b>! Analicé el garage que estás mirando en pantalla: <b>${p.name}</b> es una excelente alternativa para tu estadía. Tiene <b>${p.available_spaces} plazas libres</b> en este instante y una tarifa de <b>$${Number(p.price_per_hour).toLocaleString('es-AR')}/h</b>.`;
+      return L(`¡Hola <b>${name}</b>! Analicé el garage que estás mirando en pantalla: <b>${p.name}</b> es una excelente alternativa para tu estadía. Tiene <b>${p.available_spaces} plazas libres</b> en este instante y una tarifa de <b>$${Number(p.price_per_hour).toLocaleString('es-AR')}/h</b>.`, `Hi <b>${name}</b>! I checked the garage you are viewing: <b>${p.name}</b> is a great option for your stay. It has <b>${p.available_spaces} free spots</b> right now and a rate of <b>$${Number(p.price_per_hour).toLocaleString('en-US')}/h</b>.`);
     }
 
-    return `¡Hola <b>${name}</b>! Evalué en tiempo real la disponibilidad, tarifas y seguridad${zoneText}. La opción óptima para tu perfil es <b>${p.name}</b>: cuenta con <b>${primary.matchPercentage}% de compatibilidad</b> y tiene <b>${p.available_spaces} cocheras disponibles</b> ahora mismo.`;
+    return L(`¡Hola <b>${name}</b>! Evalué en tiempo real la disponibilidad, tarifas y seguridad${zoneText}. La opción óptima para tu perfil es <b>${p.name}</b>: cuenta con <b>${primary.matchPercentage}% de compatibilidad</b> y tiene <b>${p.available_spaces} cocheras disponibles</b> ahora mismo.`, `Hi <b>${name}</b>! I checked availability, rates and security in real time${zoneText}. The best option for you is <b>${p.name}</b>: <b>${primary.matchPercentage}% match</b> and <b>${p.available_spaces} spots available</b> right now.`);
   },
 };

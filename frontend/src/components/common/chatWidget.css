@@ -324,3 +324,8 @@ html:not(.dark) #pk-root .st-cancel{color:#B91C1C}
 
 /* Con el menú del celular abierto, el botón y el globito del chat se ocultan para no tapar "Ingresar"/"Registrate". */
 html:has(.pkx-mobile) #pk-root:not(.open) #pk-fab,html:has(.pkx-mobile) #pk-root .pk-tip{opacity:0;pointer-events:none;visibility:hidden}
+
+/* Botón "Nueva conversación" del encabezado. */
+#pk-root .newc{margin-left:auto;flex:none;border:1px solid var(--line);background:transparent;color:var(--mut);font:700 12px/1 inherit;font-family:inherit;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:34px;transition:color .2s,border-color .2s}
+#pk-root .newc:hover,#pk-root .newc:focus-visible{color:var(--ink);border-color:var(--lime)}
+#pk-root .newc + .x{margin-left:6px}

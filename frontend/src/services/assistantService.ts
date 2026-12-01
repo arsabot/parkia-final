@@ -66,6 +66,8 @@ export interface AssistantRequest {
   messages: AssistantMessage[];
   location?: { lat: number; lng: number } | null;
   page?: { pathname: string; parking_id?: number | null };
+  /** Idioma de la página: Gemini responde en ese idioma. */
+  lang?: 'es' | 'en';
 }
 
 export const assistantService = {
