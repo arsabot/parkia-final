@@ -28,6 +28,7 @@ import { QRCodeDisplay } from '../components/common/QRCodeDisplay';
 import { PaymentCheckoutModal, PaymentMethod } from '../components/reservations/PaymentCheckoutModal';
 import { useToast } from '../context/ToastContext';
 import confetti from 'canvas-confetti';
+import { spaceLabel } from '../utils/space';
 
 export const BookingConfirmationPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -208,7 +209,7 @@ export const BookingConfirmationPage: React.FC = () => {
                 <span className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 mt-0.5">
                   <Layers className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                   <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                    {reservation.space_code} ({reservation.space_floor})
+                    {spaceLabel(reservation.space_code, reservation.space_floor)}
                   </span>
                 </span>
               </div>

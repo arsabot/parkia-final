@@ -474,7 +474,7 @@ export const es = {
     stBusy: "no disponible",
     titleLocked: "Esta plaza acaba de ser seleccionada por otro usuario. Elegí otra plaza disponible.",
     titleRestricted: "Plaza accesible: solo para personas con credencial de discapacidad verificada",
-    aria: "Plaza {code}{acc}, {floor}, {state}",
+    aria: "Plaza {code}{acc}{floor}, {state}",
     accSuffix: " accesible",
     taking: "Ocupando",
     legendAria: "Qué significa cada color",

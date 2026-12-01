@@ -148,7 +148,7 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
                   ? t('space.titleRestricted')
                   : undefined
               }
-              aria-label={t('space.aria', { code: s.code, acc: isAccessible ? t('space.accSuffix') : '', floor: s.floor, state: stateLabel })}
+              aria-label={t('space.aria', { code: s.code, acc: isAccessible ? t('space.accSuffix') : '', floor: s.floor ? `, ${s.floor}` : '', state: stateLabel })}
               aria-pressed={isSelected}
               className={`relative py-2 px-1 min-h-[44px] rounded-xl text-xs font-bold transition-all text-center flex flex-col items-center justify-center cursor-pointer touch-manipulation select-none ${
                 isSelected && isAccessible
@@ -192,7 +192,7 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
                       figura={isSelected ? 'text-plaza-accesible-elegida' : 'text-plaza-simbolo-figura'}
                     />
                   )}
-                  {showFloor && !isLockedOther && (
+                  {showFloor && !isLockedOther && s.floor && (
                     <span className="text-[9px] opacity-80 font-normal">
                       {s.floor === 'Planta Baja' ? 'PB' : 'P1'}
                     </span>

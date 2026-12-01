@@ -478,7 +478,7 @@ export const en: DeepStrings<Dict> = {
     stBusy: "not available",
     titleLocked: "Another user just selected this spot. Please choose another available spot.",
     titleRestricted: "Accessible spot: only for people with a verified disability certificate",
-    aria: "Spot {code}{acc}, {floor}, {state}",
+    aria: "Spot {code}{acc}{floor}, {state}",
     accSuffix: " accessible",
     taking: "Taken",
     legendAria: "What each color means",

@@ -37,6 +37,7 @@ import { PaymentCheckoutModal, PaymentMethod } from '../components/reservations/
 import { useToast } from '../context/ToastContext';
 import { VehicleIcon } from '../components/vehicles/vehicleUi';
 import confetti from 'canvas-confetti';
+import { spaceLabel } from '../utils/space';
 
 export const MyReservationsPage: React.FC = () => {
   const { isAuthenticated, isAdmin, loading: authLoading } = useAuth();
@@ -181,7 +182,7 @@ export const MyReservationsPage: React.FC = () => {
               <div>
                 <span className="text-slate-500 dark:text-slate-400 block">Plaza:</span>
                 <strong className="text-emerald-600 dark:text-emerald-400 text-sm">
-                  {nextReservation.space_code} ({nextReservation.space_floor})
+                  {spaceLabel(nextReservation.space_code, nextReservation.space_floor)}
                 </strong>
               </div>
               <div>

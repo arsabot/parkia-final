@@ -24,6 +24,7 @@ import { useAuth } from '../../context/AuthContext';
 import { parkingService } from '../../services/parkingService';
 import { Parking, ParkingSpace, SpaceStatus, SpaceType } from '../../types';
 import { AccessibleSign } from '../../components/reservations/SpaceGrid';
+import { spaceLabel } from '../../utils/space';
 
 // Plaza de auto: cualquier tipo que no sea accesible, moto ni bici.
 const isCarSpace = (s: ParkingSpace) => !['disabled', 'moto', 'bike'].includes(s.space_type);
@@ -338,7 +339,7 @@ export const AdminSpacesPage: React.FC = () => {
         <Modal
           isOpen={isStatusModalOpen}
           onClose={() => setIsStatusModalOpen(false)}
-          title={`Plaza ${selectedSpace.code} (${selectedSpace.floor})${selectedSpace.space_type === 'disabled' ? ' · Accesible' : ''}`}
+          title={`Plaza ${spaceLabel(selectedSpace.code, selectedSpace.floor)}${selectedSpace.space_type === 'disabled' ? ' · Accesible' : ''}`}
           maxWidth="sm"
         >
           <div className="space-y-4">

@@ -31,6 +31,7 @@ import { Pagination } from '../../components/common/Pagination';
 import { CameraQrScanner } from '../../components/common/CameraQrScanner';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
+import { spaceLabel } from '../../utils/space';
 
 export const AdminGatePage: React.FC = () => {
   const { success, error, info } = useToast();
@@ -739,7 +740,7 @@ export const AdminGatePage: React.FC = () => {
                         <p className="text-xs text-teal-700 dark:text-teal-300 font-semibold flex items-center gap-1">
                           <span>Plaza asignada:</span>
                           <strong className="px-2 py-0.5 rounded bg-teal-500/20 border border-teal-500/30 text-teal-800 dark:text-teal-200">
-                            {verifiedReservation.space_code} ({verifiedReservation.space_floor})
+                            {spaceLabel(verifiedReservation.space_code, verifiedReservation.space_floor)}
                           </strong>
                         </p>
                       </div>
