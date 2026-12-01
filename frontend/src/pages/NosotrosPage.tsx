@@ -81,17 +81,22 @@ export const NosotrosPage: React.FC = () => {
 
   return (
     <div className="pkn-root">
-      {/* ---------- Hero: Nosotros + pestañas ---------- */}
-      <section className="pkn-hero">
-        <div aria-hidden="true" className="pkn-gridbg" />
-        <div aria-hidden="true" className="pkn-fadeb" />
-        <div className="pkn-head">
+      {/* ---------- Portada: foto del equipo a todo el ancho con el título encima ---------- */}
+      <section className="pkn-cover" aria-labelledby="pkn-title">
+        <img src="/nosotros/equipo.jpg" alt="El equipo de PARKIA con sus certificados de Fundación Pescar" fetchPriority="high" />
+        <div className="pkn-cover-txt">
           <span className="pkn-load"><Pill>Quiénes somos</Pill></span>
-          <h1 className="pkn-h1 pkn-load" style={{ ['--d' as string]: '.08s' }}>Nosotros</h1>
+          <h1 id="pkn-title" className="pkn-h1 pkn-load" style={{ ['--d' as string]: '.08s' }}>Nosotros</h1>
           <p className="pkn-sub pkn-load" style={{ ['--d' as string]: '.16s' }}>
             Conocé a quienes impulsan <b>PARKIA</b>.
           </p>
         </div>
+      </section>
+
+      {/* ---------- Pestañas: quiénes somos, propósito y visión ---------- */}
+      <section className="pkn-hero">
+        <div aria-hidden="true" className="pkn-gridbg" />
+        <div aria-hidden="true" className="pkn-fadeb" />
 
         <div className="pkn-hgrid">
           <div className="pkn-load" style={{ ['--d' as string]: '.24s' }} role="tablist" aria-label="Quiénes somos">
@@ -184,14 +189,10 @@ export const NosotrosPage: React.FC = () => {
 
       {/* ---------- Equipo ---------- */}
       <section id="equipo" className="pkn-team">
-        <figure className="pkn-photo pkn-rv">
-          <img src="/nosotros/equipo.jpg" alt="El equipo de PARKIA con sus certificados de Fundación Pescar" loading="lazy" />
-          <span className="pkn-photo-tint" aria-hidden="true" />
-          <figcaption>
-            <Pill href="#equipo">El equipo</Pill>
-            <h2 className="pkn-h2">Nuestros <span>Parkers</span></h2>
-          </figcaption>
-        </figure>
+        <div className="pkn-team-head pkn-rv">
+          <Pill href="#equipo">El equipo</Pill>
+          <h2 className="pkn-h2">Nuestros <span>Parkers</span></h2>
+        </div>
         <div className="pkn-twrap">
           <div className="pkn-tcol pkn-rv">
             <p className="pkn-tlead">Detrás de PARKIA, hay un equipo unido por el compromiso de aprender, crear y transformar.</p>

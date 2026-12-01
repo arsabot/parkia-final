@@ -128,17 +128,6 @@
 .pkn-tbox p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--tx2); }
 
 /* foto del equipo, con tinte de color (azul en claro, lima en oscuro) */
-.pkn-photo { position: relative; max-width: 1240px; height: 420px; margin: 0 auto 64px; overflow: hidden; border-radius: 24px; isolation: isolate; }
-.pkn-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; filter: grayscale(1) contrast(1.05); }
-.pkn-photo-tint { position: absolute; inset: 0; background: var(--acc); mix-blend-mode: multiply; opacity: .85; }
-.pkn-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5, 8, 15, .78) 0%, rgba(5, 8, 15, .25) 55%, rgba(5, 8, 15, .05) 100%); }
-.dark .pkn-photo-tint { opacity: .55; }
-.pkn-photo figcaption { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 24px 40px; text-align: center; }
-.pkn-photo .pkn-h2 { color: #FFFFFF; }
-.pkn-photo .pkn-h2 span { color: var(--acchi); }
-.dark .pkn-photo .pkn-h2 span { color: var(--acc); }
-.pkn-photo .pkn-pill { color: #FFFFFF; border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .12); }
-.pkn-photo .pkn-pill i { background: #FFFFFF; box-shadow: 0 0 10px #FFFFFF; }
 
 /* nos acompañan */
 .pkn-partners { background: var(--bg0); padding: 8px 0 72px; }
@@ -193,12 +182,39 @@
   .pkn-card { padding: 26px; }
   .pkn-hgrid { grid-template-columns: 1fr; }
   .pkn-tab { font-size: 21px; padding: 12px 0; }
-  .pkn-photo { height: 260px; margin-bottom: 40px; border-radius: 18px; }
-  .pkn-photo figcaption { padding-bottom: 24px; }
   .pkn-partners { padding: 0 0 56px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pkn-load, .pkn-rv, .pkn-in, .pkn-lap, .pkn-wv::after, .pkn-csb { animation: none !important; }
   .pkn-tab span { transition: none; }
   .pkn-m, .pkn-layer { transition: none; }
+}
+
+
+/* ---------- Portada: foto del equipo a todo el ancho ---------- */
+.pkn-cover { position: relative; height: clamp(340px, 68vh, 660px); overflow: hidden; background: #05080F; isolation: isolate; }
+.pkn-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; z-index: -2; }
+.pkn-cover::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(5, 8, 15, .85) 0%, rgba(5, 8, 15, .35) 45%, rgba(5, 8, 15, 0) 75%); }
+.pkn-cover-txt { position: absolute; left: 0; right: 0; bottom: 0; max-width: 1240px; margin: 0 auto; padding: 0 40px 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.pkn-cover .pkn-h1 { color: #FFFFFF; font-size: 64px; }
+.pkn-cover .pkn-sub { color: rgba(255, 255, 255, .88); }
+.pkn-cover .pkn-sub b { color: var(--acchi); }
+.dark .pkn-cover .pkn-sub b { color: var(--acc); }
+.pkn-cover .pkn-pill { color: #FFFFFF; border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .12); }
+.pkn-cover .pkn-pill i { background: #FFFFFF; box-shadow: 0 0 10px #FFFFFF; }
+.pkn-cover + .pkn-hero .pkn-hgrid { padding-top: 72px; }
+.pkn-team-head { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; margin: 0 auto 56px; }
+/* Celular: la foto queda arriba y el título justo debajo, sobre el fondo de la página. */
+@media (max-width: 640px) {
+  .pkn-cover { height: auto; overflow: visible; background: var(--bg0); }
+  .pkn-cover img { position: static; display: block; height: 280px; }
+  .pkn-cover::after { display: none; }
+  .pkn-cover-txt { position: static; padding: 24px 20px 8px; align-items: center; text-align: center; }
+  .pkn-cover .pkn-h1 { color: var(--tx); font-size: 40px; }
+  .pkn-cover .pkn-sub { color: var(--tx2); }
+  .pkn-cover .pkn-sub b { color: var(--acc); }
+  .pkn-cover .pkn-pill { color: var(--acc); border-color: rgba(var(--rgb), .35); background: rgba(var(--rgb), .08); }
+  .pkn-cover .pkn-pill i { background: var(--acc); box-shadow: 0 0 10px var(--acc); }
+  .pkn-cover + .pkn-hero .pkn-hgrid { padding-top: 24px; }
+  .pkn-team-head { margin-bottom: 36px; }
 }
