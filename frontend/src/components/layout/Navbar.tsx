@@ -17,9 +17,11 @@ import {
   Leaf,
   LifeBuoy,
   LogOut,
+  Moon,
   Mail,
   ScanLine,
   Sparkles,
+  Sun,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -71,7 +73,7 @@ export const Navbar: React.FC = () => {
   const { user, isAuthenticated, isAdmin, isSuperAdmin, isOwner, logout, demoLogin } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const { success } = useToast();
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -341,7 +343,19 @@ export const Navbar: React.FC = () => {
 
         {/* Controles de celular y tablet */}
         <div className="pkx-mobile-ctrl">
-          <LanguageSwitch className="pk-lang-sm" />
+          {/* Idioma y tema siempre a la vista en el celular (botones compactos de 44 px). */}
+          <button
+            type="button"
+            className="pkx-icobtn pkx-langbtn"
+            onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+            aria-label={lang === 'es' ? 'Cambiar a English' : 'Switch to Español'}
+            title={lang === 'es' ? 'English' : 'Español'}
+          >
+            {lang.toUpperCase()}
+          </button>
+          <button type="button" className="pkx-icobtn" onClick={toggleTheme} aria-label={isDark ? t('nav.toLight') : t('nav.toDark')} title={isDark ? t('nav.toLight') : t('nav.toDark')}>
+            {isDark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+          </button>
           {gpChip}
           <button type="button" className="pkx-burger" aria-expanded={mobileOpen} aria-controls="pkx-mobile-menu" aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')} onClick={() => setMobileOpen((o) => !o)}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
@@ -376,7 +390,6 @@ export const Navbar: React.FC = () => {
             )}
           </nav>
           <div className="pkx-mobile-actions">
-            <ThemeSwitch isDark={isDark} onToggle={toggleTheme} />
             {isAuthenticated ? (
               <>
                 {!isAdmin && <Link to="/search" className="pkx-reg">{t('nav.findSpot')} <ArrowRight /></Link>}

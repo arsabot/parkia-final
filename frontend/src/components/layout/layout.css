@@ -236,10 +236,23 @@ html:not(.dark) .pkx-mobile-links a { color: #1E293B; }
 .pk-lang.pk-lang-sm button { min-width: 40px; padding: 0 8px; font-size: 12px; }
 /* Celular: puntos de Green Points con 44 px de alto para tocarlos fácil. */
 @media (max-width: 1140px) { .pkx-gp { min-height: 44px; } }
-/* Pantallas de 400 px o menos con sesión iniciada: idioma, puntos y menú entran sin que la hamburguesa se salga. */
+/* Celular: botón de idioma (ES/EN alterna) y de tema (luna/sol) en la barra, de 44 px como la hamburguesa. */
+.pkx-icobtn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 44px; height: 44px; border-radius: 12px; cursor: pointer; padding: 0;
+  font: 800 13px/1 'Albert Sans', system-ui, sans-serif; letter-spacing: .04em;
+  color: var(--pk-tx); background: rgba(var(--pk-fg-rgb), .06); border: 1.5px solid rgba(var(--pk-fg-rgb), .28);
+}
+html:not(.dark) .pkx-icobtn { background: #FFFFFF; border-color: rgba(15, 23, 41, .3); }
+.pkx-icobtn:focus-visible { outline: 2px solid var(--pk-acc); outline-offset: 2px; }
+.pkx-langbtn { color: var(--pk-acc); }
+/* Pantallas de 400 px o menos: logo algo más chico y controles más juntos para que todo entre. */
 @media (max-width: 400px) {
   .pkx-mobile-ctrl { gap: 4px; }
-  .pk-lang.pk-lang-sm button { min-width: 34px; padding: 0 5px; }
+  .pkx-hdr .pkx-brand { --pk-brand-fs: 19px; gap: 6px; }
+  .pkx-hdr .pkx-brand img { width: 32px; height: 32px; }
+  .pkx-hdr-in { padding-left: 12px; padding-right: 12px; }
+  .pkx-burger { width: 44px; height: 44px; }
   .pkx-mobile-ctrl .pkx-gp { padding: 7px 8px; gap: 4px; }
 }
 .pkx-mobile-actions .pkx-ing, .pkx-mobile-actions .pkx-reg { width: 100%; padding: 14px 20px; font-size: 16px; }
