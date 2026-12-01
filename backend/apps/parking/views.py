@@ -63,6 +63,10 @@ class ParkingViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(has_disabled_access=True)
         if self.request.query_params.get('is_24_hours') == 'true':
             queryset = queryset.filter(is_24_hours=True)
+        # Tipo de vehículo: con moto o bici, solo los que tienen plazas para ese tipo.
+        vehicle_type = self.request.query_params.get('vehicle_type')
+        if vehicle_type in ('moto', 'bike'):
+            queryset = queryset.filter(spaces__space_type=vehicle_type).distinct()
 
         # Sorting
         sort_by = self.request.query_params.get('sort_by', 'recommended')

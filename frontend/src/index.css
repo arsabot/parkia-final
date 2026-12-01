@@ -1,4 +1,6 @@
 @import './styles/parkia-colores.css';
+@import './styles/pk-theme.css';
+@import './styles/pk-pages.css';
 
 @tailwind base;
 @tailwind components;
@@ -212,3 +214,31 @@
 .pk-no-native-reveal::-ms-clear {
   display: none;
 }
+
+/* ---- Marcador de estacionamiento (pin con "P" y precio) ---- */
+.pkm-wrap { background: transparent; border: 0; }
+.pkm { position: relative; width: 34px; height: 66px; cursor: pointer; --pin: #0F1729; --ring: #A3E635; --p: #FFFFFF; }
+.pkm-pin { position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 3px 6px rgba(15, 23, 41, .45)); transition: transform .22s cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 100%; }
+.pkm-pin path { fill: var(--pin); stroke: var(--ring); stroke-width: 3; transition: fill .2s, stroke .2s; }
+.pkm-pin text { fill: var(--p); font: 900 21px 'Albert Sans', Arial, sans-serif; transition: fill .2s; }
+.pkm-price {
+  position: absolute; left: 50%; top: 46px; transform: translateX(-50%);
+  padding: 1px 7px; border-radius: 99px; white-space: nowrap;
+  font: 800 11px/15px 'Albert Sans', sans-serif; color: #0F1729; background: #FFFFFF;
+  border: 1.5px solid rgba(15, 23, 41, .15); box-shadow: 0 2px 8px rgba(15, 23, 41, .25);
+  transition: background .2s, color .2s, transform .2s;
+}
+.pkm-pulse { position: absolute; left: 50%; top: 41px; width: 12px; height: 5px; margin-left: -6px; border-radius: 50%; background: rgba(15, 23, 41, .35); }
+.pkm:hover .pkm-pin, .pkm.active .pkm-pin { transform: scale(1.2) translateY(-3px); }
+.pkm:hover .pkm-price, .pkm.active .pkm-price { background: var(--ring); color: #0F1729; border-color: var(--ring); transform: translateX(-50%) translateY(3px); }
+.pkm.active .pkm-pin path { fill: var(--ring); stroke: #0F1729; }
+.pkm.active .pkm-pin text { fill: #0F1729; }
+.pkm.active .pkm-pulse { animation: pkm-pulse 1.6s ease-out infinite; background: rgba(163, 230, 53, .55); }
+.pkm.full { --pin: #64748B; --ring: #CBD5E1; --p: #F1F5F9; }
+.pkm.full .pkm-price { color: #64748B; }
+@keyframes pkm-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(4.5); opacity: 0; } }
+html:not(.dark) .pkm:not(.full) { --ring: #2563EB; }
+html:not(.dark) .pkm.active .pkm-pulse { background: rgba(37, 99, 235, .45); }
+html:not(.dark) .pkm.active .pkm-price, html:not(.dark) .pkm:hover .pkm-price { color: #FFFFFF; }
+html:not(.dark) .pkm.active .pkm-pin text { fill: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .pkm.active .pkm-pulse { animation: none; } }

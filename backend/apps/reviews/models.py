@@ -15,6 +15,10 @@ class Review(models.Model):
         verbose_name = 'Reseña'
         verbose_name_plural = 'Reseñas'
         ordering = ['-created_at']
+        constraints = [
+            # Una sola reseña por conductor y estacionamiento (se puede editar).
+            models.UniqueConstraint(fields=['user', 'parking'], name='unique_review_per_user_parking'),
+        ]
 
     def __str__(self):
         return f"{self.user.email} - {self.parking.name} ({self.rating}★)"

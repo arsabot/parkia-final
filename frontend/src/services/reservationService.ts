@@ -1,5 +1,5 @@
 import { api } from './api';
-import { Reservation, ReservationStatus, LockAcquireResult, GreenPointsAvailabilityInfo } from '../types';
+import { Reservation, ReservationStatus, LockAcquireResult, GreenPointsAvailabilityInfo, VehicleType } from '../types';
 import { isSupabaseConfigured } from './supabaseClient';
 import { supabaseReservations } from './supabaseService';
 
@@ -21,6 +21,7 @@ export const reservationService = {
   async createReservation(data: {
     parking: number;
     space?: number;
+    vehicle_type?: VehicleType;
     vehicle_plate: string;
     vehicle_model?: string;
     date: string;
@@ -69,6 +70,7 @@ export const reservationService = {
     end_time: string;
     session_id?: string;
     user_id?: number;
+    vehicle_type?: VehicleType;
   }): Promise<{
     parking_id: number;
     total_spaces: number;
@@ -108,6 +110,7 @@ export const reservationService = {
     date: string;
     start_time: string;
     end_time: string;
+    vehicle_type?: VehicleType;
   }): Promise<LockAcquireResult> {
     if (isSupabaseConfigured()) {
       return supabaseReservations.acquireSpaceLock(params);
@@ -131,6 +134,7 @@ export const reservationService = {
     session_id: string;
     parking: number;
     space?: number;
+    vehicle_type?: VehicleType;
     vehicle_plate: string;
     vehicle_model?: string;
     date: string;

@@ -31,6 +31,7 @@ import { Pagination } from '../../components/common/Pagination';
 import { CameraQrScanner } from '../../components/common/CameraQrScanner';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
+import { spaceLabel } from '../../utils/space';
 
 export const AdminGatePage: React.FC = () => {
   const { success, error, info } = useToast();
@@ -335,7 +336,7 @@ export const AdminGatePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-8 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main Operations Area */}
@@ -345,14 +346,14 @@ export const AdminGatePage: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-widest">
+                  <span className="pk-eyebrow text-xs">
                     Módulo de Operación y Garita
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
                     {isSuperAdmin ? 'Super Admin' : 'Panel de Dueño'}
                   </span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-white tracking-tight">
+                <h1 className="pk-title text-2xl sm:text-3xl">
                   Control de Accesos, Cámara QR & Caja
                 </h1>
                 <p className="text-slate-500 dark:text-slate-400 text-sm">
@@ -409,7 +410,7 @@ export const AdminGatePage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               
               {/* Autos actualmente dentro */}
-              <div className="bg-white dark:bg-parkia-card-dark p-5 rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm flex items-center justify-between transition-colors">
+              <div className="pk-card p-5 rounded-3xl flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Vehículos Adentro</span>
                   <span className="text-2xl font-black text-navy-900 dark:text-white mt-1 block">
@@ -419,13 +420,13 @@ export const AdminGatePage: React.FC = () => {
                     <ArrowDownRight className="w-3.5 h-3.5" /> En estadía activa
                   </span>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                <div className="pk-icon-tile">
                   <Car className="w-6 h-6" />
                 </div>
               </div>
 
               {/* Egresos completados */}
-              <div className="bg-white dark:bg-parkia-card-dark p-5 rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm flex items-center justify-between transition-colors">
+              <div className="pk-card p-5 rounded-3xl flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Egresos Registrados</span>
                   <span className="text-2xl font-black text-navy-900 dark:text-white mt-1 block">
@@ -441,7 +442,7 @@ export const AdminGatePage: React.FC = () => {
               </div>
 
               {/* Recaudación Total en Caja */}
-              <div className="bg-white dark:bg-parkia-card-dark p-5 rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm flex items-center justify-between transition-colors">
+              <div className="pk-card p-5 rounded-3xl flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Recaudación Bruta</span>
                   <span className="text-2xl font-black text-navy-900 dark:text-white mt-1 block">
@@ -449,9 +450,9 @@ export const AdminGatePage: React.FC = () => {
                   </span>
                   <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
                     {isOwner ? (
-                      <span>Neto Garaje (85%): <strong>${Math.round(totalMoneyCollected * 0.85).toLocaleString('es-AR')}</strong></span>
+                      <span>Neto Garaje (80%): <strong>${Math.round(totalMoneyCollected * 0.8).toLocaleString('es-AR')}</strong></span>
                     ) : (
-                      <span>Comisión Parkia (15%): <strong>${Math.round(totalMoneyCollected * 0.15).toLocaleString('es-AR')}</strong></span>
+                      <span>Comisión PARKIA (20%): <strong>${Math.round(totalMoneyCollected * 0.2).toLocaleString('es-AR')}</strong></span>
                     )}
                   </span>
                 </div>
@@ -461,7 +462,7 @@ export const AdminGatePage: React.FC = () => {
               </div>
 
               {/* Reservas Pendientes de Ingreso */}
-              <div className="bg-white dark:bg-parkia-card-dark p-5 rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm flex items-center justify-between transition-colors">
+              <div className="pk-card p-5 rounded-3xl flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Por Ingresar (Hoy)</span>
                   <span className="text-2xl font-black text-navy-900 dark:text-white mt-1 block">
@@ -479,33 +480,33 @@ export const AdminGatePage: React.FC = () => {
             </div>
 
             {/* QR Scanner & Unified Ingreso / Egreso Validation Station */}
-            <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-teal-950 text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-teal-900/40">
+            <div className="bg-gradient-to-r from-white via-white to-teal-50 text-slate-900 border-slate-200 dark:from-navy-950 dark:via-navy-900 dark:to-teal-950 dark:text-white dark:border-teal-900/40 p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden border">
               <div className="max-w-4xl">
                 {/* Header & Mode Selector */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-2.5">
-                    <span className="p-2 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                    <span className="p-2 rounded-xl bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30">
                       <ScanLine className="w-5 h-5 animate-pulse" />
                     </span>
                     <div>
-                      <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
+                      <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
                         Control de Ingreso & Egreso QR
                       </h2>
-                      <p className="text-xs text-slate-300">
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
                         Validación rápida de entradas y salidas en el mismo módulo con código de reserva.
                       </p>
                     </div>
                   </div>
 
                   {/* Mode Selector Tabs */}
-                  <div className="inline-flex p-1 bg-white/10 backdrop-blur-md rounded-2xl border border-white/10 text-xs font-bold">
+                  <div className="inline-flex p-1 bg-slate-100 dark:bg-white/10 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-white/10 text-xs font-bold">
                     <button
                       type="button"
                       onClick={() => setQrMode('auto')}
                       className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
                         qrMode === 'auto'
                           ? 'bg-teal-500 text-white shadow-md'
-                          : 'text-slate-300 hover:text-white hover:bg-white/5'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
                       }`}
                     >
                       <ScanLine className="w-3.5 h-3.5" />
@@ -517,7 +518,7 @@ export const AdminGatePage: React.FC = () => {
                       className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
                         qrMode === 'in'
                           ? 'bg-emerald-600 text-white shadow-md'
-                          : 'text-slate-300 hover:text-white hover:bg-white/5'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
                       }`}
                     >
                       <ArrowDownRight className="w-3.5 h-3.5" />
@@ -529,7 +530,7 @@ export const AdminGatePage: React.FC = () => {
                       className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
                         qrMode === 'out'
                           ? 'bg-sky-600 text-white shadow-md'
-                          : 'text-slate-300 hover:text-white hover:bg-white/5'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
                       }`}
                     >
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -553,26 +554,26 @@ export const AdminGatePage: React.FC = () => {
                     </span>
                   </Button>
 
-                  <div className="text-slate-400 text-xs font-semibold text-center sm:text-left">
+                  <div className="text-slate-500 dark:text-slate-400 text-xs font-semibold text-center sm:text-left">
                     o ingresa el código / patente:
                   </div>
 
                   <form onSubmit={handleVerifyQr} className="flex-1 flex gap-2">
                     <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         placeholder="Ej: PK-892401 o AF 342 KL..."
                         value={qrCodeInput}
                         onChange={(e) => setQrCodeInput(e.target.value.toUpperCase())}
-                        className="w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl pl-10 pr-3 py-3 text-white placeholder-slate-400 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400"
+                        className="w-full bg-slate-100 dark:bg-white/10 backdrop-blur-md border border-slate-200 dark:border-white/20 rounded-2xl pl-10 pr-3 py-3 text-slate-900 dark:text-white placeholder-slate-400 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400"
                       />
                     </div>
                     <Button
                       type="submit"
                       variant="outline"
                       isLoading={verifying}
-                      className="px-5 text-xs font-bold text-white border-white/30 hover:bg-white/10"
+                      className="px-5 text-xs font-bold text-slate-900 dark:text-white border-slate-300 dark:border-white/30 hover:bg-slate-100 dark:hover:bg-white/10"
                     >
                       Validar
                     </Button>
@@ -580,8 +581,8 @@ export const AdminGatePage: React.FC = () => {
                 </div>
 
                 {/* Quick Testing Demo Buttons for Ingreso and Egreso */}
-                <div className="mt-4 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center gap-2 text-xs text-slate-300">
-                  <span className="font-semibold text-slate-400 shrink-0">Probar rápido:</span>
+                <div className="mt-4 pt-3 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                  <span className="font-semibold text-slate-500 dark:text-slate-400 shrink-0">Probar rápido:</span>
                   <div className="flex items-center gap-2 flex-wrap">
                     {/* Entry (Ingreso) test buttons */}
                     {filteredReservations
@@ -594,12 +595,12 @@ export const AdminGatePage: React.FC = () => {
                             key={r.id}
                             type="button"
                             onClick={() => verifyCode(r.booking_code)}
-                            className="inline-flex items-center gap-1.5 font-mono text-xs bg-emerald-950/70 hover:bg-emerald-900/90 text-emerald-300 px-2.5 py-1 rounded-xl border border-emerald-500/30 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 font-mono text-xs bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/90 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 rounded-xl border border-emerald-500/30 transition-colors cursor-pointer"
                             title={`Validar Ingreso para ${r.vehicle_plate}`}
                           >
-                            <ArrowDownRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            <ArrowDownRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span>{r.booking_code}</span>
-                            <span className="text-[10px] text-emerald-200">({r.vehicle_plate} • {mInfo.name.split(' ')[0]})</span>
+                            <span className="text-[10px] text-emerald-800 dark:text-emerald-200">({r.vehicle_plate} • {mInfo.name.split(' ')[0]})</span>
                           </button>
                         );
                       })}
@@ -615,12 +616,12 @@ export const AdminGatePage: React.FC = () => {
                             key={r.id}
                             type="button"
                             onClick={() => verifyCode(r.booking_code)}
-                            className="inline-flex items-center gap-1.5 font-mono text-xs bg-sky-950/70 hover:bg-sky-900/90 text-sky-300 px-2.5 py-1 rounded-xl border border-sky-500/30 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 font-mono text-xs bg-sky-50 dark:bg-sky-950/70 hover:bg-sky-100 dark:hover:bg-sky-900/90 text-sky-700 dark:text-sky-300 px-2.5 py-1 rounded-xl border border-sky-500/30 transition-colors cursor-pointer"
                             title={`Validar Egreso para ${r.vehicle_plate}`}
                           >
-                            <ArrowUpRight className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                            <ArrowUpRight className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
                             <span>{r.booking_code}</span>
-                            <span className="text-[10px] text-sky-200">({r.vehicle_plate} • {mInfo.name.split(' ')[0]})</span>
+                            <span className="text-[10px] text-sky-800 dark:text-sky-200">({r.vehicle_plate} • {mInfo.name.split(' ')[0]})</span>
                           </button>
                         );
                       })}
@@ -631,7 +632,7 @@ export const AdminGatePage: React.FC = () => {
                 {lastFeedback && (
                   <div className="mt-4 p-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 animate-fade-in flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-500/30 text-emerald-300 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
                         {lastFeedback.type === 'in' ? (
                           <ArrowDownRight className="w-6 h-6" />
                         ) : (
@@ -639,21 +640,21 @@ export const AdminGatePage: React.FC = () => {
                         )}
                       </div>
                       <div>
-                        <h4 className="text-sm font-black text-white flex items-center gap-2">
+                        <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                           {lastFeedback.type === 'in' ? '¡Ingreso Validado! Barrera Abierta' : '¡Egreso Validado! Plaza Liberada'}
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 uppercase">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 uppercase">
                             {lastFeedback.time}
                           </span>
                         </h4>
-                        <p className="text-xs text-slate-300 mt-0.5">
-                          Vehículo <strong className="text-white font-mono">{lastFeedback.plate}</strong> ({lastFeedback.driverName}) • Plaza <strong className="text-teal-300">{lastFeedback.spaceCode}</strong> {lastFeedback.type === 'in' ? 'ocupada' : 'ahora vacante'} • Método de Pago: <strong className="text-emerald-300">{lastFeedback.method}</strong> (${lastFeedback.amount.toLocaleString('es-AR')})
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                          Vehículo <strong className="text-slate-900 dark:text-white font-mono">{lastFeedback.plate}</strong> ({lastFeedback.driverName}) • Plaza <strong className="text-teal-700 dark:text-teal-300">{lastFeedback.spaceCode}</strong> {lastFeedback.type === 'in' ? 'ocupada' : 'ahora vacante'} • Método de Pago: <strong className="text-emerald-700 dark:text-emerald-300">{lastFeedback.method}</strong> (${lastFeedback.amount.toLocaleString('es-AR')})
                         </p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setLastFeedback(null)}
-                      className="text-xs text-slate-400 hover:text-white px-2 py-1 cursor-pointer"
+                      className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-2 py-1 cursor-pointer"
                     >
                       ✕
                     </button>
@@ -671,31 +672,31 @@ export const AdminGatePage: React.FC = () => {
                 const elapsedStay = getElapsedTime(verifiedReservation.check_in_time);
 
                 return (
-                  <div className="mt-6 pt-6 border-t border-white/15 bg-white/10 backdrop-blur-md p-5 sm:p-6 rounded-3xl border border-white/20 animate-fade-in space-y-4">
+                  <div className="mt-6 pt-6 border-t border-slate-200 dark:border-white/15 bg-slate-100 dark:bg-white/10 backdrop-blur-md p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-white/20 animate-fade-in space-y-4">
                     
                     {/* Operation Type Indicator Banner */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/10">
                       <div className="flex items-center gap-2 flex-wrap">
                         {isPendingEntry && (
-                          <span className="px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shadow-sm">
-                            <ArrowDownRight className="w-4 h-4 text-emerald-400" />
+                          <span className="px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shadow-sm">
+                            <ArrowDownRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                             Validación de Ingreso (Entrada)
                           </span>
                         )}
                         {isInsideStay && (
-                          <span className="px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-500/30 text-sky-300 border border-sky-500/40 flex items-center gap-1.5 shadow-sm">
-                            <ArrowUpRight className="w-4 h-4 text-sky-400" />
+                          <span className="px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-500/30 text-sky-700 dark:text-sky-300 border border-sky-500/40 flex items-center gap-1.5 shadow-sm">
+                            <ArrowUpRight className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                             Validación de Egreso (Salida)
                           </span>
                         )}
                         {isCompleted && (
-                          <span className="px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-500/30 text-slate-300 border border-slate-500/40 flex items-center gap-1.5 shadow-sm">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          <span className="px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-500/30 text-slate-600 dark:text-slate-300 border border-slate-500/40 flex items-center gap-1.5 shadow-sm">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                             Estadía Ya Finalizada
                           </span>
                         )}
 
-                        <span className="font-mono text-amber-300 font-extrabold text-base">
+                        <span className="font-mono text-amber-700 dark:text-amber-300 font-extrabold text-base">
                           #{verifiedReservation.booking_code}
                         </span>
 
@@ -705,7 +706,7 @@ export const AdminGatePage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-slate-300">
+                        <span className="text-xs text-slate-600 dark:text-slate-300">
                           {verifiedReservation.parking_name}
                         </span>
                       </div>
@@ -714,58 +715,58 @@ export const AdminGatePage: React.FC = () => {
                     {/* Driver & Vehicle Details Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       {/* Vehicle Column */}
-                      <div className="p-3.5 bg-black/20 rounded-2xl border border-white/10 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      <div className="p-3.5 bg-slate-50 dark:bg-black/20 rounded-2xl border border-slate-200 dark:border-white/10 space-y-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                           Vehículo & Patente
                         </span>
                         <div className="flex items-center gap-2.5">
                           <span className="inline-block px-3 py-1 rounded-lg border-2 border-slate-400 bg-slate-950 font-mono font-black text-lg text-white tracking-wider shadow-inner">
-                            {verifiedReservation.vehicle_plate}
+                            {verifiedReservation.vehicle_plate || 'Sin patente'}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-300 pt-1">
+                        <p className="text-xs text-slate-600 dark:text-slate-300 pt-1">
                           {verifiedReservation.vehicle_model || 'Vehículo Particular'}
                         </p>
                       </div>
 
                       {/* Driver & Space Column */}
-                      <div className="p-3.5 bg-black/20 rounded-2xl border border-white/10 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      <div className="p-3.5 bg-slate-50 dark:bg-black/20 rounded-2xl border border-slate-200 dark:border-white/10 space-y-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                           Conductor & Ubicación
                         </span>
-                        <p className="text-sm font-bold text-white">
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">
                           {verifiedReservation.user_name}
                         </p>
-                        <p className="text-xs text-teal-300 font-semibold flex items-center gap-1">
+                        <p className="text-xs text-teal-700 dark:text-teal-300 font-semibold flex items-center gap-1">
                           <span>Plaza asignada:</span>
-                          <strong className="px-2 py-0.5 rounded bg-teal-500/20 border border-teal-500/30 text-teal-200">
-                            {verifiedReservation.space_code} ({verifiedReservation.space_floor})
+                          <strong className="px-2 py-0.5 rounded bg-teal-500/20 border border-teal-500/30 text-teal-800 dark:text-teal-200">
+                            {spaceLabel(verifiedReservation.space_code, verifiedReservation.space_floor)}
                           </strong>
                         </p>
                       </div>
 
                       {/* Schedule & Stay Time Column */}
-                      <div className="p-3.5 bg-black/20 rounded-2xl border border-white/10 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      <div className="p-3.5 bg-slate-50 dark:bg-black/20 rounded-2xl border border-slate-200 dark:border-white/10 space-y-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                           {isInsideStay ? 'Tiempo de Estadía en Vivo' : 'Horario Reservado'}
                         </span>
                         {isInsideStay ? (
                           <>
-                            <div className="text-sm font-black text-amber-300 flex items-center gap-1.5">
-                              <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+                            <div className="text-sm font-black text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                              <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                               <span>{elapsedStay || 'Recién ingresó'}</span>
-                              <span className="text-[11px] font-normal text-slate-300">(adentro)</span>
+                              <span className="text-[11px] font-normal text-slate-600 dark:text-slate-300">(adentro)</span>
                             </div>
-                            <p className="text-[11px] text-slate-300">
+                            <p className="text-[11px] text-slate-600 dark:text-slate-300">
                               Entrada: {new Date(verifiedReservation.check_in_time!).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })} hs
                             </p>
                           </>
                         ) : (
                           <>
-                            <div className="text-sm font-bold text-white">
+                            <div className="text-sm font-bold text-slate-900 dark:text-white">
                               {verifiedReservation.start_time.slice(0, 5)} - {verifiedReservation.end_time.slice(0, 5)} hs
                             </div>
-                            <p className="text-[11px] text-slate-300">
+                            <p className="text-[11px] text-slate-600 dark:text-slate-300">
                               Total reservado: {verifiedReservation.total_hours} Horas
                             </p>
                           </>
@@ -774,20 +775,20 @@ export const AdminGatePage: React.FC = () => {
                     </div>
 
                     {/* DEDICATED PAYMENT INFO SECTION (Muestra método de pago utilizado en Ingreso y Egreso) */}
-                    <div className="p-4 rounded-2xl bg-gradient-to-r from-teal-950/80 to-navy-950/90 border border-teal-500/30 shadow-inner">
+                    <div className="p-4 rounded-2xl bg-gradient-to-r from-teal-50 dark:from-teal-950/80 to-white dark:to-navy-950/90 border border-teal-500/30 shadow-inner">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         
                         {/* Payment Method Badge & Info */}
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center justify-center shrink-0">
+                          <div className="w-10 h-10 rounded-2xl bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30 flex items-center justify-center shrink-0">
                             {paymentInfo.icon}
                           </div>
                           <div>
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-400 block">
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400 block">
                               Método de Pago Utilizado
                             </span>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-base font-black text-white">
+                              <span className="text-base font-black text-slate-900 dark:text-white">
                                 {paymentInfo.name}
                               </span>
                               <span className={`px-2.5 py-0.5 rounded-lg text-xs font-bold border ${paymentInfo.badgeClass}`}>
@@ -800,22 +801,22 @@ export const AdminGatePage: React.FC = () => {
                         {/* Amount and Payment Status */}
                         <div className="flex items-center gap-3 sm:text-right">
                           <div>
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                               Monto Total
                             </span>
-                            <span className="text-xl font-black text-emerald-400 block">
+                            <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 block">
                               ${Number(verifiedReservation.total_price).toLocaleString('es-AR')}
                             </span>
                           </div>
 
                           {isPaid ? (
-                            <span className="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shadow-sm">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                            <span className="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shadow-sm">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                               <span>Pagado Online</span>
                             </span>
                           ) : (
-                            <span className="px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
-                              <Clock className="w-4 h-4 text-amber-400" />
+                            <span className="px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
+                              <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                               <span>Pendiente Cobro</span>
                             </span>
                           )}
@@ -823,10 +824,10 @@ export const AdminGatePage: React.FC = () => {
                       </div>
 
                       {/* Contextual Guidance for Operator */}
-                      <div className="mt-3 pt-2.5 border-t border-white/10 text-xs flex items-center justify-between">
+                      <div className="mt-3 pt-2.5 border-t border-slate-200 dark:border-white/10 text-xs flex items-center justify-between">
                         {isPendingEntry ? (
-                          <div className="flex items-center gap-2 text-emerald-200">
-                            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                          <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
+                            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span>
                               {isPaid
                                 ? `Pago 100% verificado vía ${paymentInfo.name}. Listo para autorizar ingreso y abrir barrera.`
@@ -834,8 +835,8 @@ export const AdminGatePage: React.FC = () => {
                             </span>
                           </div>
                         ) : isInsideStay ? (
-                          <div className="flex items-center gap-2 text-sky-200">
-                            <Check className="w-4 h-4 text-sky-400 shrink-0" />
+                          <div className="flex items-center gap-2 text-sky-800 dark:text-sky-200">
+                            <Check className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                             <span>
                               {isPaid
                                 ? `Pago completado previamente vía ${paymentInfo.name}. Salida libre sin cobro adicional requerido.`
@@ -843,8 +844,8 @@ export const AdminGatePage: React.FC = () => {
                             </span>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-2 text-slate-300">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                          <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span>Estadía y cobro completados con éxito vía {paymentInfo.name}.</span>
                           </div>
                         )}
@@ -886,7 +887,7 @@ export const AdminGatePage: React.FC = () => {
                           setVerifiedReservation(null);
                           setQrCodeInput('');
                         }}
-                        className="text-white border-white/20 hover:bg-white/10"
+                        className="text-slate-900 dark:text-white border-slate-200 dark:border-white/20 hover:bg-slate-100 dark:hover:bg-white/10"
                       >
                         Cerrar Pase
                       </Button>
@@ -898,7 +899,7 @@ export const AdminGatePage: React.FC = () => {
             </div>
 
             {/* Active Stays & Movements Table */}
-            <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark shadow-sm overflow-hidden transition-colors">
+            <div className="pk-card rounded-3xl overflow-hidden">
               <div className="p-6 border-b border-slate-100 dark:border-parkia-line-dark flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="font-extrabold text-navy-900 dark:text-white text-lg">
@@ -930,7 +931,7 @@ export const AdminGatePage: React.FC = () => {
                           <div className="space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-mono font-black text-navy-900 dark:text-white text-base sm:text-lg tracking-wide">
-                                {res.vehicle_plate}
+                                {res.vehicle_plate || 'Sin patente'}
                               </span>
                               <span className="font-mono text-xs text-slate-400 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md font-semibold">
                                 {res.booking_code}
@@ -1052,7 +1053,7 @@ export const AdminGatePage: React.FC = () => {
                           <tr key={res.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                             <td className="py-3 px-4 whitespace-nowrap">
                               <span className="font-mono font-bold text-navy-900 dark:text-white block text-sm">
-                                {res.vehicle_plate}
+                                {res.vehicle_plate || 'Sin patente'}
                               </span>
                               <span className="font-mono text-[11px] text-slate-400">
                                 {res.booking_code}

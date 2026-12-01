@@ -1,0 +1,103 @@
+/* Matching guiado con IA (modal paso a paso) y banner de "Recomendados para vos". */
+.pkg-overlay { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 16px; background: rgba(3, 5, 10, .62); backdrop-filter: blur(6px); }
+.pkg {
+  position: relative; width: min(560px, 100%); max-height: calc(100vh - 32px); overflow-y: auto;
+  padding: 22px 26px 18px; border-radius: 24px;
+  background: linear-gradient(160deg, var(--pk-card), var(--pk-card2));
+  border: 1px solid rgba(var(--pk-acc-rgb), .35);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 40px rgba(var(--pk-acc-rgb), .12);
+  color: var(--pk-tx); font-family: 'Albert Sans', system-ui, sans-serif;
+}
+.pkg-head { display: flex; align-items: center; justify-content: space-between; }
+.pkg-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; color: var(--pk-acc); background: rgba(var(--pk-acc-rgb), .1); border: 1px solid rgba(var(--pk-acc-rgb), .35); }
+.pkg-x { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; border: 0; cursor: pointer; color: var(--pk-tx2); background: rgba(var(--pk-fg-rgb), .06); }
+.pkg-x:hover { color: var(--pk-tx); }
+.pkg-progress { margin-top: 18px; height: 6px; border-radius: 99px; background: rgba(var(--pk-fg-rgb), .08); overflow: hidden; }
+.pkg-progress i { display: block; height: 100%; border-radius: 99px; background: var(--pk-acc); box-shadow: 0 0 12px rgba(var(--pk-acc-rgb), .6); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+.pkg-count { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--pk-tx3); }
+.pkg-body { display: flex; flex-direction: column; gap: 14px; padding: 12px 0 8px; animation: pkxIn .28s cubic-bezier(.23, 1, .32, 1) both; }
+.pkg-body h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.pkg-sub { margin: 0; font-size: 15px; color: var(--pk-tx2); }
+.pkg-sub b { color: var(--pk-acc); }
+.pkg-opts { display: flex; flex-direction: column; gap: 10px; }
+.pkg-opts.two { flex-direction: row; }
+.pkg-opts.two .pkg-opt { flex: 1; justify-content: center; }
+.pkg-opts.row { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.pkg-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 15px 18px; border-radius: 14px; cursor: pointer; text-align: left;
+  font-family: inherit; font-size: 16px; font-weight: 700; color: var(--pk-tx);
+  background: rgba(var(--pk-fg-rgb), .04); border: 1.5px solid rgba(var(--pk-fg-rgb), .12);
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.pkg-opt:hover, .pkg-opt:focus-visible { border-color: var(--pk-acc); background: rgba(var(--pk-acc-rgb), .08); transform: translateX(3px); outline: none; }
+.pkg-opt.on { border-color: var(--pk-acc); background: rgba(var(--pk-acc-rgb), .14); color: var(--pk-acc); }
+.pkg-opt:disabled { opacity: .6; cursor: wait; }
+.pkg-loc { color: var(--pk-acc); }
+.pkg-dest { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 14px; border: 1.5px solid rgba(var(--pk-acc-rgb), .4); background: rgba(var(--pk-fg-rgb), .03); color: var(--pk-acc); }
+.pkg-dest input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--pk-tx); font: 500 16px 'Albert Sans', sans-serif; padding: 10px 0; }
+.pkg-dest .pk-btn { padding: 10px 18px; }
+.pkg-err { margin: 0; font-size: 14px; color: #F43F5E; }
+.pkg-summary { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pkg-summary li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(var(--pk-fg-rgb), .04); }
+.pkg-summary span { color: var(--pk-tx2); font-size: 14.5px; }
+.pkg-summary b { text-align: right; font-size: 14.5px; }
+.pkg-apply { width: 100%; padding: 16px; font-size: 17px; }
+.pkg-foot { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(var(--pk-fg-rgb), .08); }
+.pkg-link { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; font-family: inherit; font-size: 14.5px; font-weight: 700; color: var(--pk-tx2); padding: 6px 4px; }
+.pkg-link:hover:not(:disabled) { color: var(--pk-acc); }
+.pkg-link:disabled { opacity: .35; cursor: default; }
+
+/* Botón que abre el matching */
+.pkg-launch {
+  position: relative; overflow: hidden; width: 100%;
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 16px 18px; border-radius: 20px; cursor: pointer; font-family: inherit;
+  color: var(--pk-tx); background: linear-gradient(135deg, rgba(var(--pk-acc-rgb), .16), rgba(var(--pk-blue-rgb), .1));
+  border: 1.5px solid rgba(var(--pk-acc-rgb), .5);
+  box-shadow: 0 10px 30px rgba(var(--pk-acc-rgb), .12);
+  transition: transform .2s, box-shadow .2s;
+}
+.pkg-launch:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(var(--pk-acc-rgb), .22); }
+.pkg-launch .pk-icon-tile { background: var(--pk-acc); color: var(--pk-on-acc); animation: pkgSpark 2.4s ease-in-out infinite; }
+/* Brillo que cruza el botón: se ve como función de IA */
+.pkg-launch::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none; background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .35), transparent); animation: pkgSheen 3.6s ease-in-out infinite; }
+.pkg-ia { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-style: normal; font-weight: 900; letter-spacing: .06em; vertical-align: 2px; color: var(--pk-on-acc); background: var(--pk-acc); }
+@keyframes pkgSheen { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@keyframes pkgSpark { 0%, 100% { box-shadow: 0 0 8px rgba(var(--pk-acc-rgb), .3); } 50% { box-shadow: 0 0 22px rgba(var(--pk-acc-rgb), .7); } }
+.pkg-launch b { display: block; font-size: 16px; }
+.pkg-launch small { display: block; font-size: 13px; color: var(--pk-tx2); margin-top: 2px; }
+
+/* Banner "Recomendados para vos" */
+.pkg-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 18px; background: linear-gradient(135deg, rgba(var(--pk-acc-rgb), .14), rgba(var(--pk-acc-rgb), .04)); border: 1.5px solid rgba(var(--pk-acc-rgb), .45); color: var(--pk-tx); }
+.pkg-banner-t { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; }
+.pkg-banner-t b { font-size: 16px; }
+.pkg-banner-t small { display: block; font-size: 13px; color: var(--pk-tx2); }
+.pkg-banner-chips { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+.pkg-banner-chips span { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; color: var(--pk-acc); background: rgba(var(--pk-acc-rgb), .12); }
+.pkg-banner-btns { display: flex; gap: 8px; }
+.pkg-banner-btns button { padding: 8px 12px; font-size: 13.5px; }
+.pkg-match { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; color: var(--pk-on-acc); background: var(--pk-acc); box-shadow: 0 0 14px rgba(var(--pk-acc-rgb), .35); }
+/* Sello "Recomendado por ParkIA" en el mejor resultado */
+.pkg-ai-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
+.pkg-ai-pick-t { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; color: var(--pk-on-acc); background: linear-gradient(110deg, var(--pk-acc) 0%, var(--pk-acc2) 50%, var(--pk-acc) 100%); background-size: 200% 100%; box-shadow: 0 0 16px rgba(var(--pk-acc-rgb), .45); animation: pkgAiShine 3.2s linear infinite; }
+.pkg-ai-pick small { font-size: 12.5px; font-weight: 600; color: var(--pk-tx2); }
+@keyframes pkgAiShine { to { background-position: -200% 0; } }
+.pkg-reasons { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.pkg-reasons li { font-size: 12px; color: var(--pk-tx2); padding: 3px 8px; border-radius: 8px; background: rgba(var(--pk-fg-rgb), .05); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pkg-launch::after, .pkg-launch .pk-icon-tile, .pkg-ai-pick-t { animation: none; }
+}
+
+@media (max-width: 520px) {
+  .pkg { padding: 18px 18px 14px; }
+  .pkg-body h2 { font-size: 22px; }
+  .pkg-opts.two { flex-direction: column; }
+}
+
+/* "ParkIA está eligiendo tu lugar…" mientras Gemini escribe los motivos. */
+.pkg-ai-choosing { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 160px; padding: 24px; border-radius: 20px; border: 1px dashed rgba(var(--pk-acc-rgb), .45); background: rgba(var(--pk-acc-rgb), .06); color: var(--pk-tx); font-weight: 700; font-size: 16px; text-align: center; }
+.pkg-ai-choosing-ic { display: inline-block; animation: pkgSpark 1.2s ease-in-out infinite; }
+@keyframes pkgSpark { 0%, 100% { transform: scale(1) rotate(0); opacity: .7; } 50% { transform: scale(1.25) rotate(15deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pkg-ai-choosing-ic { animation: none; } }

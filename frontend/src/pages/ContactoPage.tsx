@@ -101,8 +101,8 @@ export const ContactoPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: `Contacto Parkia – ${ROLES.find((r) => r.id === rol)?.label}`,
-          from_name: 'Parkia – Formulario de contacto',
+          subject: `Contacto PARKIA – ${ROLES.find((r) => r.id === rol)?.label}`,
+          from_name: 'PARKIA – Formulario de contacto',
           name: nombre.trim(),
           email: correo.trim(),
           telefono: telefono.trim() || '—',
@@ -220,7 +220,7 @@ export const ContactoPage: React.FC = () => {
             <img className="pkc-bot-av" src={logoIcon} alt="" />
             <div>
               <h2>¿Consultas rápidas?</h2>
-              <p>ParkIA, el asistente de Parkia, está en línea las 24 horas.</p>
+              <p>ParkIA, el asistente de PARKIA, está en línea las 24 horas.</p>
               <button type="button" className="pkc-link" onClick={abrirBot}>Hablar con ParkIA →</button>
             </div>
           </div>

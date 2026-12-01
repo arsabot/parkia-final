@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RoadSvg } from './nosotros/RoadSvg';
+import { PartnersMarquee } from '../components/common/PartnersMarquee';
 import './nosotros/nosotros.css';
 import './contacto/contacto.css';
 
@@ -22,7 +23,7 @@ interface Member {
 // Los roles quedan repartidos parejos a los dos lados (Backend, Frontend, Q/A).
 const TEAM: Member[] = [
   { nombre: 'Rodrigo Saavedra', rol: 'Tech Lead', url: 'https://www.linkedin.com/in/rodrigo-saavedra-bb2629152/', foto: '/nosotros/equipo/rodrigo.jpg' },
-  { nombre: 'Carolina Montaño', rol: 'Backend', url: 'https://www.linkedin.com/in/carolina-montano-786257268/', foto: '/nosotros/equipo/carolina.jpg' },
+  { nombre: 'Carolina Montaño', rol: 'Full Stack', url: 'https://www.linkedin.com/in/carolina-montano-786257268/', foto: '/nosotros/equipo/carolina.jpg' },
   { nombre: 'Florencia Melgarejo', rol: 'Frontend', url: 'https://www.linkedin.com/in/florenciamel/', foto: '/nosotros/equipo/florencia.jpg' },
   { nombre: 'Milagros Quinteros', rol: 'Q/A', url: 'https://www.linkedin.com/in/milagros-quinteros-78a367378/', foto: '/nosotros/equipo/milagros.jpg' },
   { nombre: 'Jennifer Pintos', rol: 'Backend', url: 'https://www.linkedin.com/in/jennifer-pintos-1a914223b/', foto: '/nosotros/equipo/jennifer.jpg' },
@@ -43,7 +44,7 @@ const VALUES: Value[] = [
   { titulo: 'Simplicidad', texto: 'Creemos que estacionar no debería ser complicado. Buscamos simplificar cada paso para que encontrar un lugar sea rápido y sin vueltas.', foto: '/nosotros/valores/simplicidad.jpg', pos: '80% 40%' },
   { titulo: 'Inclusión', texto: 'Queremos construir una plataforma para todos: conductores, estacionamientos grandes y pequeños, y personas con distintas necesidades de accesibilidad.', foto: '/nosotros/valores/inclusion.jpg', pos: '88% 30%', azul: true },
   { titulo: 'Confianza', texto: 'La transparencia es fundamental. Trabajamos para que cada persona conozca los precios, horarios y disponibilidad antes de reservar.', foto: '/nosotros/valores/confianza.jpg', pos: '45% 40%', azul: true },
-  { titulo: 'Compromiso con el ambiente', texto: 'Creemos que la tecnología también puede ayudar a construir ciudades más sustentables, reduciendo recorridos innecesarios y promoviendo acciones positivas.', foto: '/nosotros/valores/ambiente.jpg', pos: '60% 50%' },
+  { titulo: 'Compromiso', texto: 'Creemos que la tecnología también puede ayudar a construir ciudades más sustentables, reduciendo recorridos innecesarios y promoviendo acciones positivas.', foto: '/nosotros/valores/ambiente.jpg', pos: '60% 50%' },
   { titulo: 'Trabajo en equipo', texto: 'Creemos en el valor de las ideas compartidas. Escuchamos, colaboramos y aprendemos juntos para construir mejores soluciones.', foto: '/nosotros/valores/equipo.jpg', pos: '50% 40%' },
 ];
 
@@ -80,17 +81,22 @@ export const NosotrosPage: React.FC = () => {
 
   return (
     <div className="pkn-root">
-      {/* ---------- Hero: Nosotros + pestañas ---------- */}
-      <section className="pkn-hero">
-        <div aria-hidden="true" className="pkn-gridbg" />
-        <div aria-hidden="true" className="pkn-fadeb" />
-        <div className="pkn-head">
+      {/* ---------- Portada: foto del equipo a todo el ancho con el título encima ---------- */}
+      <section className="pkn-cover" aria-labelledby="pkn-title">
+        <img src="/nosotros/equipo.jpg" alt="El equipo de PARKIA con sus certificados de Fundación Pescar" fetchPriority="high" />
+        <div className="pkn-cover-txt">
           <span className="pkn-load"><Pill>Quiénes somos</Pill></span>
-          <h1 className="pkn-h1 pkn-load" style={{ ['--d' as string]: '.08s' }}>Nosotros</h1>
+          <h1 id="pkn-title" className="pkn-h1 pkn-load" style={{ ['--d' as string]: '.08s' }}>Nosotros</h1>
           <p className="pkn-sub pkn-load" style={{ ['--d' as string]: '.16s' }}>
             Conocé a quienes impulsan <b>PARKIA</b>.
           </p>
         </div>
+      </section>
+
+      {/* ---------- Pestañas: quiénes somos, propósito y visión ---------- */}
+      <section className="pkn-hero">
+        <div aria-hidden="true" className="pkn-gridbg" />
+        <div aria-hidden="true" className="pkn-fadeb" />
 
         <div className="pkn-hgrid">
           <div className="pkn-load" style={{ ['--d' as string]: '.24s' }} role="tablist" aria-label="Quiénes somos">
@@ -112,7 +118,7 @@ export const NosotrosPage: React.FC = () => {
                 <>
                   <h2>¿Quiénes somos?</h2>
                   <p>
-                    Parkia es una plataforma digital que te permite <B>buscar, comparar y reservar estacionamientos</B> desde un solo lugar.
+                    PARKIA es una plataforma digital que te permite <B>buscar, comparar y reservar estacionamientos</B> desde un solo lugar.
                   </p>
                   <p>
                     Su <span className="pkn-wv">objetivo</span> es ahorrar tiempo, reducir la incertidumbre al momento de estacionar y ayudar a los usuarios a elegir la opción que se adapte a sus necesidades, según la <B>ubicación, precios, horarios y disponibilidad</B>.
@@ -148,7 +154,7 @@ export const NosotrosPage: React.FC = () => {
             <h2 className="pkn-h2">Nuestro <span>Park Team</span></h2>
             <p className="pkn-lead">Lo que nos mueve es mucho más que estacionar.</p>
             <p className="pkn-txt">
-              En Parkia, buscamos conectar a conductores y estacionamientos a través de soluciones tecnológicas que simplifiquen la movilidad urbana y mejoren la experiencia de las personas. Creemos que cada reserva es una oportunidad para construir una ciudad más accesible, inclusiva y sustentable, generando un impacto positivo en la comunidad.
+              En PARKIA, buscamos conectar a conductores y estacionamientos a través de soluciones tecnológicas que simplifiquen la movilidad urbana y mejoren la experiencia de las personas. Creemos que cada reserva es una oportunidad para construir una ciudad más accesible, inclusiva y sustentable, generando un impacto positivo en la comunidad.
             </p>
           </div>
 
@@ -183,11 +189,13 @@ export const NosotrosPage: React.FC = () => {
 
       {/* ---------- Equipo ---------- */}
       <section id="equipo" className="pkn-team">
+        <div className="pkn-team-head pkn-rv">
+          <Pill href="#equipo">El equipo</Pill>
+          <h2 className="pkn-h2">Nuestros <span>Parkers</span></h2>
+        </div>
         <div className="pkn-twrap">
           <div className="pkn-tcol pkn-rv">
-            <Pill href="#equipo">El equipo</Pill>
-            <h2 className="pkn-h2">Nuestros <span>Parkers</span></h2>
-            <p className="pkn-tlead">Detrás de Parkia, hay un equipo unido por el compromiso de aprender, crear y transformar.</p>
+            <p className="pkn-tlead">Detrás de PARKIA, hay un equipo unido por el compromiso de aprender, crear y transformar.</p>
             <div className="pkn-tt" role="tablist" aria-label="Sobre el equipo">
               {TEAM_TABS.map((label, i) => (
                 <button key={label} type="button" role="tab" className="pkn-ttb" aria-selected={teamTab === i} onClick={() => setTeamTab(i)}>
@@ -201,7 +209,7 @@ export const NosotrosPage: React.FC = () => {
                   <>Somos <B>ocho desarrolladores</B> que formamos parte del programa de Desarrollo Web Full Stack de <B>Fundación Pescar</B>, en alianza con Edenred, JP Morgan, NCR Atleos y EducaciónIT.</>
                 )}
                 {teamTab === 1 && (
-                  <>Parkia nació el <b style={{ color: 'var(--acc)', fontWeight: 800 }}>25 de agosto de 2026</b>, a partir de una problemática cotidiana en la Ciudad de Buenos Aires: el tiempo y la incertidumbre que implica encontrar <B>dónde estacionar</B>.</>
+                  <>PARKIA nació el <b style={{ color: 'var(--acc)', fontWeight: 800 }}>25 de agosto de 2026</b>, a partir de una problemática cotidiana en la Ciudad de Buenos Aires: el tiempo y la incertidumbre que implica encontrar <B>dónde estacionar</B>.</>
                 )}
                 {teamTab === 2 && (
                   <>Frente a ese <B>desafío</B>, unimos nuestros conocimientos, ideas y habilidades para desarrollar una <B>solución tecnológica</B> que simplifique la experiencia de estacionar y facilite el día a día de las personas.</>
@@ -249,6 +257,9 @@ export const NosotrosPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* ---------- Nos acompañan ---------- */}
+      <PartnersMarquee className="pkn-partners" />
 
       {/* ---------- Aviso corto que lleva a Contacto ---------- */}
       <section className="pkc-cta" aria-labelledby="pkc-cta-t">

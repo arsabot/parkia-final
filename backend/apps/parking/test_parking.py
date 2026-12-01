@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 from rest_framework import status
 from apps.users.models import User
@@ -137,3 +137,28 @@ class SpaceTypeTests(TestCase):
         self.client.force_authenticate(user=self.owner)
         response = self.client.patch(self.url, {'space_type': 'vip'}, format='json')
         self.assertEqual(response.status_code, 400)
+
+
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class SeedCaballitoTests(TestCase):
+    """El seed agrega Caballito Parking Center sin reseñas ni calificación inventada."""
+
+    def test_caballito_sin_resenas_y_con_plaza_accesible(self):
+        from io import StringIO
+        from django.core.management import call_command
+        from apps.reviews.models import Review
+
+        call_command('seed_data', stdout=StringIO())
+        p = Parking.objects.get(name='Caballito Parking Center')
+        self.assertEqual(p.address, 'Riglos 336, Caballito')
+        self.assertAlmostEqual(p.latitude, -34.62219)
+        self.assertAlmostEqual(p.longitude, -58.43644)
+        self.assertTrue(p.is_24_hours)
+        self.assertTrue(p.is_covered)
+        self.assertTrue(p.has_disabled_access)
+        self.assertEqual(float(p.price_per_hour), 3900)
+        self.assertEqual(p.phone, '011 3506-9772')
+        self.assertEqual(p.reviews_count, 0)
+        self.assertFalse(Review.objects.filter(parking=p).exists())
+        self.assertTrue(p.spaces.filter(space_type=ParkingSpace.SpaceType.DISABLED).exists())
+        self.assertTrue(p.spaces.filter(space_type=ParkingSpace.SpaceType.STANDARD).exists())

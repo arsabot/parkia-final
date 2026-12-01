@@ -1,0 +1,31 @@
+/* Carrusel "Nos acompañan" (PartnersMarquee.tsx). Sin fondo propio: va sobre el fondo de la página. */
+.pk-mq { padding: 36px 0 40px; text-align: center; }
+.pk-mq-title {
+  margin: 0 0 22px; padding: 0 20px;
+  font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--pk-tx3);
+}
+.pk-mq-view {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.pk-mq-track { display: flex; width: max-content; animation: pkMarquee 21s linear infinite; }
+.pk-mq-view:hover .pk-mq-track { animation-play-state: paused; }
+.pk-mq-list { display: flex; align-items: center; flex-shrink: 0; gap: 72px; margin: 0; padding: 0 36px; list-style: none; }
+.pk-mq-list li { display: flex; align-items: center; height: 56px; }
+.pk-mq-list img { display: block; width: auto; max-width: none; user-select: none; -webkit-user-drag: none; }
+@keyframes pkMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+@media (max-width: 640px) {
+  .pk-mq { padding: 28px 0 32px; }
+  .pk-mq-list { gap: 48px; padding: 0 24px; }
+  .pk-mq-list img { zoom: .85; }
+}
+
+/* Reducir movimiento: sin animación; la fila se puede deslizar a mano y la segunda copia no se muestra. */
+@media (prefers-reduced-motion: reduce) {
+  .pk-mq-track { animation: none; }
+  .pk-mq-track .pk-mq-list[aria-hidden] { display: none; }
+  .pk-mq-view { overflow-x: auto; scrollbar-width: none; }
+}

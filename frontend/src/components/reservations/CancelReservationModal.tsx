@@ -94,7 +94,7 @@ export const CancelReservationModal: React.FC<CancelReservationModalProps> = ({
             id="cancel-reason-select"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 mb-2 min-h-[44px]"
+            className="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] mb-2 min-h-[44px]"
           >
             <option value="Cambio de itinerario / Planes cancelados">Cambio de itinerario / Planes cancelados</option>
             <option value="Encontré otro lugar más cercano">Encontré otro lugar más cercano</option>
@@ -109,7 +109,7 @@ export const CancelReservationModal: React.FC<CancelReservationModalProps> = ({
               value={customReason}
               onChange={(e) => setCustomReason(e.target.value)}
               rows={2}
-              className="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-parkia-line-dark rounded-xl p-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 placeholder:text-slate-400"
+              className="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-parkia-line-dark rounded-xl p-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] placeholder:text-slate-400"
             />
           )}
         </div>

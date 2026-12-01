@@ -4,10 +4,11 @@ from django.utils import timezone
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from apps.parking.models import Parking, ParkingSpace
+from apps.parking.models import TWO_WHEEL_SPACE_TYPES, Parking, ParkingSpace, space_types_for
 from apps.parking.serializers import ParkingSpaceSerializer
 from .models import Reservation, SpaceLock
 from .serializers import ReservationSerializer, ReservationCreateSerializer
+from .availability import compute_availability
 
 
 class ReservationViewSet(viewsets.ModelViewSet):
@@ -138,12 +139,37 @@ class ReservationViewSet(viewsets.ModelViewSet):
             return Response({'error': 'Acción solo permitida para administradores u operadores.'}, status=status.HTTP_403_FORBIDDEN)
 
         reservation = self.get_object()
+        if request.user.role == 'owner' and reservation.parking.owner != request.user and not request.user.is_superuser:
+            return Response({'error': 'No tienes permiso para operar este estacionamiento ajeno.'}, status=status.HTTP_403_FORBIDDEN)
+
         new_status = request.data.get('status')
         if new_status not in [c[0] for c in Reservation.Status.choices]:
             return Response({'error': 'Estado no válido.'}, status=status.HTTP_400_BAD_REQUEST)
 
+        from django.utils import timezone
         reservation.status = new_status
+        if new_status == Reservation.Status.COMPLETED:
+            # "Finalizar" desde el panel: el operador confirma que el auto estuvo en el garage.
+            # Si no se había escaneado el QR, se registra el ingreso en este momento para
+            # que la reserva quede validada y sume sus Green Points.
+            now = timezone.now()
+            if not reservation.check_in_time:
+                reservation.check_in_time = now
+            if not reservation.check_out_time:
+                reservation.check_out_time = now
+            if reservation.space and reservation.space.status != ParkingSpace.Status.AVAILABLE:
+                reservation.space.status = ParkingSpace.Status.AVAILABLE
+                reservation.space.save()
         reservation.save()
+
+        # Acredita (al finalizar) o revierte (al cancelar) los Green Points del conductor.
+        if new_status in (Reservation.Status.COMPLETED, Reservation.Status.CANCELLED):
+            try:
+                from apps.green_points.services import sync_user_points
+                sync_user_points(reservation.user)
+            except Exception:
+                pass
+
         return Response({
             'message': f'Estado de reserva actualizado a {reservation.get_status_display()}.',
             'reservation': ReservationSerializer(reservation).data
@@ -264,6 +290,10 @@ class ReservationViewSet(viewsets.ModelViewSet):
             return Response({'error': 'No tienes permiso para operar este estacionamiento ajeno.'}, status=status.HTTP_403_FORBIDDEN)
 
         now = timezone.now()
+        # Si el auto sale sin que se haya escaneado el QR al entrar, el operador
+        # igual confirma su presencia: se registra el ingreso para validar la reserva.
+        if not reservation.check_in_time:
+            reservation.check_in_time = now
         reservation.check_out_time = now
         reservation.status = Reservation.Status.COMPLETED
         reservation.payment_status = 'paid'
@@ -323,8 +353,8 @@ class ReservationViewSet(viewsets.ModelViewSet):
         now = timezone.now()
         price = round(hours * float(parking.price_per_hour), 2)
 
-        # Buscar espacio libre
-        space = parking.spaces.filter(status=ParkingSpace.Status.AVAILABLE).first()
+        # Buscar espacio libre (el ingreso directo es para autos)
+        space = parking.spaces.filter(status=ParkingSpace.Status.AVAILABLE).exclude(space_type__in=TWO_WHEEL_SPACE_TYPES).first()
         if space:
             space.status = ParkingSpace.Status.OCCUPIED
             space.save()
@@ -359,6 +389,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
         start_time_str = request.query_params.get('start_time')
         end_time_str = request.query_params.get('end_time')
         session_id = request.query_params.get('session_id')
+        vehicle_type = request.query_params.get('vehicle_type') or 'car'
 
         if not all([parking_id, date_str, start_time_str, end_time_str]):
             return Response({'error': 'Parámetros incompletos.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -371,127 +402,8 @@ class ReservationViewSet(viewsets.ModelViewSet):
         except (ValueError, Parking.DoesNotExist) as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-        # 1. Limpieza de expirados
-        SpaceLock.objects.filter(status=SpaceLock.Status.ACTIVE, expires_at__lt=timezone.now()).update(
-            status=SpaceLock.Status.EXPIRED
-        )
-
         user = request.user if request.user and request.user.is_authenticated else None
-
-        # 2. Reservas confirmadas / pendientes
-        overlapping = Reservation.objects.filter(
-            parking=parking,
-            date=res_date,
-            status__in=[Reservation.Status.PENDING, Reservation.Status.CONFIRMED],
-            start_time__lt=end_time,
-            end_time__gt=start_time
-        )
-        occupied_space_ids = set(overlapping.values_list('space_id', flat=True))
-
-        # 3. Bloqueos temporales activos de 5 minutos
-        active_locks = SpaceLock.objects.filter(
-            parking=parking,
-            date=res_date,
-            status=SpaceLock.Status.ACTIVE,
-            expires_at__gt=timezone.now(),
-            start_time__lt=end_time,
-            end_time__gt=start_time
-        )
-
-        locked_space_map = {}
-        for l in active_locks:
-            is_mine = False
-            if user and l.user_id == user.id:
-                is_mine = True
-            elif session_id and l.session_id == session_id:
-                is_mine = True
-            locked_space_map[l.space_id] = {
-                'lock_id': l.id,
-                'is_mine': is_mine,
-                'expires_at': l.expires_at.isoformat(),
-                'seconds_remaining': max(0, int((l.expires_at - timezone.now()).total_seconds()))
-            }
-
-        spaces = parking.spaces.all()
-        spaces_data = []
-        for space in spaces:
-            lock_info = locked_space_map.get(space.id)
-            is_reserved = space.id in occupied_space_ids
-            is_maintenance = space.status == ParkingSpace.Status.MAINTENANCE
-
-            if is_maintenance:
-                computed_status = 'maintenance'
-                is_available = False
-            elif is_reserved:
-                computed_status = 'occupied'
-                is_available = False
-            elif lock_info:
-                if lock_info['is_mine']:
-                    computed_status = 'locked_by_me'
-                    is_available = True
-                else:
-                    computed_status = 'locked_by_other'
-                    is_available = False
-            else:
-                computed_status = 'available'
-                is_available = True
-
-            spaces_data.append({
-                'id': space.id,
-                'code': space.code,
-                'floor': space.floor,
-                'space_type': space.space_type,
-                'is_available': is_available,
-                'status': computed_status,
-                'lock_info': lock_info
-            })
-
-        available_count = len([s for s in spaces_data if s['is_available']])
-        duration = (datetime.combine(res_date, end_time) - datetime.combine(res_date, start_time)).total_seconds() / 3600.0
-        estimated_price = round(duration * float(parking.price_per_hour), 2) if duration > 0 else 0
-
-        # Información de descuento Green Points para usuarios autenticados
-        green_points_info = {
-            'eligible': False,
-            'user_balance': 0,
-            'threshold': 100,
-            'discount_percent': 10,
-            'original_price': estimated_price,
-            'discount_amount': 0.0,
-            'final_price': estimated_price,
-        }
-        if user and user.is_authenticated:
-            try:
-                from apps.green_points.services import get_user_points_balance, sync_user_points
-                from django.conf import settings
-                sync_user_points(user)
-                balance = get_user_points_balance(user)
-                threshold = getattr(settings, 'GREEN_POINTS_REDEMPTION_THRESHOLD', 100)
-                disc_pct = getattr(settings, 'GREEN_POINTS_DISCOUNT_PERCENT', 10)
-                is_eligible = balance >= threshold
-                disc_amt = round(estimated_price * (disc_pct / 100.0), 2) if is_eligible else 0.0
-                green_points_info = {
-                    'eligible': is_eligible,
-                    'user_balance': balance,
-                    'threshold': threshold,
-                    'discount_percent': disc_pct,
-                    'original_price': estimated_price,
-                    'discount_amount': disc_amt,
-                    'final_price': round(estimated_price - disc_amt, 2),
-                }
-            except Exception:
-                pass
-
-        return Response({
-            'parking_id': parking.id,
-            'total_spaces': len(spaces_data),
-            'available_spaces_count': available_count,
-            'has_availability': available_count > 0,
-            'duration_hours': duration,
-            'estimated_price': estimated_price,
-            'green_points': green_points_info,
-            'spaces': spaces_data
-        })
+        return Response(compute_availability(parking, res_date, start_time, end_time, user=user, session_id=session_id, vehicle_type=vehicle_type))
 
     @action(detail=False, methods=['post'], permission_classes=[permissions.AllowAny])
     def lock_space(self, request):
@@ -501,6 +413,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
         date_str = request.data.get('date')
         start_time_str = request.data.get('start_time')
         end_time_str = request.data.get('end_time')
+        vehicle_type = request.data.get('vehicle_type') or 'car'
 
         if not all([space_id, parking_id, session_id, date_str, start_time_str, end_time_str]):
             return Response({'error': 'Parámetros incompletos.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -529,6 +442,9 @@ class ReservationViewSet(viewsets.ModelViewSet):
 
                 if space.status == ParkingSpace.Status.MAINTENANCE:
                     return Response({'error': f'La plaza {space.code} se encuentra fuera de servicio.'}, status=status.HTTP_400_BAD_REQUEST)
+
+                if space.space_type not in space_types_for(vehicle_type):
+                    return Response({'error': f'La plaza {space.code} no es para este tipo de vehículo.'}, status=status.HTTP_400_BAD_REQUEST)
 
                 # Verificar plaza accesible
                 if space.space_type == ParkingSpace.SpaceType.DISABLED:

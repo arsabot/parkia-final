@@ -6,7 +6,7 @@ interface ModalProps {
   onClose: () => void;
   title?: React.ReactNode;
   children: React.ReactNode;
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -38,9 +38,6 @@ export const Modal: React.FC<ModalProps> = ({
     lg: 'max-w-lg',
     xl: 'max-w-xl',
     '2xl': 'max-w-2xl',
-    '3xl': 'max-w-3xl',
-    '4xl': 'max-w-4xl',
-    '5xl': 'max-w-5xl',
   };
 
   const titleId = title ? 'modal-dialog-title' : undefined;
@@ -62,7 +59,7 @@ export const Modal: React.FC<ModalProps> = ({
       >
         {title && (
           <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4.5 border-b border-slate-100 dark:border-parkia-line-dark shrink-0 bg-slate-50/50 dark:bg-parkia-navy/50">
-            <h3 id={titleId} className="text-base sm:text-lg font-extrabold text-navy-900 dark:text-white truncate">{title}</h3>
+            <h3 id={titleId} className="pk-title text-base sm:text-lg truncate">{title}</h3>
             <button
               onClick={onClose}
               className="p-1.5 sm:p-2 text-slate-400 hover:text-navy-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 shrink-0"

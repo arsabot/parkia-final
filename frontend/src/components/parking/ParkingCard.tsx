@@ -7,13 +7,15 @@ import {
   ArrowRight, 
   Car, 
   CheckCircle2, 
-  AlertTriangle 
-} from 'lucide-react';
+  AlertTriangle, Sparkles } from 'lucide-react';
 import { Parking } from '../../types';
 import { useFavorites } from '../../context/FavoritesContext';
 import { RatingStars } from './RatingStars';
 import { AmenityBadge } from './AmenityBadge';
 import { Button } from '../common/Button';
+import { useI18n } from '../../i18n/core';
+import { translateReason } from '../../i18n/matching';
+import { hourlyPriceForVehicle } from '../../utils/vehicles';
 
 interface ParkingCardProps {
   parking: Parking;
@@ -21,6 +23,13 @@ interface ParkingCardProps {
   isPreview?: boolean;
   onHover?: (parkingId: number | null) => void;
   onQuickBook?: (parking: Parking) => void;
+  /** Puntaje del matching guiado (0-100) y motivos, si está activo. */
+  matchScore?: number;
+  matchReasons?: string[];
+  /** Si es el mejor recomendado: motivo que muestra el sello "Recomendado por ParkIA". */
+  aiPick?: string;
+  /** Filtro de búsqueda por moto o bici: muestra el precio y los lugares de ese tipo. */
+  vehicleType?: 'moto' | 'bike';
 }
 
 export const ParkingCard: React.FC<ParkingCardProps> = ({
@@ -29,8 +38,13 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
   isPreview = false,
   onHover,
   onQuickBook,
+  matchScore,
+  matchReasons,
+  aiPick,
+  vehicleType,
 }) => {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { t } = useI18n();
   const favorited = isFavorite(parking.id);
 
   const formatCurrency = (amount: number) => {
@@ -41,8 +55,11 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
     }).format(amount);
   };
 
-  const isHighOccupancy = parking.available_spaces <= 3 && parking.available_spaces > 0;
-  const isFull = parking.available_spaces === 0;
+  // Con el filtro de moto o bici, los lugares y el precio son los de ese tipo de plaza.
+  const freeSpaces = vehicleType === 'moto' ? parking.available_moto_spaces ?? 0 : vehicleType === 'bike' ? parking.available_bike_spaces ?? 0 : parking.available_spaces;
+  const hourlyPrice = vehicleType ? hourlyPriceForVehicle(parking, vehicleType) : parking.price_per_hour;
+  const isHighOccupancy = freeSpaces <= 3 && freeSpaces > 0;
+  const isFull = freeSpaces === 0;
   const title = (
     <h3 className="text-lg font-extrabold text-navy-900 dark:text-white group-hover:text-brand-500 transition-colors line-clamp-1 mb-1">
       {parking.name}
@@ -74,11 +91,11 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
             e.stopPropagation();
             toggleFavorite(parking.id);
           }}
-          className="absolute top-3 right-3 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-white/95 dark:bg-parkia-navy/95 backdrop-blur-md text-slate-700 dark:text-slate-200 hover:text-rose-500 shadow-md transition-all hover:scale-110 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-          aria-label={isPreview ? 'Favorito de muestra' : favorited ? 'Eliminar de favoritos' : 'Guardar en favoritos'}
+          className="absolute top-3 right-3 min-w-[40px] min-h-[40px] max-sm:min-w-[44px] max-sm:min-h-[44px] flex items-center justify-center rounded-full bg-white/95 dark:bg-parkia-navy/95 backdrop-blur-md text-slate-700 dark:text-slate-200 hover:text-rose-500 shadow-md transition-all hover:scale-110 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+          aria-label={isPreview ? t('card.sampleFav') : favorited ? t('card.removeFav') : t('card.addFav')}
           aria-disabled={isPreview}
           tabIndex={isPreview ? -1 : undefined}
-          title={isPreview ? 'Favorito de muestra' : favorited ? 'Eliminar de favoritos' : 'Guardar en favoritos'}
+          title={isPreview ? t('card.sampleFav') : favorited ? t('card.removeFav') : t('card.addFav')}
         >
           <Heart
             className={`w-4.5 h-4.5 transition-colors ${
@@ -93,7 +110,7 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-navy-950/55 backdrop-blur-md text-white border border-white/15">
             <Clock className="w-3.5 h-3.5 text-lime-400" aria-hidden="true" />
             {parking.is_24_hours
-              ? 'Abierto 24hs'
+              ? t('card.open24')
               : `${parking.opening_time ? parking.opening_time.slice(0, 5) : '08:00'} - ${parking.closing_time ? parking.closing_time.slice(0, 5) : '22:00'}`}
           </span>
         </div>
@@ -102,9 +119,16 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
       {/* Content Area */}
       <div className="flex-1 flex flex-col justify-between">
         <div>
+          {aiPick !== undefined && (
+            <div className="pkg-ai-pick">
+              <span className="pkg-ai-pick-t"><Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> {t('card.aiPick')}</span>
+              <small>{aiPick ? translateReason(aiPick, t) : t('search.aiPickFallback')}</small>
+            </div>
+          )}
+
           {/* Top meta: Location & Distance */}
           <div className="flex items-start justify-between gap-2 mb-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-cyan-400">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400">
               <MapPin className="w-3.5 h-3.5 shrink-0" />
               <span className="line-clamp-1">{parking.city}</span>
             </div>
@@ -119,6 +143,17 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
           {isPreview ? title : <Link to={`/parking/${parking.id}`} className="block">{title}</Link>}
 
           <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1 mb-3 font-medium">{parking.address}</p>
+
+          {matchScore !== undefined && (
+            <div className="mb-3">
+              <span className="pkg-match" title={t('card.matchTitle')}><Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> {t('card.match', { n: matchScore })}</span>
+              {matchReasons && matchReasons.length > 0 && (
+                <ul className="pkg-reasons">
+                  {matchReasons.slice(0, 3).map((r) => <li key={r}>{translateReason(r, t)}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
 
           {/* Rating */}
           <div className="mb-3">
@@ -139,7 +174,7 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
         <div className="pt-3 border-t border-slate-100 dark:border-parkia-line-dark flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Tarifa por hora</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">{vehicleType ? t(vehicleType === 'moto' ? 'veh.rateMoto' : 'veh.rateBike') : t('card.hourlyRate')}</span>
               <span
                 className={`text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap ${
                   isFull
@@ -151,33 +186,33 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
               >
                 {isFull ? (
                   <>
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> Completo
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('card.full')}
                   </>
                 ) : isHighOccupancy ? (
                   <>
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> ¡Últimos {parking.available_spaces}!
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('card.lastN', { n: freeSpaces })}
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {parking.available_spaces} libres
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {t('card.nFree', { n: freeSpaces })}
                   </>
                 )}
               </span>
             </div>
             <span className="text-xl font-black text-navy-900 dark:text-white block leading-tight">
-              {formatCurrency(parking.price_per_hour)}
+              {formatCurrency(hourlyPrice)}
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {isPreview ? (
               <Button type="button" variant="outline" size="sm" className="px-3 py-1.5 text-xs whitespace-nowrap" aria-disabled="true" tabIndex={-1}>
-                Ver detalle
+                {t('card.viewDetail')}
               </Button>
             ) : (
               <Link to={`/parking/${parking.id}`} className="shrink-0">
                 <Button variant="outline" size="sm" className="px-3 py-1.5 text-xs whitespace-nowrap">
-                  Ver detalle
+                  {t('card.viewDetail')}
                 </Button>
               </Link>
             )}
@@ -191,7 +226,7 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
                 aria-disabled="true"
                 tabIndex={-1}
               >
-                Reservar
+                {t('card.book')}
               </Button>
             ) : onQuickBook && !isFull && (
               <Button
@@ -201,7 +236,7 @@ export const ParkingCard: React.FC<ParkingCardProps> = ({
                 rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
                 className="px-3.5 py-1.5 text-xs shrink-0 whitespace-nowrap"
               >
-                Reservar
+                {t('card.book')}
               </Button>
             )}
           </div>

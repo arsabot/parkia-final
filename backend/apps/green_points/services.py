@@ -31,7 +31,8 @@ def sync_user_points(user):
 
     from apps.reservations.models import Reservation
 
-    now = timezone.now()
+    # Hora local (America/Argentina/Buenos_Aires): las reservas guardan fecha y hora locales.
+    now = timezone.localtime()
     today = now.date()
     now_time = now.time()
 
@@ -141,16 +142,16 @@ def calculate_causes_totals():
     - Ambiente (ONGs como PlantArg, Plantarse)
     - Inclusión (ONGs como Fundación Rumbos, Acceso Ya, Fundación TINC)
     Regla:
-    Cada reserva destina el 5% de la comisión de Parkia (15%) a cada causa.
-    (5% de 15% = 0.75% del valor total de la reserva).
+    Cada reserva destina el 5% de la comisión de Parkia (20%): 2,5% a cada causa.
+    (2,5% de 20% = 0,5% del valor total de la reserva para cada una).
     El total se calcula solo con las reservas del sistema. En esta versión esas reservas
     son de demostración (seed_data) y no se transfiere dinero real a ninguna ONG.
     """
     from apps.reservations.models import Reservation
 
-    commission_percent = getattr(settings, 'PARKIA_COMMISSION_PERCENT', 15)
-    environment_share_percent = getattr(settings, 'CAUSE_ENVIRONMENT_COMMISSION_SHARE', 5.0)
-    inclusion_share_percent = getattr(settings, 'CAUSE_INCLUSION_COMMISSION_SHARE', 5.0)
+    commission_percent = getattr(settings, 'PARKIA_COMMISSION_PERCENT', 20)
+    environment_share_percent = getattr(settings, 'CAUSE_ENVIRONMENT_COMMISSION_SHARE', 2.5)
+    inclusion_share_percent = getattr(settings, 'CAUSE_INCLUSION_COMMISSION_SHARE', 2.5)
 
     # Reservas activas/completadas que generaron ingreso
     revenue_qs = Reservation.objects.filter(
@@ -163,7 +164,7 @@ def calculate_causes_totals():
     # Comisión total de Parkia
     parkia_commission = float(total_rev) * (commission_percent / 100.0)
 
-    # Cada causa recibe un porcentaje de la comisión de Parkia (5% por defecto)
+    # Cada causa recibe un porcentaje de la comisión de Parkia (2,5% por defecto)
     total_environment = round(parkia_commission * (environment_share_percent / 100.0), 2)
     total_inclusion = round(parkia_commission * (inclusion_share_percent / 100.0), 2)
 
@@ -203,6 +204,7 @@ def get_user_green_points_summary(user):
     - Si tiene descuento disponible (saldo >= 100)
     - Km de búsqueda ahorrados
     - CO2 evitado en kg
+    - Litros de nafta evitados
     - Historial de movimientos
     - Causas apoyadas y totales donados
     """
@@ -216,6 +218,7 @@ def get_user_green_points_summary(user):
             'redemption_threshold': getattr(settings, 'GREEN_POINTS_REDEMPTION_THRESHOLD', 100),
             'km_saved': 0.0,
             'co2_saved_kg': 0.0,
+            'fuel_saved_l': 0.0,
             'completed_direct_trips': 0,
             'history': [],
             'causes': causes,
@@ -229,6 +232,7 @@ def get_user_green_points_summary(user):
     discount_percent = getattr(settings, 'GREEN_POINTS_DISCOUNT_PERCENT', 10)
     km_per_res = getattr(settings, 'GREEN_POINTS_KM_SAVED_PER_RESERVATION', 5.0)
     co2_per_res = getattr(settings, 'GREEN_POINTS_CO2_SAVED_KG_PER_RESERVATION', 1.0)
+    fuel_per_res = getattr(settings, 'GREEN_POINTS_FUEL_SAVED_L_PER_RESERVATION', 0.5)
 
     has_discount_available = balance >= threshold
     points_to_next = 0 if has_discount_available else (threshold - balance)
@@ -241,6 +245,7 @@ def get_user_green_points_summary(user):
 
     km_saved = round(completed_direct_trips * km_per_res, 1)
     co2_saved_kg = round(completed_direct_trips * co2_per_res, 1)
+    fuel_saved_l = round(completed_direct_trips * fuel_per_res, 1)
 
     history_qs = GreenPointLedger.objects.filter(user=user).select_related('reservation', 'reservation__parking')[:50]
     history_data = []
@@ -266,6 +271,7 @@ def get_user_green_points_summary(user):
         'redemption_threshold': threshold,
         'km_saved': km_saved,
         'co2_saved_kg': co2_saved_kg,
+        'fuel_saved_l': fuel_saved_l,
         'completed_direct_trips': completed_direct_trips,
         'history': history_data,
         'causes': causes,

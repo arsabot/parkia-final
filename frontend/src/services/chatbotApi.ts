@@ -2,6 +2,7 @@
 // Para probar la interfaz sin backend, definí VITE_CHATBOT_DEMO=true en .env.local.
 import { api } from './api';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
+import { getCurrentSupabaseUserId } from './supabaseService';
 
 export type Claim = {
   codigo: string;
@@ -34,6 +35,7 @@ const CATEGORY: Record<string, string> = {
   'App o web': 'app',
   Otro: 'other',
 };
+const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(Object.entries(CATEGORY).map(([label, code]) => [code, label]));
 const STATE = { received: 0, in_review: 1, resolved: 2 } as const;
 const DEFAULT_TEXT = [
   'Tu reclamo fue recibido y está en cola de revisión.',
@@ -56,10 +58,12 @@ const demo: Claim[] = [
 
 export async function createClaim(data: NewClaim): Promise<{ codigo: string }> {
   if (isSupabaseConfigured() && supabase) {
+    const userId = await getCurrentSupabaseUserId();
+    if (!userId) throw new Error('Sesión no válida');
     const code = `RC-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 89999)}`;
-    await supabase.from('claims').insert({
+    const { error } = await supabase.from('claims').insert({
       code,
-      user_id: 1,
+      user_id: userId,
       category: CATEGORY[data.categoria] ?? 'other',
       reservation_ref: data.reserva === 'Sin dato' ? '' : data.reserva,
       description: data.descripcion,
@@ -67,6 +71,7 @@ export async function createClaim(data: NewClaim): Promise<{ codigo: string }> {
       status: 'abierto',
       response: DEFAULT_TEXT[0],
     });
+    if (error) throw new Error(error.message);
     return { codigo: code };
   }
   if (DEMO) {
@@ -85,10 +90,18 @@ export async function createClaim(data: NewClaim): Promise<{ codigo: string }> {
 
 export async function listClaims(): Promise<Claim[]> {
   if (isSupabaseConfigured() && supabase) {
-    const { data: claims } = await supabase.from('claims').select('*').order('created_at', { ascending: false });
+    // Cada usuario ve solo sus reclamos.
+    const userId = await getCurrentSupabaseUserId();
+    if (!userId) return [];
+    const { data: claims, error } = await supabase
+      .from('claims')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
     return (claims || []).map((c: any) => ({
       codigo: c.code,
-      categoria: c.category,
+      categoria: CATEGORY_LABEL[c.category] ?? c.category,
       fecha: new Date(c.created_at).toLocaleDateString('es-AR'),
       estado: c.status === 'resuelto' ? 2 : c.status === 'revision' ? 1 : 0,
       respuesta: c.response || DEFAULT_TEXT[0],

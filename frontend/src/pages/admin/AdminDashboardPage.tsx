@@ -27,6 +27,7 @@ import {
   Legend
 } from 'recharts';
 import { KPICard } from '../../components/admin/KPICard';
+import { ImpactRow } from '../../components/admin/ImpactRow';
 import { Badge } from '../../components/common/Badge';
 import { Pagination } from '../../components/common/Pagination';
 import { adminService } from '../../services/adminService';
@@ -57,15 +58,15 @@ export const AdminDashboardPage: React.FC = () => {
 
   if (loading || !data) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-8 text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-32 bg-white dark:bg-parkia-card-dark rounded-3xl animate-pulse" />
+                <div key={i} className="pk-card h-32 rounded-3xl animate-pulse" />
               ))}
             </div>
-            <div className="h-80 bg-white dark:bg-parkia-card-dark rounded-3xl animate-pulse" />
+            <div className="pk-card h-80 rounded-3xl animate-pulse" />
           </div>
         </div>
       </div>
@@ -73,21 +74,24 @@ export const AdminDashboardPage: React.FC = () => {
   }
 
   const { kpis, charts, recent_reservations } = data;
-  const platformCommission = kpis.platform_commission ?? Math.round(Number(kpis.total_revenue) * 0.15);
-  const ownerNetRevenue = kpis.owner_net_revenue ?? Math.round(Number(kpis.total_revenue) * 0.85);
-  const todayPlatformCommission = kpis.today_platform_commission ?? Math.round(Number(kpis.today_revenue) * 0.15);
-  const todayOwnerNetRevenue = kpis.today_owner_net_revenue ?? Math.round(Number(kpis.today_revenue) * 0.85);
+  // Comisión PARKIA 20% / dueño 80% (el backend manda el porcentaje vigente).
+  const commissionPct = kpis.commission_rate_percentage ?? 20;
+  const ownerPct = 100 - commissionPct;
+  const platformCommission = kpis.platform_commission ?? Math.round((Number(kpis.total_revenue) * commissionPct) / 100);
+  const ownerNetRevenue = kpis.owner_net_revenue ?? Math.round((Number(kpis.total_revenue) * ownerPct) / 100);
+  const todayPlatformCommission = kpis.today_platform_commission ?? Math.round((Number(kpis.today_revenue) * commissionPct) / 100);
+  const todayOwnerNetRevenue = kpis.today_owner_net_revenue ?? Math.round((Number(kpis.today_revenue) * ownerPct) / 100);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-8 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-8 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Top greeting */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <div className="pk-load mb-8">
+          <h1 className="pk-title text-3xl sm:text-4xl">
             Panel de Control y Estadísticas
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-2">
             Supervisión en tiempo real de ocupación, reservas e ingresos de los estacionamientos.
           </p>
         </div>
@@ -132,26 +136,26 @@ export const AdminDashboardPage: React.FC = () => {
               />
             </div>
 
-            {/* Liquidación Financiera y Modelo de Negocio (15% Comisión Parkia / 85% Neto Dueño) */}
-            <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-brand-950 rounded-3xl p-6 sm:p-7 border border-slate-800 dark:border-parkia-line-dark shadow-xl text-white">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-5 border-b border-white/10 mb-6">
+            {/* Liquidación Financiera y Modelo de Negocio (20% Comisión Parkia / 80% Neto Dueño) */}
+            <div className="bg-gradient-to-br from-white via-white to-brand-50 dark:from-slate-900 dark:via-slate-950 dark:to-brand-950 rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-parkia-line-dark shadow-xl text-slate-900 dark:text-white">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-5 border-b border-slate-200 dark:border-white/10 mb-6">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                      {isOwner ? 'Liquidación del Garaje' : 'Modelo de Negocio Parkia'}
+                    <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                      {isOwner ? 'Liquidación del Garaje' : 'Modelo de Negocio PARKIA'}
                     </span>
-                    <span className="text-xs text-slate-300 font-medium">
-                      Tasa Estándar: 15% Comisión Plataforma • 85% Liquidación Dueño
+                    <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                      Tasa Estándar: {commissionPct}% Comisión Plataforma • {ownerPct}% Liquidación Dueño
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-white mt-1.5">
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1.5">
                     {isOwner ? 'Desglose Financiero y Ganancia Neta' : 'Liquidación y Distribución de Ingresos'}
                   </h2>
                 </div>
 
                 <div className="text-left sm:text-right">
-                  <span className="text-xs text-slate-400 block font-medium">Volumen Total Procesado</span>
-                  <span className="text-2xl font-black text-white">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">Volumen Total Procesado</span>
+                  <span className="text-2xl font-black text-slate-900 dark:text-white">
                     ${Number(kpis.total_revenue).toLocaleString('es-AR')}
                   </span>
                 </div>
@@ -159,14 +163,14 @@ export const AdminDashboardPage: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Columna 1: Ingreso Bruto */}
-                <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-                  <span className="text-xs text-slate-400 font-medium block">
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
                     {isOwner ? 'Cobros Brutos del Garaje' : 'Ingresos Brutos Plataforma'}
                   </span>
-                  <span className="text-2xl font-black text-white mt-1 block">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white mt-1 block">
                     ${Number(kpis.total_revenue).toLocaleString('es-AR')}
                   </span>
-                  <span className="text-[11px] text-slate-400 mt-1 block">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 block">
                     100% de reservas confirmadas y cobradas
                   </span>
                 </div>
@@ -174,17 +178,17 @@ export const AdminDashboardPage: React.FC = () => {
                 {/* Columna 2: Comisión Super Admin Parkia */}
                 <div className="p-4 rounded-2xl bg-brand-500/10 border border-brand-500/20">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-brand-300 font-bold">
-                      {isOwner ? 'Comisión de Servicio Parkia (15%)' : 'Ganancia Super Admin (15%)'}
+                    <span className="text-xs text-brand-700 dark:text-brand-300 font-bold">
+                      {isOwner ? `Comisión de Servicio PARKIA (${commissionPct}%)` : `Ganancia Super Admin (${commissionPct}%)`}
                     </span>
-                    <span className="text-[10px] uppercase font-extrabold bg-brand-500/20 text-brand-300 px-2 py-0.5 rounded">
-                      {isOwner ? 'Deducido' : 'Ganancia Parkia'}
+                    <span className="text-[10px] uppercase font-extrabold bg-brand-500/20 text-brand-700 dark:text-brand-300 px-2 py-0.5 rounded">
+                      {isOwner ? 'Deducido' : 'Ganancia PARKIA'}
                     </span>
                   </div>
-                  <span className="text-2xl font-black text-brand-300 mt-1 block">
+                  <span className="text-2xl font-black text-brand-700 dark:text-brand-300 mt-1 block">
                     {isOwner ? '-' : ''}${platformCommission.toLocaleString('es-AR')}
                   </span>
-                  <span className="text-[11px] text-slate-300 mt-1 block">
+                  <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 block">
                     {isOwner 
                       ? 'Tarifa por uso del software, pasarela y app'
                       : `Hoy: +$${todayPlatformCommission.toLocaleString('es-AR')} por comisiones`}
@@ -194,17 +198,17 @@ export const AdminDashboardPage: React.FC = () => {
                 {/* Columna 3: Ganancia Neta Dueño */}
                 <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-emerald-300 font-bold">
-                      {isOwner ? 'Tu Ganancia Neta (85%)' : 'Total a Liquidar a Dueños (85%)'}
+                    <span className="text-xs text-emerald-700 dark:text-emerald-300 font-bold">
+                      {isOwner ? `Tu Ganancia Neta (${ownerPct}%)` : `Total a Liquidar a Dueños (${ownerPct}%)`}
                     </span>
-                    <span className="text-[10px] uppercase font-extrabold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">
+                    <span className="text-[10px] uppercase font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded">
                       {isOwner ? 'A Cobrar' : 'Para Garajes'}
                     </span>
                   </div>
-                  <span className="text-2xl font-black text-emerald-400 mt-1 block">
+                  <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 block">
                     ${ownerNetRevenue.toLocaleString('es-AR')}
                   </span>
-                  <span className="text-[11px] text-slate-300 mt-1 block">
+                  <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 block">
                     {isOwner 
                       ? 'Saldo neto disponible para transferencia bancaria'
                       : `Hoy: +$${todayOwnerNetRevenue.toLocaleString('es-AR')} a transferir`}
@@ -213,14 +217,17 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Impacto de Park for Good (solo Super Admin: son datos de toda la plataforma) */}
+            {!isOwner && <ImpactRow />}
+
             {/* Recharts: Row 1 - Daily Evolution & Peak Hours */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               
               {/* Chart 1: Daily Trend */}
-              <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm transition-colors">
+              <div className="pk-card pk-reveal rounded-3xl p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h3 className="font-bold text-slate-900 dark:text-white text-base">Reservas por Día</h3>
+                    <h3 className="pk-title text-base">Reservas por Día</h3>
                     <p className="text-xs text-slate-400">Evolución de los últimos 7 días</p>
                   </div>
                   <span className="text-xs font-bold text-brand-600 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/60 px-2.5 py-1 rounded-lg border border-brand-200 dark:border-brand-800/40">
@@ -228,7 +235,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="h-64 w-full">
+                <div className="pk-chart h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={charts.reservations_by_day} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                       <defs>
@@ -242,11 +249,12 @@ export const AdminDashboardPage: React.FC = () => {
                       <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#0f172a',
+                          backgroundColor: 'var(--pk-card)',
                           borderRadius: '12px',
-                          border: 'none',
-                          color: '#fff',
+                          border: '1px solid var(--pk-line)',
+                          color: 'var(--pk-tx)',
                           fontSize: '12px',
+                          boxShadow: '0 10px 30px rgba(var(--pk-sh-rgb), 0.25)',
                         }}
                       />
                       <Area type="monotone" dataKey="reservations" stroke="#4f46e5" strokeWidth={3} fillOpacity={1} fill="url(#colorRes)" name="Reservas" />
@@ -256,10 +264,10 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               {/* Chart 2: Peak Hours Occupancy */}
-              <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm transition-colors">
+              <div className="pk-card pk-reveal rounded-3xl p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h3 className="font-bold text-slate-900 dark:text-white text-base">Demanda por Franja Horaria</h3>
+                    <h3 className="pk-title text-base">Demanda por Franja Horaria</h3>
                     <p className="text-xs text-slate-400">Ocupación estimada según hora del día</p>
                   </div>
                   <span className="text-xs font-bold text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-lg border border-amber-200 dark:border-amber-800/40">
@@ -267,7 +275,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="h-64 w-full">
+                <div className="pk-chart h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={charts.occupancy_by_hour} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" opacity={0.25} />
@@ -275,11 +283,12 @@ export const AdminDashboardPage: React.FC = () => {
                       <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#0f172a',
+                          backgroundColor: 'var(--pk-card)',
                           borderRadius: '12px',
-                          border: 'none',
-                          color: '#fff',
+                          border: '1px solid var(--pk-line)',
+                          color: 'var(--pk-tx)',
                           fontSize: '12px',
+                          boxShadow: '0 10px 30px rgba(var(--pk-sh-rgb), 0.25)',
                         }}
                       />
                       <Bar dataKey="occupancy" fill="#6366f1" radius={[6, 6, 0, 0]} name="Ocupación %" />
@@ -294,8 +303,8 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               
               {/* Top Performing Garages (2 cols) */}
-              <div className="xl:col-span-2 bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm transition-colors">
-                <h3 className="font-bold text-slate-900 dark:text-white text-base mb-4">Estacionamientos con Mayor Demanda</h3>
+              <div className="pk-card pk-reveal xl:col-span-2 rounded-3xl p-6">
+                <h3 className="pk-title text-base mb-4">Estacionamientos con Mayor Demanda</h3>
                 <div className="space-y-3">
                   {charts.top_parkings.map((p) => (
                     <div
@@ -327,13 +336,13 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               {/* Status Distribution Pie Chart (1 col) */}
-              <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm flex flex-col justify-between transition-colors">
+              <div className="pk-card pk-reveal rounded-3xl p-6 flex flex-col justify-between">
                 <div>
-                  <h3 className="font-bold text-slate-900 dark:text-white text-base mb-2">Estado de Reservas</h3>
+                  <h3 className="pk-title text-base mb-2">Estado de Reservas</h3>
                   <p className="text-xs text-slate-400 mb-4">Proporción según estado actual</p>
                 </div>
 
-                <div className="h-52 w-full">
+                <div className="pk-chart h-52 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
@@ -352,11 +361,12 @@ export const AdminDashboardPage: React.FC = () => {
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#0f172a',
+                          backgroundColor: 'var(--pk-card)',
                           borderRadius: '12px',
-                          border: 'none',
-                          color: '#fff',
+                          border: '1px solid var(--pk-line)',
+                          color: 'var(--pk-tx)',
                           fontSize: '12px',
+                          boxShadow: '0 10px 30px rgba(var(--pk-sh-rgb), 0.25)',
                         }}
                       />
                     </PieChart>
@@ -376,9 +386,9 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {/* Recent Reservations: Cards on <lg, Table on >=lg */}
-            <div className="bg-white dark:bg-parkia-card-dark rounded-3xl border border-slate-100 dark:border-parkia-line-dark p-6 shadow-sm transition-colors">
+            <div className="pk-card pk-reveal rounded-3xl p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-slate-900 dark:text-white text-base">Últimas Reservas Registradas</h3>
+                <h3 className="pk-title text-base">Últimas Reservas Registradas</h3>
                 <span className="text-xs text-slate-400">Total: {recent_reservations.length}</span>
               </div>
 

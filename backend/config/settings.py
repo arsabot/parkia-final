@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'apps.claims',
     'apps.pagos',
     'apps.green_points',
+    'apps.assistant',
 ]
 
 MIDDLEWARE = [
@@ -131,7 +132,11 @@ REST_FRAMEWORK = {
     'DATETIME_FORMAT': '%Y-%m-%d %H:%M:%S',
     'DATE_FORMAT': '%Y-%m-%d',
     'TIME_FORMAT': '%H:%M',
-    'DEFAULT_THROTTLE_RATES': {'claims_create': '20/hour'},
+    'DEFAULT_THROTTLE_RATES': {
+        'claims_create': '20/hour',
+        'assistant': os.getenv('ASSISTANT_RATE', '30/hour'),
+        'assistant_match': os.getenv('ASSISTANT_MATCH_RATE', '60/hour'),
+    },
 }
 
 # Bloqueo de intentos fallidos de login (django-axes)
@@ -195,6 +200,12 @@ FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
 AUTH0_DOMAIN = os.getenv('AUTH0_DOMAIN', '')
 AUTH0_AUDIENCE = os.getenv('AUTH0_AUDIENCE', '')
 
+# Asistente ParkIA (Gemini). La key vive solo en el backend: nunca en el frontend.
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.8-flash')
+GEMINI_THINKING_LEVEL = os.getenv('GEMINI_THINKING_LEVEL', '')  # opcional: 'low', 'high'...
+ASSISTANT_MAX_TOOL_ROUNDS = int(os.getenv('ASSISTANT_MAX_TOOL_ROUNDS', 5))
+
 # Mercado Pago Configuration
 MERCADOPAGO_ACCESS_TOKEN = os.getenv('MERCADOPAGO_ACCESS_TOKEN', '')
 MERCADOPAGO_WEBHOOK_SECRET = os.getenv('MERCADOPAGO_WEBHOOK_SECRET', '')
@@ -224,9 +235,11 @@ LANGUAGE_COOKIE_HTTPONLY = True
 GREEN_POINTS_PER_RESERVATION = int(os.getenv('GREEN_POINTS_PER_RESERVATION', 10))
 GREEN_POINTS_KM_SAVED_PER_RESERVATION = float(os.getenv('GREEN_POINTS_KM_SAVED_PER_RESERVATION', 5.0))
 GREEN_POINTS_CO2_SAVED_KG_PER_RESERVATION = float(os.getenv('GREEN_POINTS_CO2_SAVED_KG_PER_RESERVATION', 1.0))
+GREEN_POINTS_FUEL_SAVED_L_PER_RESERVATION = float(os.getenv('GREEN_POINTS_FUEL_SAVED_L_PER_RESERVATION', 0.5))  # litros de nafta
 GREEN_POINTS_REDEMPTION_THRESHOLD = int(os.getenv('GREEN_POINTS_REDEMPTION_THRESHOLD', 100))
 GREEN_POINTS_DISCOUNT_PERCENT = int(os.getenv('GREEN_POINTS_DISCOUNT_PERCENT', 10))  # 10%
-PARKIA_COMMISSION_PERCENT = int(os.getenv('PARKIA_COMMISSION_PERCENT', 15))          # 15%
-CAUSE_ENVIRONMENT_COMMISSION_SHARE = float(os.getenv('CAUSE_ENVIRONMENT_COMMISSION_SHARE', 5.0))  # 5% de la comisión
-CAUSE_INCLUSION_COMMISSION_SHARE = float(os.getenv('CAUSE_INCLUSION_COMMISSION_SHARE', 5.0))      # 5% de la comisión
+PARKIA_COMMISSION_PERCENT = int(os.getenv('PARKIA_COMMISSION_PERCENT', 20))          # 20% (el dueño recibe el 80%)
+# Park for Good: 5% de la comisión en total, 2,5% para cada causa.
+CAUSE_ENVIRONMENT_COMMISSION_SHARE = float(os.getenv('CAUSE_ENVIRONMENT_COMMISSION_SHARE', 2.5))  # 2,5% de la comisión
+CAUSE_INCLUSION_COMMISSION_SHARE = float(os.getenv('CAUSE_INCLUSION_COMMISSION_SHARE', 2.5))      # 2,5% de la comisión
 

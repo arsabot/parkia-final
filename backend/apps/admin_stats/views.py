@@ -8,6 +8,23 @@ from apps.users.permissions import IsAdminRole
 from apps.parking.models import Parking, ParkingSpace
 from apps.reservations.models import Reservation
 from apps.reservations.serializers import ReservationSerializer
+from .services import commission_rate, split_revenue
+
+
+def _impact(completed):
+    """Lo que evitan las reservas finalizadas: mismas constantes que Green Points."""
+    km = getattr(settings, 'GREEN_POINTS_KM_SAVED_PER_RESERVATION', 5.0)
+    co2 = getattr(settings, 'GREEN_POINTS_CO2_SAVED_KG_PER_RESERVATION', 1.0)
+    fuel = getattr(settings, 'GREEN_POINTS_FUEL_SAVED_L_PER_RESERVATION', 0.5)
+    return {
+        'completed_reservations': completed,
+        'km_avoided': round(completed * km, 1),
+        'co2_avoided_kg': round(completed * co2, 1),
+        'fuel_avoided_l': round(completed * fuel, 1),
+        'km_per_reservation': km,
+        'co2_kg_per_reservation': co2,
+        'fuel_l_per_reservation': fuel,
+    }
 
 
 class AdminDashboardStatsView(views.APIView):
@@ -46,46 +63,11 @@ class AdminDashboardStatsView(views.APIView):
         total_revenue = revenue_qs.aggregate(total=Sum('total_price'))['total'] or 0
         today_revenue = revenue_qs.filter(date=today).aggregate(total=Sum('total_price'))['total'] or 0
 
-        # Lógica de comisión y división de ingresos (Estándar: 15% Parkia Super Admin / 85% Dueño Garaje)
-        # Regla Green Points: El descuento del 10% lo absorbe Parkia. El dueño cobra su 85% sobre el precio completo.
-        commission_percent = getattr(settings, 'PARKIA_COMMISSION_PERCENT', 15)
-        COMMISSION_RATE = commission_percent / 100.0
-        OWNER_RATE = 1.0 - COMMISSION_RATE
-
-        owner_net_revenue = 0.0
-        platform_commission = 0.0
-        for res in revenue_qs.select_related('green_points_discount'):
-            if hasattr(res, 'green_points_discount') and res.green_points_discount:
-                full_price = float(res.green_points_discount.original_price)
-                owner_cut = round(full_price * OWNER_RATE, 2)
-                parkia_cut = round(float(res.total_price) - owner_cut, 2)
-            else:
-                full_price = float(res.total_price)
-                owner_cut = round(full_price * OWNER_RATE, 2)
-                parkia_cut = round(full_price * COMMISSION_RATE, 2)
-            owner_net_revenue += owner_cut
-            platform_commission += parkia_cut
-
-        owner_net_revenue = round(owner_net_revenue, 2)
-        platform_commission = round(platform_commission, 2)
-
-        today_owner_net_revenue = 0.0
-        today_platform_commission = 0.0
-        today_revenue_qs = revenue_qs.filter(date=today).select_related('green_points_discount')
-        for res in today_revenue_qs:
-            if hasattr(res, 'green_points_discount') and res.green_points_discount:
-                full_price = float(res.green_points_discount.original_price)
-                owner_cut = round(full_price * OWNER_RATE, 2)
-                parkia_cut = round(float(res.total_price) - owner_cut, 2)
-            else:
-                full_price = float(res.total_price)
-                owner_cut = round(full_price * OWNER_RATE, 2)
-                parkia_cut = round(full_price * COMMISSION_RATE, 2)
-            today_owner_net_revenue += owner_cut
-            today_platform_commission += parkia_cut
-
-        today_owner_net_revenue = round(today_owner_net_revenue, 2)
-        today_platform_commission = round(today_platform_commission, 2)
+        # División de ingresos: 20% PARKIA / 80% dueño. El descuento de Green Points lo absorbe PARKIA
+        # (el dueño cobra su 80% sobre el precio completo). Ver admin_stats/services.split_revenue.
+        commission_percent = round(commission_rate() * 100)
+        platform_commission, owner_net_revenue = split_revenue(revenue_qs)
+        today_platform_commission, today_owner_net_revenue = split_revenue(revenue_qs.filter(date=today))
 
         from apps.green_points.services import calculate_causes_totals
         causes_summary = calculate_causes_totals()
@@ -158,7 +140,7 @@ class AdminDashboardStatsView(views.APIView):
                 'occupancy_rate': occupancy_rate,
                 'total_revenue': float(total_revenue),
                 'today_revenue': float(today_revenue),
-                'commission_rate_percentage': 15,
+                'commission_rate_percentage': commission_percent,
                 'platform_commission': platform_commission,
                 'owner_net_revenue': owner_net_revenue,
                 'today_platform_commission': today_platform_commission,
@@ -172,4 +154,37 @@ class AdminDashboardStatsView(views.APIView):
                 'status_distribution': status_distribution,
             },
             'recent_reservations': recent_data
+        })
+
+
+class PublicStatsView(views.APIView):
+    """Métricas de alcance para la landing ("¿Por qué elegir PARKIA?").
+
+    Es público y solo devuelve totales agregados, sin datos personales:
+    - % de conductores registrados que ya completaron al menos una reserva
+    - reservas completadas
+    - estacionamientos activos y sus plazas
+    - km de búsqueda, CO2 y litros de nafta evitados (mismas constantes que Green Points)
+    """
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        from apps.users.models import User
+
+        drivers = User.objects.filter(roles__code=User.Role.DRIVER, is_active=True).distinct()
+        registered = drivers.count()
+        completed_qs = Reservation.objects.filter(status=Reservation.Status.COMPLETED)
+        completed = completed_qs.count()
+        drivers_with_completed = drivers.filter(reservations__status=Reservation.Status.COMPLETED).distinct().count()
+        percent = round(drivers_with_completed * 100 / registered) if registered else 0
+
+        return Response({
+            'registered_users': registered,
+            'users_with_completed_reservation': drivers_with_completed,
+            'percent_users_with_reservation': percent,
+            'completed_reservations': completed,
+            'parkings': Parking.objects.filter(is_active=True).count(),
+            'spaces': ParkingSpace.objects.filter(parking__is_active=True).count(),
+            **_impact(completed),
         })

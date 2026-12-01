@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './i18n/LanguageContext';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 
@@ -16,10 +17,14 @@ import { ParkingDetailPage } from './pages/ParkingDetailPage';
 import { BookingConfirmationPage } from './pages/BookingConfirmationPage';
 import { MyReservationsPage } from './pages/MyReservationsPage';
 import { FavoritesPage } from './pages/FavoritesPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { HelpCenterPage } from './pages/help/HelpCenterPage';
+import { FaqPage } from './pages/help/FaqPage';
+import { TermsPage, PrivacyPage } from './pages/help/LegalPage';
 
 // Admin Pages
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -100,24 +105,47 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <>{children}</>;
 };
 
-const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // La landing ("/") trae su propio header y footer (oscuro, con modo claro opcional).
-  const { pathname } = useLocation();
-  const isLanding = pathname === '/';
-  return (
-    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-parkia-page-dark text-slate-900 dark:text-slate-100 transition-colors">
-      {!isLanding && <Navbar />}
-      <main className="flex-1">{children}</main>
-      {!isLanding && <Footer />}
-      <ChatWidget />
-    </div>
-  );
+// Al cambiar de página vuelve arriba; si la URL trae #ancla (por ejemplo /#como-funciona),
+// espera a que la sección exista y hace scroll hasta ella.
+const ScrollManager: React.FC = () => {
+  const { pathname, hash } = useLocation();
+  React.useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      return;
+    }
+    let tries = 0;
+    let timer = 0;
+    const tryScroll = () => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (tries++ < 30) timer = window.setTimeout(tryScroll, 100);
+    };
+    tryScroll();
+    return () => window.clearTimeout(timer);
+  }, [pathname, hash]);
+  return null;
 };
+
+const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  // Todas las páginas (incluida la landing) comparten el mismo navbar y footer.
+  <div className="flex flex-col min-h-screen bg-[var(--pk-bg0)] text-[var(--pk-tx)] transition-colors">
+    <ScrollManager />
+    <Navbar />
+    <main className="flex-1">{children}</main>
+    <Footer />
+    <ChatWidget />
+  </div>
+);
 
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <ThemeProvider>
+        <LanguageProvider>
         <AuthProvider>
           <ToastProvider>
             <FavoritesProvider>
@@ -127,6 +155,11 @@ export const App: React.FC = () => {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/nosotros" element={<NosotrosPage />} />
                 <Route path="/contacto" element={<ContactoPage />} />
+                <Route path="/ayuda" element={<HelpCenterPage />} />
+                <Route path="/ayuda/preguntas-frecuentes" element={<FaqPage />} />
+                <Route path="/preguntas-frecuentes" element={<Navigate to="/ayuda/preguntas-frecuentes" replace />} />
+                <Route path="/terminos" element={<TermsPage />} />
+                <Route path="/privacidad" element={<PrivacyPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/parking/:id" element={<ParkingDetailPage />} />
                 <Route path="/booking/confirmation/:id" element={<BookingConfirmationPage />} />
@@ -149,6 +182,14 @@ export const App: React.FC = () => {
                   element={
                     <ProtectedRoute>
                       <FavoritesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/perfil"
+                  element={
+                    <ProtectedRoute>
+                      <ProfilePage />
                     </ProtectedRoute>
                   }
                 />
@@ -202,6 +243,7 @@ export const App: React.FC = () => {
           </FavoritesProvider>
         </ToastProvider>
       </AuthProvider>
+        </LanguageProvider>
     </ThemeProvider>
   </BrowserRouter>
   );

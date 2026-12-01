@@ -8,6 +8,7 @@ import {
   Droplets, 
   KeyRound 
 } from 'lucide-react';
+import { useI18n } from '../../i18n/core';
 
 interface AmenityBadgeProps {
   type: 'covered' | 'security' | 'ev' | 'disabled' | '24hours' | 'wash' | 'valet';
@@ -15,14 +16,15 @@ interface AmenityBadgeProps {
 }
 
 export const AmenityBadge: React.FC<AmenityBadgeProps> = ({ type, size = 'sm' }) => {
+  const { t } = useI18n();
   const configs = {
-    covered: { icon: Warehouse, label: 'Techado', color: 'bg-blue-100 text-blue-700 border-blue-200' },
-    security: { icon: ShieldCheck, label: 'CCTV 24hs', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
-    ev: { icon: Zap, label: 'Carga EV', color: 'bg-amber-100 text-orange-700 border-amber-200' },
-    disabled: { icon: Accessibility, label: 'Accesible', color: 'bg-violet-100 text-violet-700 border-violet-200' },
-    '24hours': { icon: Clock, label: '24 Horas', color: 'bg-indigo-100 text-indigo-700 border-indigo-200' },
-    wash: { icon: Droplets, label: 'Lavadero', color: 'bg-cyan-100 text-cyan-700 border-cyan-200' },
-    valet: { icon: KeyRound, label: 'Valet Parking', color: 'bg-rose-100 text-rose-700 border-rose-200' },
+    covered: { icon: Warehouse, label: t('badge.covered'), color: 'bg-blue-100 text-blue-700 border-blue-200' },
+    security: { icon: ShieldCheck, label: t('badge.security'), color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
+    ev: { icon: Zap, label: t('badge.ev'), color: 'bg-amber-100 text-orange-700 border-amber-200' },
+    disabled: { icon: Accessibility, label: t('badge.disabled'), color: 'bg-violet-100 text-violet-700 border-violet-200' },
+    '24hours': { icon: Clock, label: t('badge.h24'), color: 'bg-indigo-100 text-indigo-700 border-indigo-200' },
+    wash: { icon: Droplets, label: t('badge.wash'), color: 'bg-cyan-100 text-cyan-700 border-cyan-200' },
+    valet: { icon: KeyRound, label: t('badge.valet'), color: 'bg-rose-100 text-rose-700 border-rose-200' },
   };
 
   const item = configs[type];
