@@ -95,3 +95,9 @@
   .pkg-body h2 { font-size: 22px; }
   .pkg-opts.two { flex-direction: column; }
 }
+
+/* "ParkIA está eligiendo tu lugar…" mientras Gemini escribe los motivos. */
+.pkg-ai-choosing { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 160px; padding: 24px; border-radius: 20px; border: 1px dashed rgba(var(--pk-acc-rgb), .45); background: rgba(var(--pk-acc-rgb), .06); color: var(--pk-tx); font-weight: 700; font-size: 16px; text-align: center; }
+.pkg-ai-choosing-ic { display: inline-block; animation: pkgSpark 1.2s ease-in-out infinite; }
+@keyframes pkgSpark { 0%, 100% { transform: scale(1) rotate(0); opacity: .7; } 50% { transform: scale(1.25) rotate(15deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pkg-ai-choosing-ic { animation: none; } }

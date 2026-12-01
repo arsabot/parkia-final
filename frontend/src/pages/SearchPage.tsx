@@ -19,6 +19,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { BookingModal } from '../components/reservations/BookingModal';
 import { Pagination } from '../components/common/Pagination';
 import { GuidedMatchModal } from '../components/parking/GuidedMatchModal';
+import { getMatchReasons } from '../services/matchReasonsService';
 import { AMENITIES, applyMatching, prefsFromFilters, prefsFromSearch, prefsToSearch, type MatchPrefs, type MatchedParking } from '../utils/matching';
 import '../components/parking/guidedMatch.css';
 import { useTheme } from '../context/ThemeContext';
@@ -51,7 +52,7 @@ const filtersFromPrefs = (prefs: MatchPrefs): SearchFilters => ({
 export const SearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { isDark } = useTheme();
-  const { t, locale } = useI18n();
+  const { t, locale, lang } = useI18n();
   // El buscador que se escribe solo arranca con "¿A dónde vas?" en el idioma elegido.
   const whereToRef = useRef(t('search.whereTo'));
   useEffect(() => {
@@ -143,13 +144,42 @@ export const SearchPage: React.FC = () => {
     }));
   }, [displayed, filters.vehicle_type]);
 
+  // Matching con Gemini: con las respuestas de "Encontrá tu lugar ideal", los mejores candidatos (con lugar)
+  // van al backend y Gemini escribe una frase por cada uno. Mientras tanto se muestra
+  // "ParkIA está eligiendo tu lugar…". Si no responde a tiempo, quedan los motivos del algoritmo.
+  const [aiReasons, setAiReasons] = useState<Record<number, string>>({});
+  const [aiChoosing, setAiChoosing] = useState(false);
+  const aiCandidates = useMemo(
+    () => (matchPrefs ? (displayed.filter((p) => 'match_score' in p && (p.available_spaces ?? 0) > 0) as MatchedParking[]).slice(0, 4) : []),
+    [displayed, matchPrefs]
+  );
+  const aiKey = matchPrefs && !loading ? `${JSON.stringify(matchPrefs)}|${lang}|${aiCandidates.map((p) => p.id).join(',')}` : '';
+  useEffect(() => {
+    if (!aiKey || !matchPrefs) {
+      setAiReasons({});
+      setAiChoosing(false);
+      return;
+    }
+    let alive = true;
+    setAiChoosing(true);
+    getMatchReasons(matchPrefs, aiCandidates, lang).then((r) => {
+      if (!alive) return;
+      setAiReasons(r);
+      setAiChoosing(false);
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiKey]);
+
   const aiPick = useMemo(() => {
     if (filters.sort_by !== 'recommended' || currentPage !== 1) return null;
     const top = displayed.find((p) => (p.available_spaces ?? 0) > 0);
     if (!top) return null;
     const reasons = 'match_reasons' in top ? top.match_reasons.filter((r) => !r.startsWith('Completo')) : [];
-    return { id: top.id, reason: reasons[0] ?? '' };
-  }, [displayed, filters.sort_by, currentPage]);
+    return { id: top.id, reason: aiReasons[top.id] ?? reasons[0] ?? '' };
+  }, [displayed, filters.sort_by, currentPage, aiReasons]);
 
   const paginatedParkings = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
@@ -453,7 +483,12 @@ export const SearchPage: React.FC = () => {
                 </div>
               </div>
             )}
-            {loading ? (
+            {!loading && aiChoosing ? (
+              <div className="pkg-ai-choosing" role="status" aria-live="polite">
+                <span className="pkg-ai-choosing-ic" aria-hidden="true">✨</span>
+                {t('search.aiChoosing')}
+              </div>
+            ) : loading ? (
               <>
                 <ParkingCardSkeleton />
                 <ParkingCardSkeleton />
@@ -475,7 +510,7 @@ export const SearchPage: React.FC = () => {
                     key={p.id}
                     parking={p}
                     matchScore={matchPrefs && 'match_score' in p ? p.match_score : undefined}
-                    matchReasons={matchPrefs && 'match_reasons' in p ? p.match_reasons : undefined}
+                    matchReasons={matchPrefs && 'match_reasons' in p ? (aiReasons[p.id] && aiPick?.id !== p.id ? [aiReasons[p.id], ...p.match_reasons.slice(0, 2)] : p.match_reasons) : undefined}
                     aiPick={aiPick?.id === p.id ? aiPick.reason : undefined}
                     vehicleType={filters.vehicle_type}
                     isSelected={p.id === selectedParkingId}

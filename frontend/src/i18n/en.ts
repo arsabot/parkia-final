@@ -279,6 +279,7 @@ export const en: DeepStrings<Dict> = {
     resetFilters: "Reset filters",
     yourDestination: "Your destination: {d}",
     aiPickFallback: "Best mix of price, distance and free spots",
+    aiChoosing: "ParkIA is choosing your spot…",
   },
   filters: {
     title: "Filters & sorting",

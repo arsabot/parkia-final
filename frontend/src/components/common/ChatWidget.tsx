@@ -13,6 +13,7 @@ import {
 } from '../../services/aiRecommendationService';
 import { assistantService } from '../../services/assistantService';
 import type { AssistantCard, AssistantMessage, AssistantReservationCard } from '../../services/assistantService';
+import { getMatchReasons } from '../../services/matchReasonsService';
 import { businessSummaryService, type BusinessReservation, type BusinessSummary } from '../../services/businessSummaryService';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
 import { refreshGreenPoints } from '../../hooks/useGreenPoints';
@@ -716,10 +717,15 @@ export function ChatWidget() {
       if (!list.length) {
         return bot(L('Ningún estacionamiento cumple con todo lo que pediste. Probá subir el precio máximo, la distancia o sacar algún requisito.', 'No parking lot matches everything you asked for. Try a higher max price, a longer distance or fewer requirements.'), [MATCH, 'Menú']);
       }
+      // Gemini escribe por qué conviene cada uno (si no responde a tiempo, quedan los motivos del algoritmo).
+      bot(L('ParkIA está eligiendo tu lugar…', 'ParkIA is choosing your spot…'), []);
+      const g = gen.current;
+      const aiWhy = await getMatchReasons(prefs, list.slice(0, 3), LANG);
+      if (g !== gen.current) return;
       const cards = list
         .slice(0, 3)
         .map((p, i) => {
-          const why = p.match_reasons.filter((r) => !r.includes('de tu destino')).slice(0, 2).map((r) => translateReason(r, (k, v) => translate(LANG, k, v))).join(' · ');
+          const why = aiWhy[p.id] ?? p.match_reasons.filter((r) => !r.includes('de tu destino')).slice(0, 2).map((r) => translateReason(r, (k, v) => translate(LANG, k, v))).join(' · ');
           const dist = p.distance_km != null ? ` · ${L('a', '')} ${p.distance_km < 1 ? Math.round(p.distance_km * 1000) + ' m' : p.distance_km.toFixed(1) + ' km'}${L('', ' away')}` : '';
           return `<div class="card"><div class="row"><b>${i === 0 ? L('Mejor opción: ', 'Best option: ') : ''}${esc(p.name)}</b><b>${p.match_score}% match</b></div><span style="display:block">${money(Number(p.price_per_hour))}/h · ${esc(p.address)}${dist}</span>${why ? `<span style="display:block;margin-top:3px">${esc(why)}</span>` : ''}</div>`;
         })

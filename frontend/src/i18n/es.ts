@@ -275,6 +275,7 @@ export const es = {
     resetFilters: "Restablecer filtros",
     yourDestination: "Tu destino: {d}",
     aiPickFallback: "Mejor combinación de precio, distancia y lugares libres",
+    aiChoosing: "ParkIA está eligiendo tu lugar…",
   },
   filters: {
     title: "Filtros y Orden",
