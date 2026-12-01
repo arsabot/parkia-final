@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../../i18n/core';
 
 /**
  * Cartel con el Símbolo Internacional de Accesibilidad: cuadrado con borde
@@ -97,6 +98,7 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
   gridClassName = 'grid-cols-4 sm:grid-cols-5 md:grid-cols-6',
   showFloor = true,
 }) => {
+  const { t } = useI18n();
   const hasAccessibleSpaces = spaces.some(isAccessibleSpace);
 
   return (
@@ -104,7 +106,7 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
       <div
         className={`grid gap-1.5 sm:gap-2 w-full min-w-0 p-2 sm:p-2.5 rounded-2xl border bg-plaza-fondo border-plaza-borde ${gridClassName}`}
         role="group"
-        aria-label="Selección de plaza"
+        aria-label={t('space.groupAria')}
       >
         {spaces.map((s) => {
           const isSelected = selectedId === s.id;
@@ -114,14 +116,14 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
           const isRestricted = isFree && isAccessible && !hasPermit;
 
           const stateLabel = isSelected
-            ? 'seleccionada y protegida'
+            ? t('space.stSelected')
             : isLockedOther
-            ? 'bloqueada temporalmente por otro usuario'
+            ? t('space.stLocked')
             : isRestricted
-            ? 'solo para personas con credencial de discapacidad'
+            ? t('space.stRestricted')
             : isFree
-            ? 'disponible'
-            : 'no disponible';
+            ? t('space.stFree')
+            : t('space.stBusy');
 
           return (
             <button
@@ -141,12 +143,12 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
               }}
               title={
                 isLockedOther
-                  ? 'Esta plaza acaba de ser seleccionada por otro usuario. Elegí otra plaza disponible.'
+                  ? t('space.titleLocked')
                   : isRestricted
-                  ? 'Plaza accesible: solo para personas con credencial de discapacidad verificada'
+                  ? t('space.titleRestricted')
                   : undefined
               }
-              aria-label={`Plaza ${s.code}${isAccessible ? ' accesible' : ''}, ${s.floor}, ${stateLabel}`}
+              aria-label={t('space.aria', { code: s.code, acc: isAccessible ? t('space.accSuffix') : '', floor: s.floor ? `, ${s.floor}` : '', state: stateLabel })}
               aria-pressed={isSelected}
               className={`relative py-2 px-1 min-h-[44px] rounded-xl text-xs font-bold transition-all text-center flex flex-col items-center justify-center cursor-pointer touch-manipulation select-none ${
                 isSelected && isAccessible
@@ -190,14 +192,14 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
                       figura={isSelected ? 'text-plaza-accesible-elegida' : 'text-plaza-simbolo-figura'}
                     />
                   )}
-                  {showFloor && !isLockedOther && (
+                  {showFloor && !isLockedOther && s.floor && (
                     <span className="text-[9px] opacity-80 font-normal">
                       {s.floor === 'Planta Baja' ? 'PB' : 'P1'}
                     </span>
                   )}
                   {isLockedOther && (
                     <span className="text-[8px] font-extrabold uppercase tracking-tight text-amber-800 dark:text-amber-300">
-                      Ocupando
+                      {t('space.taking')}
                     </span>
                   )}
                 </span>
@@ -208,27 +210,27 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
       </div>
 
       {/* Qué significa cada color: una fila por color, con un ejemplo de la plaza y su explicación */}
-      <div className="mt-3 space-y-1.5" aria-label="Qué significa cada color">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-plaza-leyenda">¿Qué significa cada color?</p>
+      <div className="mt-3 space-y-1.5" aria-label={t('space.legendAria')}>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-plaza-leyenda">{t('space.legend')}</p>
         <LegendRow
           sample={<span className="w-7 h-6 rounded-md bg-plaza border-2 border-plaza-libre-borde" />}
-          title="Libre"
-          detail="Disponible para reservar"
+          title={t('space.free')}
+          detail={t('space.freeD')}
         />
         <LegendRow
           sample={<span className="w-7 h-6 rounded-md bg-amber-100 dark:bg-amber-900/60 border-2 border-amber-400 flex items-center justify-center text-[9px] font-bold text-amber-900 dark:text-amber-200">A2</span>}
-          title="Bloqueada"
-          detail="Seleccionada temporalmente por otro usuario"
+          title={t('space.locked')}
+          detail={t('space.lockedD')}
         />
         <LegendRow
           sample={<span className="w-7 h-6 rounded-md bg-plaza-ocupada flex items-center justify-center text-[9px] font-bold text-plaza-ocupada-texto line-through">A4</span>}
-          title="No disponible"
-          detail="Ocupada o en mantenimiento"
+          title={t('space.busy')}
+          detail={t('space.busyD')}
         />
         <LegendRow
           sample={<span className="w-7 h-6 rounded-md bg-plaza-elegida border-b-[3px] border-plaza-franja" />}
-          title="Tu plaza"
-          detail="Protegida durante tu reserva"
+          title={t('space.yours')}
+          detail={t('space.yoursD')}
         />
         {hasAccessibleSpaces && (
           <LegendRow
@@ -237,8 +239,8 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
                 <AccessibleSign className="w-4 h-4" fondo="text-plaza-simbolo" figura="text-plaza-simbolo-figura" />
               </span>
             }
-            title="Accesible"
-            detail={hasPermit ? 'Para personas con discapacidad. Podés elegirla' : 'Solo para personas con credencial de discapacidad verificada'}
+            title={t('space.acc')}
+            detail={hasPermit ? t('space.accDPermit') : t('space.accDNoPermit')}
           />
         )}
         {hasAccessibleSpaces && hasPermit && (
@@ -248,8 +250,8 @@ export const SpaceGrid: React.FC<SpaceGridProps> = ({
                 <AccessibleSign className="w-4 h-4" fondo="text-plaza-accesible-elegida-texto" figura="text-plaza-accesible-elegida" />
               </span>
             }
-            title="Tu plaza accesible"
-            detail="Elegiste un lugar accesible"
+            title={t('space.yoursAcc')}
+            detail={t('space.yoursAccD')}
           />
         )}
       </div>

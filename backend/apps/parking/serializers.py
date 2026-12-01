@@ -27,6 +27,8 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
 class ParkingListSerializer(serializers.ModelSerializer):
     available_spaces = serializers.IntegerField(source='available_spaces_count', read_only=True)
     total_spaces = serializers.IntegerField(source='total_spaces_count', read_only=True)
+    available_moto_spaces = serializers.IntegerField(read_only=True)
+    available_bike_spaces = serializers.IntegerField(read_only=True)
     occupancy_rate = serializers.FloatField(read_only=True)
     is_favorite = serializers.SerializerMethodField()
     owner_id = serializers.IntegerField(source='owner.id', read_only=True, allow_null=True)
@@ -49,6 +51,8 @@ class ParkingListSerializer(serializers.ModelSerializer):
             'owner_name',
             'price_per_hour',
             'price_per_day',
+            'price_per_hour_moto',
+            'price_per_hour_bike',
             'opening_time',
             'closing_time',
             'is_24_hours',
@@ -65,6 +69,8 @@ class ParkingListSerializer(serializers.ModelSerializer):
             'image_url',
             'available_spaces',
             'total_spaces',
+            'available_moto_spaces',
+            'available_bike_spaces',
             'occupancy_rate',
             'is_favorite',
         ]

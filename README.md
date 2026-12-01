@@ -164,48 +164,7 @@ python manage.py test apps.green_points
   1. **Ambiente**: Reforestación nativa en Argentina (ONGs: *PlantArg*, *Plantarse*).
   2. **Inclusión**: Accesibilidad universal para personas con discapacidad visual, auditiva e intelectual (ONGs: *Fundación Rumbos*, *Acceso Ya*, *Fundación TINC*).
 
-> Para más detalles técnicos, fórmulas y flujos, consultar [docs/green-points-tecnico.md](file:///C:/Users/PC/Desktop/carpeta%205/parkia-final/docs/green-points-tecnico.md).
-
----
-
-## 7.1 Despliegue Serverless en Cloudflare Pages + Supabase (Sin Django)
-
-Cuando el frontend se despliega en **Cloudflare Pages** (`https://parkia.pages.dev`), toda la plataforma —incluidas reservas, bloqueos en tiempo real, pagos simulados y **Park for Good (Green Points)**— funciona 100% contra **Supabase**, sin depender de Django ni de `127.0.0.1`.
-
-### A. Ejecutar las migraciones SQL en Supabase
-En el **SQL Editor** de tu proyecto en [supabase.com](https://supabase.com), ejecutá en orden:
-1. [`supabase/schema_and_seed.sql`](./supabase/schema_and_seed.sql) — Esquema base y datos iniciales.
-2. [`supabase/migrations/20261113_space_locking_system.sql`](./supabase/migrations/20261113_space_locking_system.sql) — Bloqueo de plazas en tiempo real (`space_locks` y Realtime).
-3. [`supabase/migrations/20261129_park_for_good_green_points.sql`](./supabase/migrations/20261129_park_for_good_green_points.sql) — Tablas `green_points_config`, `green_point_ledger`, `green_points_discounts`, políticas RLS, vista `v_user_green_points_summary` y funciones RPC transaccionales.
-
-### B. Configurar variables en Cloudflare Pages
-1. Ingresá al panel de **Cloudflare Dashboard** → **Workers & Pages** → tu proyecto (`parkia`).
-2. Andá a **Settings** → **Variables and Secrets** (o **Environment variables**).
-3. Agregá las siguientes variables tanto para **Production** como para **Preview**:
-   ```env
-   VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
-   VITE_SUPABASE_ANON_KEY=tu-anon-key-publica
-   ```
-   *(No definas `VITE_API_URL` apuntando a `127.0.0.1`: cuando `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` están configuradas, `isSupabaseConfigured()` enruta automáticamente todas las operaciones a Supabase).*
-4. Hacé clic en **Save** y luego ejecutá un nuevo deploy (desde el dashboard con **Retry deployment** o localmente desde `frontend/` con `npm run deploy`).
-
-> Para probar el modo Supabase en desarrollo local antes de subirlo, copiá `frontend/.env.example` a `frontend/.env`, completá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`, y ejecutá `npm run dev` dentro de `frontend/`.
-
-### C. Cómo probar Park for Good (Green Points) paso a paso
-1. **Verificar configuración en Supabase:** en **Table Editor** → `green_points_config` comprobá la fila `id = 1` (`points_per_reservation = 10`, `km_saved_per_reservation = 5.00`, `co2_saved_kg_per_reservation = 1.00`, `redemption_threshold = 100`, `discount_percent = 10.00`, `parkia_commission_percent = 15.00`, `environment_cause_share_percent = 5.00`, `inclusion_cause_share_percent = 5.00`).
-2. **Consultar saldo, impacto y causas:** entrá a `https://parkia.pages.dev/login`, iniciá sesión con **Demo Conductor** (`conductor@parkia.com`) y navegá a **Mis Reservas** (`/my-reservations`). En la tarjeta **Tus Green Points e Impacto** verás el saldo actual, el mensaje *"Te faltan X puntos para tu próximo 10% de descuento"*, `CO₂ No Emitido`, `Distancia Ahorrada`, el **Historial** y los montos en **Ambiente** e **Inclusión**.
-3. **Acreditar puntos con Check-in + Check-out (y validar anti-duplicado):**
-   - Creá una reserva nueva como Conductor en cualquier estacionamiento (`/search` → detalle → elegí plaza y confirmá).
-   - Iniciá sesión como Administrador/Operador, entrá al control de garita (`/admin/gate`), validá el código QR o hacé **Check-in** sobre esa reserva, y luego **Check-out** para finalizarla.
-   - Volvé a `/my-reservations` como Conductor: verás el badge **`Check-in validado • +10 Green Points`** en la reserva y **+10 puntos / +5 km / +1 kg CO₂** acreditados una sola vez (repetir el cierre o sincronización no vuelve a sumar).
-   - Si intentás hacer **Check-in** sobre una reserva cancelada, Supabase lo rechaza con error.
-4. **Probar el descuento automático del 10% (con ≥ 100 puntos):**
-   - Asegurá que el usuario tenga al menos `100` puntos (completando reservas con check-in o insertando un ajuste de prueba en `green_point_ledger` para ese `user_id`).
-   - Entrá al detalle de un estacionamiento (`/parking/:id`): antes de confirmar verás en el resumen el bloque **`Descuento Green Points (10%)`** con el monto descontado y la aclaración de que **Parkia absorbe el descuento** (el dueño conserva el 85% sobre el precio original en `green_points_discounts`).
-   - Confirmá la reserva: el precio final guardado en `reservations` tiene el 10% descontado y el saldo en `green_point_ledger` baja `100` puntos.
-5. **Probar cancelación y reembolso:**
-   - Cancelá la reserva con descuento desde **Mis Reservas**: se procesa el reembolso y los `100` puntos se reintegran (`restored`) automáticamente.
-   - Si cancelás o reembolsás una reserva que ya había sumado puntos, los puntos se descuentan (`refunded`) sin dejar nunca el saldo en negativo.
+> Para más detalles técnicos, fórmulas y flujos, consultar [docs/green-points-tecnico.md](file:///c:/Users/PC/Desktop/parkia%204/docs/green-points-tecnico.md).
 
 ---
 

@@ -176,3 +176,32 @@ class UserRole(models.Model):
 
     def __str__(self):
         return f"{self.user.email} → {self.role.code}"
+
+
+class Vehicle(models.Model):
+    """Vehículos guardados por el conductor para elegirlos al reservar."""
+
+    class Type(models.TextChoices):
+        CAR = 'car', 'Auto'
+        SUV = 'suv', 'Camioneta / SUV'
+        EV = 'ev', 'Eléctrico'
+        MOTO = 'moto', 'Moto'
+        BIKE = 'bike', 'Bicicleta'
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='vehicles')
+    vehicle_type = models.CharField('Tipo', max_length=10, choices=Type.choices, default=Type.CAR)
+    model = models.CharField('Marca / modelo', max_length=100, blank=True)
+    plate = models.CharField('Patente', max_length=20, blank=True)
+    is_default = models.BooleanField('Principal', default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Vehículo'
+        verbose_name_plural = 'Vehículos'
+        ordering = ['-is_default', 'created_at']
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'plate'], condition=~models.Q(plate=''), name='unique_vehicle_plate_per_user'),
+        ]
+
+    def __str__(self):
+        return f"{self.get_vehicle_type_display()} {self.plate or '(sin patente)'} · {self.model}"

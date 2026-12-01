@@ -1026,42 +1026,6 @@
   }
 }
 
-:where(.pkc-root) a {
-  color: var(--acc2, #D9F99D)
-}
-
-:where(.pkc-root) a:hover {
-  color: var(--tx, #FFFFFF)
-}
-
-.pkc-root button:focus-visible,
-.pkc-root input:focus-visible {
-  outline: 3px solid var(--acc, #A3E635);
-  outline-offset: 3px
-}
-
-.pkc-in {
-  width: 100%;
-  box-sizing: border-box;
-  background: var(--card2, #0B1120);
-  border: 1.5px solid var(--line, #1F2A40);
-  border-radius: 12px;
-  padding: 13px 14px;
-  color: var(--tx, #FFFFFF);
-  font: 500 16px 'Albert Sans', sans-serif;
-  transition: border-color .2s, box-shadow .2s
-}
-
-.pkc-in::placeholder {
-  color: var(--tx3, #5D6B84)
-}
-
-.pkc-in:focus {
-  outline: none;
-  border-color: var(--acc, #A3E635);
-  box-shadow: 0 0 0 4px rgba(var(--acc-rgb, 163, 230, 53), .15)
-}
-
 @keyframes pkcRingBl {
   0% {
     box-shadow: 0 0 0 0 rgba(59, 130, 246, .6)
@@ -1235,8 +1199,8 @@
 
 /* ---- Páginas a pantalla completa al hacer scroll ---- */
 .pk-page {
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: calc(100vh - 74px);
+  min-height: calc(100svh - 74px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1247,7 +1211,7 @@
 .pk-snap,
 .pk-hero {
   scroll-snap-align: start;
-  scroll-margin-top: 0
+  scroll-margin-top: 74px
 }
 
 html.pk-snapping {
@@ -1255,7 +1219,7 @@ html.pk-snapping {
 }
 
 .pk-sec[id] {
-  scroll-margin-top: 0
+  scroll-margin-top: 74px
 }
 
 @media (max-width:760px) {
@@ -1315,7 +1279,7 @@ html.pk-snapping {
   filter: drop-shadow(0 0 18px rgba(56, 189, 248, .65))
 }
 
-.pk-root.pk-light footer {
+.pk-root.pk-light > footer {
   --tx: #FFFFFF;
   --tx2: #B4BECF;
   --tx3: #8A96AB;
@@ -1547,6 +1511,16 @@ html.pk-snapping {
   width: 28px;
   border-radius: 6px;
   background: var(--acc, #A3E635)
+}
+
+/* Celular: favoritos de las tarjetas con 44 px. */
+@media (max-width: 640px) { .pk-fav-btn { width: 44px !important; height: 44px !important; } }
+
+/* Celular: el punto se ve igual pero el área para tocarlo mide 44 px (borde transparente). */
+@media (max-width: 640px) {
+  .pk-cf-dots { gap: 0; }
+  .pk-cf-dots button { box-sizing: content-box; border: 17px solid transparent; background-clip: padding-box; }
+  .pk-cf-dots button.on { border-left-width: 8px; border-right-width: 8px; }
 }
 
 .pk-light .pk-cf-arrow {

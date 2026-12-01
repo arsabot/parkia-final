@@ -1,5 +1,6 @@
 import React from 'react';
 import { PaymentMethod } from './PaymentCheckoutModal';
+import { useI18n } from '../../i18n/core';
 
 interface PaymentMethodSelectorProps {
   selectedMethod: PaymentMethod;
@@ -10,17 +11,18 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
   selectedMethod,
   onSelectMethod,
 }) => {
+  const { t } = useI18n();
   const methods: Array<{ id: PaymentMethod; label: string }> = [
     { id: 'Mercado Pago', label: 'Mercado Pago' },
-    { id: 'MODO / Ualá', label: 'MODO o Ualá' },
-    { id: 'Tarjeta Débito/Crédito', label: 'Tarjeta de débito o crédito' },
-    { id: 'Efectivo', label: 'Efectivo (Rapipago o Pago Fácil)' },
+    { id: 'MODO / Ualá', label: t('pay.modoUala') },
+    { id: 'Tarjeta Débito/Crédito', label: t('pay.card') },
+    { id: 'Efectivo', label: t('pay.cash') },
   ];
 
   return (
     <div className="space-y-2">
       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-        Medio de pago
+        {t('pay.method')}
       </label>
 
       <div className="space-y-2">
@@ -53,7 +55,7 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
 
               {m.id === 'Mercado Pago' && (
                 <span className="text-[11px] font-bold text-[#009EE3] bg-[#009EE3]/10 px-2 py-0.5 rounded-md">
-                  Recomendado
+                  {t('pay.recommended')}
                 </span>
               )}
             </div>

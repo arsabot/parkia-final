@@ -15,13 +15,14 @@ export default {
           blue: '#1E5AA8',        // Azul
           lime: '#A3E635',        // Verde lima
           black: '#0B0B0B',       // Negro
-          page: '#F5F7FA',        // Fondo (modo claro)
+          page: '#F4F7FC',        // Fondo (modo claro)
           line: '#D1D5DB',        // Bordes (modo claro)
           muted: '#F1F5F9',       // Chips / ocupado (modo claro)
-          'page-dark': '#0B1120', // Fondo (modo oscuro)
-          'card-dark': '#111A2E', // Tarjetas (modo oscuro)
-          'line-dark': '#26324A', // Bordes (modo oscuro)
-          'muted-dark': '#1E293B',// Chips / ocupado (modo oscuro)
+          // Superficies oscuras = las de la landing (styles/pk-theme.css)
+          'page-dark': '#05080F', // Fondo (modo oscuro)
+          'card-dark': '#0F1626', // Tarjetas (modo oscuro)
+          'line-dark': '#1F2A40', // Bordes (modo oscuro)
+          'muted-dark': '#16203A',// Chips / ocupado (modo oscuro)
         },
         // Colores del selector de plazas: salen de src/styles/parkia-colores.css
         // (cambian solos entre modo claro y oscuro)
@@ -46,31 +47,32 @@ export default {
           'simbolo-figura': 'rgb(var(--parkia-simbolo-figura) / <alpha-value>)',
           leyenda: 'rgb(var(--parkia-leyenda) / <alpha-value>)',
         },
+        // Acento de la landing: azul en modo claro y lima en modo oscuro (variables en styles/pk-theme.css).
         brand: {
-          50: '#f0f6fa',
-          100: '#e1eef4',
-          200: '#c5ddea',
-          300: '#98c2d9',
-          400: '#5c9ec0',
-          500: '#2D7A9E', // Teal / Azul Cerceta
-          600: '#236585',
-          700: '#1e526d',
-          800: '#1d455b',
-          900: '#1c3b4d',
-          950: '#1A2B42', // Azul Marino Oscuro
+          50: 'rgb(var(--pk-brand-50) / <alpha-value>)',
+          100: 'rgb(var(--pk-brand-100) / <alpha-value>)',
+          200: 'rgb(var(--pk-brand-200) / <alpha-value>)',
+          300: 'rgb(var(--pk-brand-300) / <alpha-value>)',
+          400: 'rgb(var(--pk-brand-400) / <alpha-value>)',
+          500: 'rgb(var(--pk-brand-500) / <alpha-value>)',
+          600: 'rgb(var(--pk-brand-600) / <alpha-value>)',
+          700: 'rgb(var(--pk-brand-700) / <alpha-value>)',
+          800: 'rgb(var(--pk-brand-800) / <alpha-value>)',
+          900: 'rgb(var(--pk-brand-900) / <alpha-value>)',
+          950: 'rgb(var(--pk-brand-950) / <alpha-value>)',
         },
         navy: {
-          50: '#f4f6f9',
-          100: '#e8edf3',
-          200: '#cad5e3',
-          300: '#9cb3cc',
-          400: '#678cb1',
-          500: '#436d97',
-          600: '#32557b',
-          700: '#284464',
-          800: '#233b54',
-          900: '#1A2B42', // Color principal Azul Marino Oscuro
-          950: '#101c2b',
+          50: '#F4F7FC',
+          100: '#E3EAF5',
+          200: '#C9D4E6',
+          300: '#9AA6BA',
+          400: '#7E8AA0',
+          500: '#4B5A75',
+          600: '#334155',
+          700: '#1F2A40',
+          800: '#111A2C',
+          900: '#0B1220', // Texto principal de la landing
+          950: '#05080F',
         },
         emerald: {
           50: '#eefcf5',
@@ -98,20 +100,21 @@ export default {
           900: '#1d3a4c',
           950: '#0f2532',
         },
+        // Grises azulados de la landing (antes eran grises verdosos).
         slate: {
-          50: '#F9FAFA',  // Blanco Roto de fondo
-          100: '#f1f4f5',
-          200: '#e2e7e8',
-          300: '#ccd4d6',
-          400: '#a3b1b5',
-          500: '#7A8B8F', // Gris Pizarra secundario
-          600: '#5e6f73',
-          700: '#4c5a5d',
-          800: '#3f4a4d',
-          900: '#242e31',
-          950: '#141b1c',
+          50: '#F4F7FC',
+          100: '#EDF2F9',
+          200: '#E2E8F0',
+          300: '#CBD5E1',
+          400: '#9AA6BA',
+          500: '#7E8AA0',
+          600: '#475569',
+          700: '#334155',
+          800: '#1A2438',
+          900: '#0F1626',
+          950: '#05080F',
         },
-        offwhite: '#F9FAFA',
+        offwhite: '#F4F7FC',
       },
       fontFamily: {
         sans: ['Albert Sans', 'system-ui', 'sans-serif'],

@@ -1,6 +1,20 @@
 from django.db import models
 from django.conf import settings
 
+# Tipos de vehículo que maneja la reserva y qué plazas puede usar cada uno.
+VEHICLE_TYPES = ('car', 'suv', 'ev', 'moto', 'bike')
+TWO_WHEEL_SPACE_TYPES = ('moto', 'bike')
+TWO_WHEEL_VEHICLES = ('moto', 'bike')
+
+
+def space_types_for(vehicle_type):
+    """Plazas compatibles: moto y bici tienen las suyas; los autos usan el resto."""
+    if vehicle_type == 'moto':
+        return ['moto']
+    if vehicle_type == 'bike':
+        return ['bike']
+    return ['standard', 'large', 'ev', 'disabled']
+
 
 class Parking(models.Model):
     name = models.CharField('Nombre del estacionamiento', max_length=200)
@@ -24,6 +38,8 @@ class Parking(models.Model):
     # Pricing & Hours
     price_per_hour = models.DecimalField('Precio por hora ($)', max_digits=10, decimal_places=2)
     price_per_day = models.DecimalField('Precio por estadía/día ($)', max_digits=10, decimal_places=2, null=True, blank=True)
+    price_per_hour_moto = models.DecimalField('Precio por hora moto ($)', max_digits=10, decimal_places=2, null=True, blank=True)
+    price_per_hour_bike = models.DecimalField('Precio por hora bicicleta ($)', max_digits=10, decimal_places=2, null=True, blank=True)
     opening_time = models.TimeField('Hora de apertura', default='07:00:00')
     closing_time = models.TimeField('Hora de cierre', default='23:00:00')
     is_24_hours = models.BooleanField('Abierto 24 Horas', default=False)
@@ -57,13 +73,33 @@ class Parking(models.Model):
     def __str__(self):
         return f"{self.name} - {self.address} (${self.price_per_hour}/h)"
 
+    def hourly_price_for(self, space_type):
+        """Precio por hora según el tipo de plaza (moto y bici tienen el suyo; si falta, se usa el general)."""
+        if space_type == 'moto' and self.price_per_hour_moto is not None:
+            return self.price_per_hour_moto
+        if space_type == 'bike' and self.price_per_hour_bike is not None:
+            return self.price_per_hour_bike
+        return self.price_per_hour
+
+    def hourly_price_for_vehicle(self, vehicle_type):
+        return self.hourly_price_for(space_types_for(vehicle_type)[0])
+
     @property
     def available_spaces_count(self):
-        return self.spaces.filter(status=ParkingSpace.Status.AVAILABLE).count()
+        # "Lugares libres" son plazas de auto; las de moto y bici se cuentan aparte.
+        return self.spaces.filter(status=ParkingSpace.Status.AVAILABLE).exclude(space_type__in=TWO_WHEEL_SPACE_TYPES).count()
 
     @property
     def total_spaces_count(self):
-        return self.spaces.count() or self.capacity
+        return self.spaces.exclude(space_type__in=TWO_WHEEL_SPACE_TYPES).count() or self.capacity
+
+    @property
+    def available_moto_spaces(self):
+        return self.spaces.filter(status=ParkingSpace.Status.AVAILABLE, space_type='moto').count()
+
+    @property
+    def available_bike_spaces(self):
+        return self.spaces.filter(status=ParkingSpace.Status.AVAILABLE, space_type='bike').count()
 
     @property
     def occupancy_rate(self):
@@ -89,6 +125,8 @@ class ParkingSpace(models.Model):
         DISABLED = 'disabled', 'Accesible'
         EV = 'ev', 'Eléctrico'
         LARGE = 'large', 'Camioneta / Grande'
+        MOTO = 'moto', 'Moto'
+        BIKE = 'bike', 'Bicicleta'
 
     parking = models.ForeignKey(Parking, on_delete=models.CASCADE, related_name='spaces')
     code = models.CharField('Código de espacio', max_length=20)  # e.g. A01, B02

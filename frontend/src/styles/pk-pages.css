@@ -1,0 +1,27 @@
+/* Fase 9: ajustes compartidos para que las páginas internas (búsqueda, reservas, auth y admin)
+ * usen la misma paleta que la landing. Los colores salen de styles/pk-theme.css, así que
+ * cambian solos entre modo claro (acento azul) y oscuro (acento lima). */
+
+/* ---------- Gráficos (recharts) del panel admin ---------- */
+.pk-chart .recharts-cartesian-grid line { stroke: rgba(var(--pk-fg-rgb), .12); }
+.pk-chart .recharts-cartesian-axis-line,
+.pk-chart .recharts-cartesian-axis-tick-line { stroke: rgba(var(--pk-fg-rgb), .18); }
+.pk-chart .recharts-cartesian-axis-tick-value,
+.pk-chart .recharts-cartesian-axis-tick text { fill: var(--pk-tx3); }
+.pk-chart .recharts-area-curve { stroke: var(--pk-acc); }
+.pk-chart linearGradient stop { stop-color: var(--pk-acc); }
+.pk-chart .recharts-bar-rectangle .recharts-rectangle { fill: var(--pk-acc); }
+.pk-chart .recharts-tooltip-cursor { fill: rgba(var(--pk-acc-rgb), .08); stroke: rgba(var(--pk-acc-rgb), .35); }
+.pk-chart .recharts-active-dot circle { fill: var(--pk-acc); stroke: var(--pk-bg1); }
+.pk-chart .recharts-default-tooltip .recharts-tooltip-label { color: var(--pk-tx2); font-weight: 700; }
+
+/* ---------- Mapa (Leaflet) fuera del buscador: popups y controles con el tema oscuro ---------- */
+/* (el buscador ya tiene sus propios estilos en styles/search-page.css, que son más específicos) */
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip { background: var(--pk-card); color: var(--pk-tx); }
+html.dark .leaflet-popup-content-wrapper { border: 1px solid var(--pk-line); box-shadow: 0 12px 32px rgba(0, 0, 0, .42); }
+html.dark .leaflet-container a.leaflet-popup-close-button { color: var(--pk-tx2); }
+html.dark .leaflet-bar a { background-color: var(--pk-card); color: var(--pk-acc); border-bottom-color: var(--pk-line); }
+html.dark .leaflet-bar a:hover { background-color: var(--pk-card2); color: var(--pk-acc); }
+html.dark .leaflet-control-attribution { background: rgba(5, 8, 15, .72); color: var(--pk-tx3); }
+html.dark .leaflet-control-attribution a { color: var(--pk-tx2); }

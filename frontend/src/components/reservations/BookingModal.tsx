@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { 
   Calendar, 
   Clock, 
-  Car, 
   AlertCircle, 
   Info, 
   Layers, 
@@ -13,6 +12,8 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { Parking } from '../../types';
+import { useI18n } from '../../i18n/core';
+import { paymentLabel } from '../../i18n/payment';
 import { reservationService } from '../../services/reservationService';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -23,6 +24,10 @@ import { AccessibleSpotCard } from './AccessibleSpotCard';
 import { PaymentMethodSelector } from './PaymentMethodSelector';
 import { PaymentCheckoutModal, PaymentMethod } from './PaymentCheckoutModal';
 import { useSpaceLocksRealtime } from '../../hooks/useSpaceLocksRealtime';
+import { VehiclePicker } from './VehiclePicker';
+import { emptyVehicleDraft, saveDraftIfNeeded, type VehicleDraft } from './vehicleDraft';
+import { vehicleTypeKey } from '../vehicles/vehicleText';
+import { hourlyPriceForVehicle, normalizePlate } from '../../utils/vehicles';
 import confetti from 'canvas-confetti';
 
 interface BookingModalProps {
@@ -61,6 +66,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const { isAuthenticated, user } = useAuth();
   const hasPermit = Boolean(user?.roles?.includes('disabled'));
   const { toast, success, error } = useToast();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   // Stable session identifier for concurrency locks across reloads
@@ -72,8 +78,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [startTime, setStartTime] = useState<string>('10:00');
   const [endTime, setEndTime] = useState<string>('12:00');
   const [selectedSpaceId, setSelectedSpaceId] = useState<number | undefined>(undefined);
-  const [vehiclePlate, setVehiclePlate] = useState<string>('AA123BB');
-  const [vehicleModel, setVehicleModel] = useState<string>('Auto Particular');
+  // Vehículo elegido: define qué plazas se muestran y el precio por hora.
+  const [vehicle, setVehicle] = useState<VehicleDraft>(emptyVehicleDraft);
+  const isTwoWheel = vehicle.vehicle_type === 'moto' || vehicle.vehicle_type === 'bike';
   const [isAccessibleRequested, setIsAccessibleRequested] = useState<boolean>(hasPermit);
 
   // Temporary Lock & Concurrency State
@@ -99,7 +106,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     if (!isOpen) return;
     setValidationError(null);
     if (startTime >= endTime) {
-      setValidationError('La hora de salida debe ser posterior a la de entrada.');
+      setValidationError(t('booking.exitAfterEntry'));
       return;
     }
 
@@ -112,6 +119,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         end_time: endTime,
         session_id: sessionId,
         user_id: user?.id,
+        vehicle_type: vehicle.vehicle_type,
       });
 
       const spaces = res.spaces || [];
@@ -123,18 +131,18 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       if (selectedSpaceId) {
         const currentSpace = spaces.find((s: any) => s.id === selectedSpaceId);
         if (currentSpace && (currentSpace.is_locked_by_other || currentSpace.status === 'locked_by_other')) {
-          toast('La plaza seleccionada fue tomada por otro usuario. Por favor elige otra.', 'warning');
+          toast(t('booking.takenPickOther'), 'warning');
           setSelectedSpaceId(undefined);
           setActiveLockId(null);
           setLockExpiresAt(null);
         }
       }
     } catch (err: any) {
-      setValidationError(err.message || 'Error al comprobar disponibilidad');
+      setValidationError(err.message || t('booking.availError'));
     } finally {
       setIsCheckingAvailability(false);
     }
-  }, [isOpen, parking.id, date, startTime, endTime, sessionId, user?.id, selectedSpaceId, toast]);
+  }, [isOpen, parking.id, date, startTime, endTime, sessionId, user?.id, selectedSpaceId, toast, t, vehicle.vehicle_type]);
 
   // Supabase Realtime synchronization across all tabs and devices
   const { broadcastLockChange } = useSpaceLocksRealtime({
@@ -173,7 +181,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       setLockSecondsLeft(diff);
 
       if (diff === 0) {
-        toast('El tiempo de 5 minutos para completar la reserva ha expirado. La plaza fue liberada.', 'error');
+        toast(t('booking.expired5'), 'error');
         setActiveLockId(null);
         setLockExpiresAt(null);
         setSelectedSpaceId(undefined);
@@ -185,7 +193,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
     return () => clearInterval(interval);
-  }, [lockExpiresAt, activeLockId, broadcastLockChange, checkSlots, toast]);
+  }, [lockExpiresAt, activeLockId, broadcastLockChange, checkSlots, toast, t]);
 
   // Handle spot selection with atomic backend lock acquisition
   const handleSelectSpace = async (spaceId: number) => {
@@ -201,6 +209,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         date,
         start_time: startTime,
         end_time: endTime,
+        vehicle_type: vehicle.vehicle_type,
       });
 
       if (!res.success) {
@@ -216,11 +225,24 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       checkSlots();
       toast(res.message, 'info');
     } catch (err: any) {
-      toast(err.message || 'No se pudo seleccionar la plaza.', 'error');
+      toast(err.message || t('booking.selectFail'), 'error');
       checkSlots();
     } finally {
       setIsLocking(false);
     }
+  };
+
+  // Cambiar de vehículo: si cambia el tipo, la plaza elegida puede no servir, así que se suelta.
+  const changeVehicle = (next: VehicleDraft) => {
+    if (next.vehicle_type !== vehicle.vehicle_type) {
+      if (activeLockId) {
+        reservationService.releaseSpaceLock({ lock_id: activeLockId, session_id: sessionId, user_id: user?.id }).catch(() => undefined);
+        setActiveLockId(null);
+        setLockExpiresAt(null);
+      }
+      setSelectedSpaceId(undefined);
+    }
+    setVehicle(next);
   };
 
   // Handle releasing lock voluntarily
@@ -236,7 +258,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       setLockExpiresAt(null);
       setSelectedSpaceId(undefined);
       broadcastLockChange();
-      toast('Plaza liberada exitosamente.', 'info');
+      toast(t('booking.released'), 'info');
       checkSlots();
     } catch {
       setActiveLockId(null);
@@ -286,15 +308,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     e.preventDefault();
 
     if (!isAuthenticated) {
-      toast('Debes iniciar sesión para realizar una reserva', 'info');
+      toast(t('booking.loginToBook'), 'info');
       navigate('/login');
       return;
     }
 
     if (validationError) return;
 
+    if (vehicle.vehicle_type !== 'bike' && !vehicle.plate.trim()) {
+      toast(t('veh.plateRequired'), 'warning');
+      return;
+    }
+
     if (!selectedSpaceId) {
-      toast('Por favor, selecciona una plaza disponible antes de continuar.', 'warning');
+      toast(t('booking.pickFirstModal'), 'warning');
       return;
     }
 
@@ -322,8 +349,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           session_id: sessionId,
           parking: parking.id,
           space: selectedSpaceId,
-          vehicle_plate: vehiclePlate.toUpperCase().trim(),
-          vehicle_model: vehicleModel.trim(),
+          vehicle_type: vehicle.vehicle_type,
+          vehicle_plate: normalizePlate(vehicle.plate),
+          vehicle_model: vehicle.model.trim(),
           date,
           start_time: startTime,
           end_time: endTime,
@@ -335,8 +363,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         res = await reservationService.createReservation({
           parking: parking.id,
           space: selectedSpaceId,
-          vehicle_plate: vehiclePlate.toUpperCase().trim(),
-          vehicle_model: vehicleModel.trim(),
+          vehicle_type: vehicle.vehicle_type,
+          vehicle_plate: normalizePlate(vehicle.plate),
+          vehicle_model: vehicle.model.trim(),
           date,
           start_time: startTime,
           end_time: endTime,
@@ -350,6 +379,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       setLockExpiresAt(null);
       setSelectedSpaceId(undefined);
       broadcastLockChange();
+      await saveDraftIfNeeded(vehicle);
 
       confetti({
         particleCount: 110,
@@ -358,9 +388,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       });
 
       if (paymentStatus === 'paid') {
-        success('¡Pago acreditado y reserva confirmada!');
+        success(t('booking.paidOk'));
       } else {
-        success('¡Reserva confirmada con éxito! Abonás al ingresar.');
+        success(t('booking.cashOkModal'));
       }
 
       onClose();
@@ -371,7 +401,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         navigate(`/booking/confirmation/${res.reservation.id}`, { state: { reservation: res.reservation } });
       }
     } catch (err: any) {
-      error(err.message || 'No se pudo completar la reserva.');
+      error(err.message || t('booking.bookFail'));
     } finally {
       setIsSubmitting(false);
     }
@@ -385,7 +415,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         title={
           <div className="flex items-center gap-2">
             <Calendar className="w-5 h-5 text-brand-600 dark:text-brand-400" />
-            <span className="text-slate-900 dark:text-white">Reservar lugar en {parking.name}</span>
+            <span className="text-slate-900 dark:text-white">{t('booking.title', { name: parking.name })}</span>
           </div>
         }
         maxWidth="lg"
@@ -419,12 +449,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   className="text-[11px] font-bold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Unlock className="w-3 h-3" />
-                  Liberar plaza
+                  {t('booking.release')}
                 </button>
               </div>
               {lockSecondsLeft <= 60 && (
                 <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 mt-1">
-                  Atención: Quedan menos de 60 segundos para confirmar antes de que la plaza vuelva a estar disponible.
+                  {t('booking.hurry')}
                 </p>
               )}
             </div>
@@ -434,8 +464,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           <div className="p-3 bg-brand-50 dark:bg-brand-950/40 rounded-2xl border border-brand-100 dark:border-brand-900/60 flex items-start gap-2.5 text-xs text-brand-900 dark:text-brand-200">
             <Info className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold">Tarifa por hora:</span> ${Number(parking.price_per_hour).toLocaleString('es-AR')}. 
-              Al seleccionar una plaza, queda bloqueada exclusivamente para vos por 5 minutos.
+              <span className="font-bold">{t('booking.hourlyRate')}</span> ${hourlyPriceForVehicle(parking, vehicle.vehicle_type).toLocaleString('es-AR')}. 
+              {t('booking.lockInfoModal')}
             </div>
           </div>
 
@@ -443,8 +473,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           <div className="space-y-3">
             <div>
               <label htmlFor="booking-modal-date" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                Fecha de Reserva
+                <Calendar className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
+                {t('booking.bookingDate')}
               </label>
               <input
                 id="booking-modal-date"
@@ -453,15 +483,15 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
-                className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
+                className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[42px]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="booking-modal-start" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                  Hora Entrada
+                  <Clock className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
+                  {t('booking.entryTime')}
                 </label>
                 <input
                   id="booking-modal-start"
@@ -469,13 +499,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
                   required
-                  className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
+                  className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[42px]"
                 />
               </div>
               <div>
                 <label htmlFor="booking-modal-end" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                  Hora Salida
+                  <Clock className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
+                  {t('booking.exitTime')}
                 </label>
                 <input
                   id="booking-modal-end"
@@ -483,30 +513,41 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
                   required
-                  className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
+                  className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--pk-acc)] min-h-[42px]"
                 />
               </div>
             </div>
           </div>
 
-          {/* Accessible spot request card */}
-          <AccessibleSpotCard
-            checked={isAccessibleRequested}
-            onChange={handleAccessibleChange}
-            hasPermit={hasPermit}
-          />
+          {/* Vehículo: uno guardado o uno nuevo */}
+          <VehiclePicker value={vehicle} onChange={changeVehicle} idPrefix="modal-vehicle" />
+
+          {/* Accessible spot request card (solo autos) */}
+          {!isTwoWheel && (
+            <AccessibleSpotCard
+              checked={isAccessibleRequested}
+              onChange={handleAccessibleChange}
+              hasPermit={hasPermit}
+            />
+          )}
+
+          {isTwoWheel && !isCheckingAvailability && availableSpaces.length === 0 && (
+            <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl px-3 py-2" role="status">
+              {t('veh.noSpaces', { type: t(vehicleTypeKey(vehicle.vehicle_type)).toLowerCase() })}
+            </p>
+          )}
 
           {/* Space Selector Visual Grid with Realtime state */}
           {availableSpaces.length > 0 && (
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                  Elegir Plaza / Espacio
+                  <Layers className="w-4 h-4 text-[var(--pk-acc)]" aria-hidden="true" />
+                  {t('booking.pickSpace')}
                 </span>
                 {isLocking && (
-                  <span className="text-[10px] text-teal-600 dark:text-teal-400 animate-pulse font-bold">
-                    Protegiendo plaza...
+                  <span className="text-[10px] text-[var(--pk-acc)] animate-pulse font-bold">
+                    {t('booking.protecting')}
                   </span>
                 )}
               </label>
@@ -515,44 +556,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 selectedId={selectedSpaceId}
                 onSelect={handleSelectSpace}
                 onSelectLocked={() => {
-                  toast('Esta plaza acaba de ser seleccionada por otro usuario. Elegí otra plaza disponible.', 'warning');
+                  toast(t('booking.justTaken'), 'warning');
                 }}
                 hasPermit={hasPermit}
               />
             </div>
           )}
-
-          {/* Vehicle Details */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-parkia-line-dark">
-            <div>
-              <label htmlFor="booking-modal-plate" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <Car className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                Patente / Matrícula
-              </label>
-              <input
-                id="booking-modal-plate"
-                type="text"
-                placeholder="Ej: AA 123 BB"
-                value={vehiclePlate}
-                onChange={(e) => setVehiclePlate(e.target.value)}
-                required
-                className="w-full uppercase font-mono tracking-widest bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
-              />
-            </div>
-            <div>
-              <label htmlFor="booking-modal-model" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Vehículo (Opcional)
-              </label>
-              <input
-                id="booking-modal-model"
-                type="text"
-                placeholder="Ej: Toyota Corolla"
-                value={vehicleModel}
-                onChange={(e) => setVehicleModel(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px]"
-              />
-            </div>
-          </div>
 
           {/* Payment Method Selector */}
           <div className="pt-2 border-t border-slate-100 dark:border-parkia-line-dark">
@@ -571,17 +580,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           )}
 
           {/* Price & Summary breakdown */}
-          <div className="p-4 bg-slate-900 dark:bg-parkia-page-dark border border-slate-800 dark:border-parkia-line-dark rounded-2xl text-white flex items-center justify-between shadow-lg">
+          <div className="p-4 bg-slate-50 dark:bg-parkia-page-dark border border-slate-200 dark:border-parkia-line-dark rounded-2xl text-slate-900 dark:text-white flex items-center justify-between shadow-lg">
             <div>
-              <span className="text-xs text-slate-400 block font-medium">
-                Duración: <strong className="text-white">{durationHours.toFixed(1)} hs</strong> • {selectedMethod}
+              <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">
+                {t('booking.duration')} <strong className="text-slate-900 dark:text-white">{durationHours.toFixed(1)} hs</strong> • {paymentLabel(selectedMethod, t)}
               </span>
-              <span className="text-xs text-slate-400">
-                {selectedMethod === 'Efectivo' ? 'Abonás en garita al ingresar:' : 'Total a pagar ahora:'}
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {selectedMethod === 'Efectivo' ? t('booking.payAtGateOnEntry') : t('booking.totalNow')}
               </span>
             </div>
             <div className="text-right">
-              <span className="text-2xl font-black text-emerald-400">
+              <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
                 ${estimatedPrice.toLocaleString('es-AR')}
               </span>
             </div>
@@ -590,7 +599,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           {/* Submit button */}
           <div className="flex items-center gap-3">
             <Button type="button" variant="outline" onClick={handleModalClose} className="flex-1">
-              Cancelar
+              {t('booking.cancel')}
             </Button>
             <Button
               type="submit"
@@ -599,13 +608,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               disabled={!!validationError || !selectedSpaceId}
               className="flex-1 py-3.5 font-bold text-base shadow-lg shadow-emerald-500/20"
             >
-              {selectedMethod === 'Efectivo' ? 'Confirmar Reserva' : 'Pagar y Reservar'}
+              {selectedMethod === 'Efectivo' ? t('booking.confirm') : t('booking.payAndBook')}
             </Button>
           </div>
 
           <p className="text-center text-[11px] text-slate-500 dark:text-slate-400 font-medium inline-flex items-center justify-center gap-1.5 w-full">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-            <span>Cancelación gratuita • Plaza protegida en tiempo real</span>
+            <span>{t('booking.freeCancelLive')}</span>
           </p>
         </form>
       </Modal>

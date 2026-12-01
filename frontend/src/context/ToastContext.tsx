@@ -43,7 +43,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ toast: addToast, success, error, info, warning }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full">
+      {/* Arriba del botón del chat (64px + margen), y por encima de su ventana. */}
+      <div className="fixed left-4 right-4 bottom-[calc(92px_+_env(safe-area-inset-bottom,0px))] z-[10000] flex flex-col gap-2 pointer-events-none sm:left-auto sm:right-6 sm:bottom-[calc(104px_+_env(safe-area-inset-bottom,0px))] sm:max-w-sm sm:w-full">
         {toasts.map((t) => {
           const isSuccess = t.type === 'success';
           const isError = t.type === 'error';
@@ -54,12 +55,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               key={t.id}
               className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-xl border backdrop-blur-md transition-all duration-300 animate-fade-in ${
                 isSuccess
-                  ? 'bg-emerald-950/90 text-emerald-100 border-emerald-500/30'
+                  ? 'bg-emerald-50 text-emerald-900 border-emerald-300 dark:bg-emerald-950/90 dark:text-emerald-100 dark:border-emerald-500/30'
                   : isError
-                  ? 'bg-rose-950/90 text-rose-100 border-rose-500/30'
+                  ? 'bg-rose-50 text-rose-900 border-rose-300 dark:bg-rose-950/90 dark:text-rose-100 dark:border-rose-500/30'
                   : isWarning
-                  ? 'bg-amber-950/90 text-amber-100 border-amber-500/30'
-                  : 'bg-slate-900/90 text-slate-100 border-slate-700'
+                  ? 'bg-amber-50 text-amber-900 border-amber-300 dark:bg-amber-950/90 dark:text-amber-100 dark:border-amber-500/30'
+                  : 'bg-white text-slate-900 border-slate-200 dark:bg-slate-900/90 dark:text-slate-100 dark:border-slate-700'
               }`}
             >
               {isSuccess && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />}
@@ -71,7 +72,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
               <button
                 onClick={() => removeToast(t.id)}
-                className="text-slate-400 hover:text-white transition-colors shrink-0"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

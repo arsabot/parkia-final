@@ -4,25 +4,25 @@
   background-color: #f8fafc;
   background-image:
     radial-gradient(900px 480px at 50% -140px, rgba(70, 120, 255, 0.18), transparent 65%),
-    radial-gradient(ellipse 640px 320px at 50% calc(100% - 40px), rgba(163, 230, 53, 0.08), transparent 65%);
+    radial-gradient(ellipse 640px 320px at 50% calc(100% - 40px), rgba(37, 99, 235, 0.08), transparent 65%);
 }
 
 .pk-search-page .text-brand-600,
 .pk-search-page .text-brand-500 {
-  color: #65a30d;
+  color: #2563eb;
 }
 
 .pk-search-page .pk-search-result-count {
-  color: #65a30d;
+  color: #2563eb;
 }
 
 .pk-search-page [aria-pressed='true'] svg {
-  color: #65a30d;
+  color: #2563eb;
 }
 
 .pk-search-page .pk-search-filter-icon,
 .pk-search-page .pk-search-filter-value {
-  color: #65a30d;
+  color: #2563eb;
 }
 
 .pk-search-page .pk-search-sort-trigger {
@@ -45,12 +45,12 @@
 
 .pk-search-page .pk-search-sort-trigger:hover,
 .pk-search-page .pk-search-sort-trigger[aria-expanded='true'] {
-  border-color: #84cc16;
+  border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.12);
 }
 
 .pk-search-page .pk-search-sort-trigger:focus-visible {
-  outline: 2px solid #65a30d;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 
@@ -65,7 +65,7 @@
   width: 1rem;
   height: 1rem;
   flex: none;
-  color: #65a30d;
+  color: #2563eb;
 }
 
 .pk-search-page .pk-search-sort-chevron {
@@ -170,7 +170,7 @@
   width: 1rem;
   height: 1rem;
   flex: none;
-  color: #65a30d;
+  color: #2563eb;
 }
 
 @keyframes pkSortMenuIn {
@@ -185,11 +185,11 @@
 }
 
 .pk-search-page .pk-search-filter input[type='range'] {
-  accent-color: #65a30d;
+  accent-color: #2563eb;
 }
 
 .pk-search-page .pk-search-filter input[type='checkbox'] {
-  accent-color: #65a30d;
+  accent-color: #2563eb;
 }
 
 .pk-search-page .pk-search-filter-range {
@@ -203,8 +203,8 @@
   border-radius: 999px;
   background: linear-gradient(
     90deg,
-    #65a30d 0,
-    #65a30d var(--range-progress),
+    #2563eb 0,
+    #2563eb var(--range-progress),
     #e2e8f0 var(--range-progress),
     #e2e8f0 100%
   );
@@ -218,8 +218,8 @@
   margin-top: -4px;
   border: 0;
   border-radius: 50%;
-  background: #65a30d;
-  box-shadow: 0 0 0 2px rgba(101, 163, 13, 0.14), 0 0 10px rgba(101, 163, 13, 0.4);
+  background: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14), 0 0 10px rgba(37, 99, 235, 0.4);
 }
 
 .pk-search-page .pk-search-filter-range::-moz-range-thumb {
@@ -228,8 +228,8 @@
   appearance: none;
   border: 0;
   border-radius: 50%;
-  background: #65a30d;
-  box-shadow: 0 0 0 2px rgba(101, 163, 13, 0.14), 0 0 10px rgba(101, 163, 13, 0.4);
+  background: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14), 0 0 10px rgba(37, 99, 235, 0.4);
 }
 
 .pk-search-page .pk-search-filter-range::-moz-range-track {
@@ -241,7 +241,7 @@
 .pk-search-page .pk-search-filter-range::-moz-range-progress {
   height: 6px;
   border-radius: 999px;
-  background-color: #65a30d;
+  background-color: #2563eb;
 }
 
 .dark .pk-search-page {
@@ -252,8 +252,8 @@
 }
 
 .pk-search-page .pk-search-hero-form {
-  --pk-search-accent: #65a30d;
-  --pk-search-accent-rgb: 101, 163, 13;
+  --pk-search-accent: #2563eb;
+  --pk-search-accent-rgb: 37, 99, 235;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -422,9 +422,9 @@
   padding: 17px 28px;
   border: 0;
   border-radius: 12px;
-  background: #a3e635;
-  box-shadow: 0 8px 30px rgba(163, 230, 53, 0.32);
-  color: #0f1729;
+  background: #2563eb;
+  box-shadow: 0 8px 30px rgba(37, 99, 235, 0.32);
+  color: #ffffff;
   cursor: pointer;
   font: 800 18px 'Albert Sans', sans-serif;
   transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
@@ -443,13 +443,24 @@
 }
 
 .pk-search-page .pk-search-hero-submit:hover {
-  background: #92d326;
-  box-shadow: 0 10px 34px rgba(163, 230, 53, 0.42);
+  background: #1d4ed8;
+  box-shadow: 0 10px 34px rgba(37, 99, 235, 0.42);
   transform: translateY(-1px);
 }
 
 .pk-search-page .pk-search-hero-submit:active {
   transform: translateY(0);
+}
+
+.dark .pk-search-page .pk-search-hero-submit {
+  background: #a3e635;
+  box-shadow: 0 8px 30px rgba(163, 230, 53, 0.32);
+  color: #0f1729;
+}
+
+.dark .pk-search-page .pk-search-hero-submit:hover {
+  background: #92d326;
+  box-shadow: 0 10px 34px rgba(163, 230, 53, 0.42);
 }
 
 .dark .pk-search-page .pk-search-hero-form {
@@ -623,6 +634,15 @@
 }
 
 .dark .pk-search-page .pk-search-filter input[type='range'],
+.dark .pk-search-page .pk-search-filter input[type='range'] {
+  accent-color: #a3e635;
+}
+
+.dark .pk-search-page .pk-search-sort-option-icon,
+.dark .pk-search-page .pk-search-sort-chevron {
+  color: #a3e635;
+}
+
 .dark .pk-search-page .pk-search-filter input[type='checkbox'] {
   accent-color: #a3e635;
 }
@@ -734,7 +754,7 @@
 }
 
 .pk-search-page .pk-search-map .leaflet-control-zoom a {
-  color: #65a30d;
+  color: #2563eb;
 }
 
 .dark .pk-search-page .pk-search-map .leaflet-control-zoom a {
@@ -749,8 +769,8 @@
 }
 
 .pk-search-page .pk-search-map .custom-pin-inner {
-  border-color: #65a30d;
-  box-shadow: 0 4px 16px rgba(101, 163, 13, 0.24);
+  border-color: #2563eb;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.24);
 }
 
 .dark .pk-search-page .pk-search-map .pk-map-dark-tiles {
@@ -792,16 +812,16 @@
     radial-gradient(circle at 83.4% 73.3%, rgba(125, 162, 255, 0.8) 0 1.5px, transparent 2px),
     radial-gradient(circle at 64.6% 75.6%, rgba(125, 162, 255, 0.7) 0 1px, transparent 1.5px),
     radial-gradient(circle at 92.7% 85.9%, rgba(125, 162, 255, 0.8) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 67.9% 92.2%, rgba(163, 230, 53, 0.75) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 67.9% 92.2%, rgba(37, 99, 235, 0.75) 0 1px, transparent 1.5px),
     radial-gradient(circle at 42% 87.3%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1.5px),
     radial-gradient(circle at 81.7% 64.7%, rgba(125, 162, 255, 0.8) 0 1.5px, transparent 2px),
     radial-gradient(circle at 44.1% 49.8%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1.5px),
     radial-gradient(circle at 49% 5.7%, rgba(125, 162, 255, 0.75) 0 1px, transparent 1.5px),
     radial-gradient(circle at 18.4% 49.2%, rgba(125, 162, 255, 0.75) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 63% 53.7%, rgba(163, 230, 53, 0.7) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 63% 53.7%, rgba(37, 99, 235, 0.7) 0 1px, transparent 1.5px),
     radial-gradient(circle at 82.8% 64.9%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 26% 13.1%, rgba(163, 230, 53, 0.7) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 94.1% 44%, rgba(163, 230, 53, 0.7) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 26% 13.1%, rgba(37, 99, 235, 0.7) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 94.1% 44%, rgba(37, 99, 235, 0.7) 0 1.5px, transparent 2px),
     radial-gradient(circle at 2.2% 52.7%, rgba(125, 162, 255, 0.75) 0 1px, transparent 1.5px);
   animation: pkSearchTwinkle 4s ease-in-out infinite alternate;
 }

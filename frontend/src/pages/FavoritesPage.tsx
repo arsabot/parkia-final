@@ -39,22 +39,22 @@ export const FavoritesPage: React.FC = () => {
   }, [isAuthenticated, authLoading, navigate]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-parkia-page-dark py-10 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="pk-bg min-h-screen py-10 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <Bookmark className="w-7 h-7 text-brand-600 dark:text-brand-400" />
+        <div className="pk-load">
+          <h1 className="pk-title text-3xl sm:text-4xl flex items-center gap-3">
+            <span className="pk-icon-tile sm"><Bookmark className="w-5 h-5" /></span>
             Mis Favoritos
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-2">
             Tus estacionamientos guardados para un acceso y reserva rápida.
           </p>
         </div>
 
         {loading ? (
           <div className="space-y-4">
-            <div className="h-36 bg-white dark:bg-parkia-card-dark rounded-3xl animate-pulse" />
-            <div className="h-36 bg-white dark:bg-parkia-card-dark rounded-3xl animate-pulse" />
+            <div className="pk-card h-36 rounded-3xl animate-pulse" />
+            <div className="pk-card h-36 rounded-3xl animate-pulse" />
           </div>
         ) : favorites.length === 0 ? (
           <EmptyState
@@ -65,7 +65,7 @@ export const FavoritesPage: React.FC = () => {
             onAction={() => navigate('/search')}
           />
         ) : (
-          <div className="space-y-4">
+          <div className="pk-reveal space-y-4">
             {favorites.map((parking) => (
               <ParkingCard
                 key={parking.id}
