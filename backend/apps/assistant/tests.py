@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, time, timedelta
 from unittest import mock
 
@@ -361,3 +362,55 @@ class LanguagePromptTests(AssistantTestBase):
         profile = build_verified_profile(self.driver)
         self.assertIn('Reply ONLY in English', build_system_prompt(profile, timezone.localtime(), None, lang='en'))
         self.assertNotIn('Reply ONLY in English', build_system_prompt(profile, timezone.localtime(), None))
+
+
+# ---------------------------------------------------------------- matching con Gemini
+
+class _FakeMatchClient:
+    """Imita client.models.generate_content y guarda el prompt que recibió."""
+
+    def __init__(self, text):
+        self.text = text
+        self.prompt = None
+        self.models = self
+
+    def generate_content(self, model, contents, config):
+        self.prompt = contents
+        return mock.Mock(text=self.text)
+
+
+class MatchReasonsTests(AssistantTestBase):
+    def setUp(self):
+        super().setUp()
+        self.p1 = make_parking('Garage Uno', *OBELISCO, price=3500, is_covered=True)
+        self.p2 = make_parking('Garage Dos', -34.6050, -58.3830, price=4200)
+        self.body = {
+            'prefs': {'destination': 'Obelisco', 'max_price': 4000, 'needs': ['is_covered']},
+            'candidates': [{'parking_id': self.p1.id, 'match_score': 92}, {'parking_id': self.p2.id, 'match_score': 70}],
+        }
+
+    @override_settings(GEMINI_API_KEY='')
+    def test_sin_clave_devuelve_vacio(self):
+        res = self.client.post('/api/assistant/match-reasons/', self.body, format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json(), {'reasons': {}})
+
+    @override_settings(GEMINI_API_KEY='test-key', GEMINI_MODEL='gemini-test')
+    def test_solo_candidatos_reales_y_descarta_ids_inventados(self):
+        from .match_reasons import match_reasons
+        fake = _FakeMatchClient(json.dumps([
+            {'parking_id': self.p1.id, 'reason': 'Está a pasos del Obelisco, es techado y entra en tu presupuesto.'},
+            {'parking_id': 99999, 'reason': 'Garage inventado'},
+        ]))
+        out = match_reasons(self.body['prefs'], self.body['candidates'], 'es', client=fake)
+        self.assertEqual(list(out), [self.p1.id])
+        self.assertIn('Garage Uno', fake.prompt)
+        self.assertIn('Garage Dos', fake.prompt)
+        self.assertNotIn('99999', fake.prompt)
+
+    @override_settings(GEMINI_API_KEY='test-key', GEMINI_MODEL='gemini-test')
+    def test_error_de_gemini_usa_respaldo(self):
+        from .match_reasons import match_reasons
+        fake = _FakeMatchClient('esto no es json')
+        self.assertEqual(match_reasons(self.body['prefs'], self.body['candidates'], 'en', client=fake), {})
+        self.assertIn('English', fake.prompt)

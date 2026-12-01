@@ -135,6 +135,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'claims_create': '20/hour',
         'assistant': os.getenv('ASSISTANT_RATE', '30/hour'),
+        'assistant_match': os.getenv('ASSISTANT_MATCH_RATE', '60/hour'),
     },
 }
 

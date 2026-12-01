@@ -1,5 +1,5 @@
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -8,7 +8,8 @@ from apps.admin_stats.services import business_summary
 from apps.users.permissions import IsAdminRole
 
 from .llm import AssistantLLMError, AssistantUnavailable, get_client, run_assistant
-from .serializers import ChatRequestSerializer
+from .match_reasons import match_reasons
+from .serializers import ChatRequestSerializer, MatchReasonsRequestSerializer
 
 
 class AssistantChatView(APIView):
@@ -57,3 +58,20 @@ class AssistantSummaryView(APIView):
 
     def get(self, request):
         return Response(business_summary(request.user))
+
+
+class MatchReasonsView(APIView):
+    """"Encontrá tu lugar ideal": Gemini explica en una frase por qué conviene cada candidato.
+    Abierto a visitantes (el matching se usa sin sesión), con límite propio. Si Gemini no está o falla,
+    responde {"reasons": {}} y el front usa los motivos del algoritmo."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'assistant_match'
+
+    def post(self, request):
+        serializer = MatchReasonsRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        reasons = match_reasons(data['prefs'], data['candidates'], data.get('lang', 'es'))
+        return Response({'reasons': {str(k): v for k, v in reasons.items()}})

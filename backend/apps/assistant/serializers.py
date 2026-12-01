@@ -22,6 +22,25 @@ class PageSerializer(serializers.Serializer):
     parking_id = serializers.IntegerField(required=False, allow_null=True, min_value=1)
 
 
+class MatchPrefsSerializer(serializers.Serializer):
+    destination = serializers.CharField(max_length=120, required=False, allow_blank=True, allow_null=True)
+    max_price = serializers.FloatField(required=False, allow_null=True, min_value=0, max_value=1000000)
+    max_distance = serializers.FloatField(required=False, allow_null=True, min_value=0, max_value=100)
+    needs = serializers.ListField(child=serializers.CharField(max_length=40), required=False, max_length=10)
+
+
+class MatchCandidateSerializer(serializers.Serializer):
+    parking_id = serializers.IntegerField(min_value=1)
+    match_score = serializers.IntegerField(required=False, min_value=0, max_value=100)
+    distance_km = serializers.FloatField(required=False, allow_null=True)
+
+
+class MatchReasonsRequestSerializer(serializers.Serializer):
+    prefs = MatchPrefsSerializer()
+    candidates = MatchCandidateSerializer(many=True, allow_empty=False, max_length=6)
+    lang = serializers.ChoiceField(choices=['es', 'en'], required=False, default='es')
+
+
 class ChatRequestSerializer(serializers.Serializer):
     messages = MessageSerializer(many=True, allow_empty=False)
     location = LocationSerializer(required=False, allow_null=True)
