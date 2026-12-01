@@ -26,6 +26,7 @@ class ChatRequestSerializer(serializers.Serializer):
     messages = MessageSerializer(many=True, allow_empty=False)
     location = LocationSerializer(required=False, allow_null=True)
     page = PageSerializer(required=False, allow_null=True)
+    lang = serializers.ChoiceField(choices=['es', 'en'], required=False, default='es')
 
     def validate_messages(self, value):
         value = value[-MAX_MESSAGES:]

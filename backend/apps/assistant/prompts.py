@@ -75,7 +75,7 @@ ROL: SUPER ADMIN ("main_role": "admin"). Ayudalo a supervisar la plataforma, no 
 """
 
 
-def build_system_prompt(profile: dict, now, location, page_parking=None) -> str:
+def build_system_prompt(profile: dict, now, location, page_parking=None, lang='es') -> str:
     if location:
         location_text = 'El usuario compartió su ubicación actual (las herramientas la usan automáticamente).'
     else:
@@ -90,7 +90,13 @@ def build_system_prompt(profile: dict, now, location, page_parking=None) -> str:
         page_text=page_text,
         profile_json=json.dumps(profile, ensure_ascii=False, indent=1),
         role_rules=_role_rules(profile),
-    )
+    ) + (ENGLISH_RULE if lang == 'en' else '')
+
+
+ENGLISH_RULE = """
+LANGUAGE: the page is in English. Reply ONLY in English (clear, friendly and short), including any card label you pass
+to show_options (e.g. "Fastest", "Cheapest"). The rules above still apply.
+"""
 
 
 def _role_rules(profile: dict) -> str:

@@ -70,7 +70,7 @@ def _suggestions(cards, user=None):
     return ['🎯 Recomendame un estacionamiento', '✨ Encontrá tu lugar ideal', '¿Cuántos puntos tengo?', '¿Tengo reservas hoy?', 'Menú']
 
 
-def run_assistant(user, messages, location=None, page=None, client=None):
+def run_assistant(user, messages, location=None, page=None, client=None, lang='es'):
     """
     messages: [{'role': 'user'|'assistant', 'text': str}, ...] (el último es del usuario).
     location: (lat, lng) o None.
@@ -85,7 +85,7 @@ def run_assistant(user, messages, location=None, page=None, client=None):
     if page and page.get('parking_id'):
         page_parking = Parking.objects.filter(id=page['parking_id'], is_active=True).first()
 
-    system_prompt = build_system_prompt(build_verified_profile(user), ctx.now, location, page_parking)
+    system_prompt = build_system_prompt(build_verified_profile(user), ctx.now, location, page_parking, lang=lang)
     declarations = declarations_for(user)
     contents = [
         types.Content(role='user' if m['role'] == 'user' else 'model', parts=[types.Part(text=m['text'])])

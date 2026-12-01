@@ -353,3 +353,11 @@ class BusinessSummaryTests(AssistantTestBase):
         self.assertEqual(len(ctx.cards), 1)
         self.assertEqual(ctx.cards[0]['type'], 'reservation')
         self.assertEqual(ctx.cards[0]['vehicle_plate'], 'AA111BB')
+
+
+class LanguagePromptTests(AssistantTestBase):
+    def test_prompt_en_ingles_si_la_pagina_esta_en_ingles(self):
+        from .prompts import build_system_prompt
+        profile = build_verified_profile(self.driver)
+        self.assertIn('Reply ONLY in English', build_system_prompt(profile, timezone.localtime(), None, lang='en'))
+        self.assertNotIn('Reply ONLY in English', build_system_prompt(profile, timezone.localtime(), None))

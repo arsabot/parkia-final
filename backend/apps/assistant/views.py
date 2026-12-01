@@ -39,6 +39,7 @@ class AssistantChatView(APIView):
                 location=(location['lat'], location['lng']) if location else None,
                 page=data.get('page'),
                 client=client,
+                lang=data.get('lang', 'es'),
             )
         except AssistantLLMError:
             return Response(
